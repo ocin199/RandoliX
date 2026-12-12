@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="src/Randolix.Console/RandoliX.Console.csproj" />
+  <Project Path="src/RandoliX.Console/RandoliX.Console.csproj" />
   <Project Path="src/RandoliX.Core/RandoliX.Core.csproj" Id="32fdcf79-4873-45c0-b176-76413a79c583" />
   <Project Path="test/RandoliX.Core.Test/RandoliX.Core.Test.csproj" Id="2c9929ec-e7ed-4772-bb40-63e91adc7c00" />
-  <Project Path="test/RanduliX.Console.Test/RanduliX.Console.Test.csproj" Id="6c33c5e6-a0d4-45ad-b0ae-f0aa0d140eb5" />
+  <Project Path="test/RandoliX.Console.Test/RandoliX.Console.Test.csproj" Id="6c33c5e6-a0d4-45ad-b0ae-f0aa0d140eb5" />
 </Solution>
