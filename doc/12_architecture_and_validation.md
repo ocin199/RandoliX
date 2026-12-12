@@ -392,8 +392,8 @@ Every formula in `doc/` must have at least one test. Priority areas:
 | Two DOF, close modes | CQC and direct covariance cross terms. |
 | Two DOF, separated modes | SRSS limit. |
 | Rigid-body translation | Zero strain and stress. |
-| Uniaxial tension | `σvm = |σxx|`. |
-| Pure shear | `σvm = sqrt(3)|τxy|`. |
+| Uniaxial tension | $\sigma_{\mathrm{vm}} = \lvert\sigma_{xx}\rvert$. |
+| Pure shear | $\sigma_{\mathrm{vm}} = \sqrt{3}\lvert\tau_{xy}\rvert$. |
 | Hydrostatic stress | `σvm = 0`. |
 | Cantilever first mode | Frequency and tip displacement. |
 | Simply supported plate | Frequency and mode shape. |

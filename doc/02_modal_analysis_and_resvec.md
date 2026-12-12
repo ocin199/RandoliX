@@ -30,8 +30,7 @@ $$
 The generalized eigenvalue problem is
 
 $$
-\mathbf K\boldsymbol\phi_i
-=
+\mathbf K\boldsymbol\phi_i =
 \omega_i^2\mathbf M\boldsymbol\phi_i,
 \qquad i = 1,\ldots,n_m.
 $$
@@ -70,8 +69,7 @@ not one.
 The stiffness orthogonality follows from the eigenproblem:
 
 $$
-\boldsymbol\phi_i^T\mathbf K\boldsymbol\phi_j
-=
+\boldsymbol\phi_i^T\mathbf K\boldsymbol\phi_j =
 \omega_i^2\delta_{ij}.
 $$
 
@@ -80,8 +78,7 @@ $$
 If a mode shape is imported with an unknown scale `c_i`, the mass-normalized shape is
 
 $$
-\boldsymbol\phi_i^{\mathrm{norm}}
-=
+\boldsymbol\phi_i^{\mathrm{norm}} =
 \frac{\boldsymbol\phi_i}{\sqrt{\boldsymbol\phi_i^T\mathbf M\boldsymbol\phi_i}}.
 $$
 
@@ -114,9 +111,8 @@ $$
 \mathbf u(\mathbf x,t)
 \approx
 \sum_{i=1}^{n_m}
-\boldsymbol\phi_i(\mathbf x)\,q_i(t)
-=
-\boldsymbol\Phi(\mathbf x)\,\mathbf q(t).
+\boldsymbol\phi_i(\mathbf x)\ q_i(t) =
+\boldsymbol\Phi(\mathbf x)\ \mathbf q(t).
 $$
 
 Substituting into the equation of motion and premultiplying by `Φ^T` gives
@@ -124,10 +120,9 @@ Substituting into the equation of motion and premultiplying by `Φ^T` gives
 $$
 \ddot{\mathbf q}
 +
-\boldsymbol\Phi^T\mathbf C\boldsymbol\Phi\,\dot{\mathbf q}
+\boldsymbol\Phi^T\mathbf C\boldsymbol\Phi\ \dot{\mathbf q}
 +
-\boldsymbol\Omega^2\mathbf q
-=
+\boldsymbol\Omega^2\mathbf q =
 \boldsymbol\Phi^T\mathbf f(t),
 $$
 
@@ -140,8 +135,7 @@ $$
 For proportional damping, the modal damping matrix is diagonal:
 
 $$
-\boldsymbol\Phi^T\mathbf C\boldsymbol\Phi
-=
+\boldsymbol\Phi^T\mathbf C\boldsymbol\Phi =
 \operatorname{diag}(2\zeta_1\omega_1,\ldots,2\zeta_{n_m}\omega_{n_m}).
 $$
 
@@ -242,9 +236,9 @@ This remains small compared with the modal displacement and stress caches.
 Let `u` be absolute displacement and `v` the displacement relative to the moving base:
 
 $$
-\mathbf u(t) = \mathbf v(t) + \mathbf r_k\,d_{g,k}(t),
+\mathbf u(t) = \mathbf v(t) + \mathbf r_k\ d_{g,k}(t),
 \qquad
-\ddot{\mathbf u}(t) = \ddot{\mathbf v}(t) + \mathbf r_k\,a_{g,k}(t).
+\ddot{\mathbf u}(t) = \ddot{\mathbf v}(t) + \mathbf r_k\ a_{g,k}(t).
 $$
 
 The equation for relative motion is
@@ -254,9 +248,8 @@ $$
 +
 \mathbf C\dot{\mathbf v}
 +
-\mathbf K\mathbf v
-=
--\mathbf M\mathbf r_k\,a_{g,k}(t).
+\mathbf K\mathbf v =
+-\mathbf M\mathbf r_k\ a_{g,k}(t).
 $$
 
 The load vector per unit ground acceleration is
@@ -268,27 +261,23 @@ $$
 The modal force is
 
 $$
-p_i^k(t)
-=
-\boldsymbol\phi_i^T\mathbf F_{0,k}\,a_{g,k}(t)
-=
--\Gamma_i^k\,a_{g,k}(t).
+p_i^k(t) =
+\boldsymbol\phi_i^T\mathbf F_{0,k}\ a_{g,k}(t) =
+-\Gamma_i^k\ a_{g,k}(t).
 $$
 
 Hence
 
 $$
-\ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i
-=
--\Gamma_i^k\,a_{g,k}(t).
+\ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i =
+-\Gamma_i^k\ a_{g,k}(t).
 $$
 
 For multiple simultaneous inputs `k = 1..n_in`,
 
 $$
-\ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i
-=
--\sum_{k=1}^{n_{\mathrm{in}}}\Gamma_i^k\,a_{g,k}(t).
+\ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i =
+-\sum_{k=1}^{n_{\mathrm{in}}}\Gamma_i^k\ a_{g,k}(t).
 $$
 
 This sign convention is used throughout. PSD quantities are quadratic in the response,
@@ -325,8 +314,7 @@ $$
 \end{bmatrix}
 \begin{bmatrix}
 \alpha \\ \beta
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 \zeta_1 \\ \zeta_2
 \end{bmatrix}.
@@ -371,10 +359,8 @@ solver reports both.
 For excitation direction `k`, the static response to a unit ground acceleration is
 
 $$
-\mathbf u_{\mathrm{stat},k}
-=
-\mathbf K^{-1}\mathbf F_{0,k}
-=
+\mathbf u_{\mathrm{stat},k} =
+\mathbf K^{-1}\mathbf F_{0,k} =
 -\mathbf K^{-1}\mathbf M\mathbf r_k.
 $$
 
@@ -386,12 +372,10 @@ conditions used in the modal analysis.
 The static part represented by the retained modes is
 
 $$
-\mathbf u_{\mathrm{mod},k}
-=
+\mathbf u_{\mathrm{mod},k} =
 \sum_{i=1}^{n_m}
 \boldsymbol\phi_i
-\frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2}
-=
+\frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2} =
 -\sum_{i=1}^{n_m}
 \boldsymbol\phi_i
 \frac{\Gamma_i^k}{\omega_i^2}.
@@ -403,12 +387,9 @@ The second equality uses `φ_i^T F0,k = -Γ_i^k`.
 
 $$
 \boxed{
-\boldsymbol\psi_k
-=
-\mathbf u_{\mathrm{stat},k}
--
-\mathbf u_{\mathrm{mod},k}
-=
+\boldsymbol\psi_k =
+\mathbf u_{\mathrm{stat},k} -
+\mathbf u_{\mathrm{mod},k} =
 -\mathbf K^{-1}\mathbf M\mathbf r_k
 +
 \sum_{i=1}^{n_m}
@@ -425,13 +406,12 @@ The residual vector is a displacement field per unit ground acceleration. Its un
 The relative displacement is
 
 $$
-\mathbf v(\mathbf x,t)
-=
+\mathbf v(\mathbf x,t) =
 \sum_{i=1}^{n_m}
-\boldsymbol\phi_i(\mathbf x)\,q_i(t)
+\boldsymbol\phi_i(\mathbf x)\ q_i(t)
 +
 \sum_{k=1}^{n_{\mathrm{in}}}
-\boldsymbol\psi_k(\mathbf x)\,a_{g,k}(t).
+\boldsymbol\psi_k(\mathbf x)\ a_{g,k}(t).
 $$
 
 For a single input, this is the modal dynamic part plus a quasi-static residual part.
@@ -446,16 +426,14 @@ because it is multiplied directly by the base acceleration. The modal transfer f
 is
 
 $$
-H_i(\omega)
-=
+H_i(\omega) =
 \frac{1}{\omega_i^2-\omega^2+2i\zeta_i\omega_i\omega}.
 $$
 
 Thus
 
 $$
-\mathbf v(\mathbf x,\omega)
-=
+\mathbf v(\mathbf x,\omega) =
 \left[
 -\sum_{i=1}^{n_m}
 \boldsymbol\phi_i(\mathbf x)\Gamma_i^k H_i(\omega)
@@ -479,8 +457,7 @@ $$
 Proof sketch: using `K φ_i = ω_i² M φ_i`,
 
 $$
-\boldsymbol\phi_i^T\mathbf M\mathbf K^{-1}\mathbf F_{0,k}
-=
+\boldsymbol\phi_i^T\mathbf M\mathbf K^{-1}\mathbf F_{0,k} =
 \frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2},
 $$
 
@@ -492,8 +469,7 @@ After a numerical solve, re-orthogonalize:
 $$
 \boldsymbol\psi_k
 \leftarrow
-\boldsymbol\psi_k
--
+\boldsymbol\psi_k -
 \boldsymbol\Phi
 \left(\boldsymbol\Phi^T\mathbf M\boldsymbol\psi_k\right).
 $$
@@ -507,10 +483,8 @@ Instead of solving for `u_stat,k` and subtracting the modal part, solve directly
 the residual load:
 
 $$
-\mathbf K\boldsymbol\psi_k
-=
-\mathbf F_{0,k}
--
+\mathbf K\boldsymbol\psi_k =
+\mathbf F_{0,k} -
 \mathbf M\boldsymbol\Phi
 \left(\boldsymbol\Phi^T\mathbf F_{0,k}\right).
 $$
@@ -528,20 +502,17 @@ therefore obtained from a **static CalculiX stress field** for the same unit bas
 acceleration:
 
 $$
-\boldsymbol\sigma_{\mathrm{st},k}
-=
+\boldsymbol\sigma_{\mathrm{st},k} =
 \text{static stress for } \mathbf F_{0,k}.
 $$
 
 The modal static stress is
 
 $$
-\boldsymbol\sigma_{\mathrm{mod},k}
-=
+\boldsymbol\sigma_{\mathrm{mod},k} =
 \sum_{i=1}^{n_m}
 \boldsymbol\sigma_i
-\frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2}
-=
+\frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2} =
 -\sum_{i=1}^{n_m}
 \boldsymbol\sigma_i
 \frac{\Gamma_i^k}{\omega_i^2}.
@@ -551,12 +522,9 @@ The residual stress is
 
 $$
 \boxed{
-\boldsymbol\sigma_{\mathrm{res},k}
-=
-\boldsymbol\sigma_{\mathrm{st},k}
--
-\boldsymbol\sigma_{\mathrm{mod},k}
-=
+\boldsymbol\sigma_{\mathrm{res},k} =
+\boldsymbol\sigma_{\mathrm{st},k} -
+\boldsymbol\sigma_{\mathrm{mod},k} =
 \boldsymbol\sigma_{\mathrm{st},k}
 +
 \sum_{i=1}^{n_m}
@@ -568,13 +536,12 @@ $$
 The total stress response is
 
 $$
-\boldsymbol\sigma(\mathbf x,t)
-=
+\boldsymbol\sigma(\mathbf x,t) =
 \sum_{i=1}^{n_m}
-\boldsymbol\sigma_i(\mathbf x)\,q_i(t)
+\boldsymbol\sigma_i(\mathbf x)\ q_i(t)
 +
 \sum_{k=1}^{n_{\mathrm{in}}}
-\boldsymbol\sigma_{\mathrm{res},k}(\mathbf x)\,a_{g,k}(t).
+\boldsymbol\sigma_{\mathrm{res},k}(\mathbf x)\ a_{g,k}(t).
 $$
 
 ### 9.1 Unit acceleration convention
@@ -689,7 +656,7 @@ The run summary must include at least:
 | Retained modes | Number of modes used in the modal basis. |
 | Excitation directions | Directions or support groups with residual vectors. |
 | Effective mass per direction | `η^k` before and after residual correction, if available. |
-| Residual norm | `||ψ_k||` and its mass-orthogonality correction. |
+| Residual norm | $\lVert\psi_k\rVert$ and its mass-orthogonality correction. |
 | Static solve time | Factorization and solve time per direction. |
 | Factor memory | Estimated and actual peak memory of the factorization. |
 | Residual variance contribution | Fraction of response variance contributed by the residual basis. |

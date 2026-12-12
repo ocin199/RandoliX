@@ -50,19 +50,17 @@ For a stationary process, `R_xx(0) = σ_x²`.
 The Wiener–Khinchin relation defines the two-sided PSD:
 
 $$
-S_{xx}^{\mathrm{two}}(f)
-=
+S_{xx}^{\mathrm{two}}(f) =
 \int_{-\infty}^{\infty}
-R_{xx}(\tau)e^{-i2\pi f\tau}\,d\tau.
+R_{xx}(\tau)e^{-i2\pi f\tau}\ d\tau.
 $$
 
 The inverse relation is
 
 $$
-R_{xx}(\tau)
-=
+R_{xx}(\tau) =
 \int_{-\infty}^{\infty}
-S_{xx}^{\mathrm{two}}(f)e^{i2\pi f\tau}\,df.
+S_{xx}^{\mathrm{two}}(f)e^{i2\pi f\tau}\ df.
 $$
 
 For a real process, `S_two(-f) = S_two(f)`. The one-sided PSD is
@@ -78,7 +76,7 @@ $$
 Then
 
 $$
-\sigma_x^2 = R_{xx}(0) = \int_0^\infty S_{xx}(f)\,df.
+\sigma_x^2 = R_{xx}(0) = \int_0^\infty S_{xx}(f)\ df.
 $$
 
 RandoliX uses the one-sided convention everywhere.
@@ -125,9 +123,8 @@ prevents accidental integration of an undefined spectrum.
 The RMS acceleration of the input is
 
 $$
-a_{\mathrm{rms}}
-=
-\sqrt{\int_0^\infty S_a(f)\,df}
+a_{\mathrm{rms}} =
+\sqrt{\int_0^\infty S_a(f)\ df}
 \quad [\mathrm{g}].
 $$
 
@@ -148,15 +145,14 @@ $$
 The positive-denominator dynamic function is
 
 $$
-H_d(\omega)
-=
+H_d(\omega) =
 \frac{1}{\omega_0^2-\omega^2+2i\zeta\omega_0\omega}.
 $$
 
 With the minus sign in the equation, the relative displacement is
 
 $$
-q(\omega) = -H_d(\omega)\,a_g(\omega).
+q(\omega) = -H_d(\omega)\ a_g(\omega).
 $$
 
 The response PSD is quadratic in the transfer, so the sign cancels:
@@ -170,8 +166,7 @@ $$
 Differentiating `q` in the frequency domain multiplies it by `iω`:
 
 $$
-H_v(\omega) = -i\omega H_d(\omega)
-=
+H_v(\omega) = -i\omega H_d(\omega) =
 \frac{-i\omega}{\omega_0^2-\omega^2+2i\zeta\omega_0\omega}.
 $$
 
@@ -189,10 +184,8 @@ Because `q = -H_d a_g`, the relative acceleration is `q̈ = +ω² H_d a_g`. In t
 domain,
 
 $$
-H_{aa}(\omega)
-=
-1 + \omega^2 H_d(\omega)
-=
+H_{aa}(\omega) =
+1 + \omega^2 H_d(\omega) =
 \frac{\omega_0^2 + 2i\zeta\omega_0\omega}
 {\omega_0^2-\omega^2+2i\zeta\omega_0\omega}.
 $$
@@ -200,8 +193,7 @@ $$
 At resonance `ω = ω_0`,
 
 $$
-\left|H_{aa}(\omega_0)\right|
-=
+\left|H_{aa}(\omega_0)\right| =
 \sqrt{1+\frac{1}{4\zeta^2}}
 \approx
 \frac{1}{2\zeta}
@@ -211,8 +203,7 @@ $$
 The absolute acceleration PSD in `g²/Hz` is
 
 $$
-S_{aa}(f)
-=
+S_{aa}(f) =
 \left|H_{aa}(2\pi f)\right|^2 S_a(f).
 $$
 
@@ -268,8 +259,7 @@ $$
 $$
 \sigma_q^2
 \approx
-\frac{9.6170}{8(0.02)(628.3185)^3}
-=
+\frac{9.6170}{8(0.02)(628.3185)^3} =
 2.423\times10^{-7}\ \mathrm{m^2},
 $$
 
@@ -283,8 +273,7 @@ Absolute acceleration:
 $$
 \sigma_{aa}^2
 \approx
-\frac{\pi(100)(0.1)}{4(0.02)}
-=
+\frac{\pi(100)(0.1)}{4(0.02)} =
 392.7\ \mathrm{g^2},
 $$
 
@@ -305,8 +294,7 @@ For a single base input in direction `k`, the relative displacement in the frequ
 domain is
 
 $$
-\mathbf v(\mathbf x,\omega)
-=
+\mathbf v(\mathbf x,\omega) =
 \left[
 -\sum_{i=1}^{n_m}
 \boldsymbol\phi_i(\mathbf x)\Gamma_i^k H_i(\omega)
@@ -319,8 +307,7 @@ $$
 where
 
 $$
-H_i(\omega)
-=
+H_i(\omega) =
 \frac{1}{\omega_i^2-\omega^2+2i\zeta_i\omega_i\omega}.
 $$
 
@@ -332,8 +319,7 @@ is multiplied directly by the base acceleration.
 For inputs `k = 1..n_in`,
 
 $$
-\mathbf v(\mathbf x,\omega)
-=
+\mathbf v(\mathbf x,\omega) =
 \sum_{k=1}^{n_{\mathrm{in}}}
 \left[
 -\sum_{i=1}^{n_m}
@@ -349,8 +335,7 @@ $$
 For a scalar response component `y` at a point, define the transfer vector
 
 $$
-\mathbf T_y(\omega)
-=
+\mathbf T_y(\omega) =
 \begin{bmatrix}
 T_{y,1}(\omega) & \cdots & T_{y,n_m}(\omega) & T_{y,\psi_1} & \cdots
 \end{bmatrix}.
@@ -359,33 +344,30 @@ $$
 Then
 
 $$
-S_{yy}(\omega)
-=
-\mathbf T_y(\omega)\,
-\mathbf S_a(\omega)\,
+S_{yy}(\omega) =
+\mathbf T_y(\omega)\ 
+\mathbf S_a(\omega)\ 
 \mathbf T_y^H(\omega),
 $$
 
 where `S_a` is the input cross-spectral matrix. For a single input, this reduces to
 
 $$
-S_{yy}(\omega)
-=
+S_{yy}(\omega) =
 \left|\mathbf T_y(\omega)\right|^2 S_a(\omega).
 $$
 
 If the transfer is parameterized by `ω` and the input PSD is tabulated in `f`, write
 
 $$
-S_{yy}(f)
-=
+S_{yy}(f) =
 \left|\mathbf T_y(2\pi f)\right|^2 S_a(f).
 $$
 
-Do not additionally apply `S_a(f) = 2\pi S_a(\omega)`. The alternative route is to
-convert the input density first, `S_a(\omega) = S_a(f)/(2\pi)`, and then use
-`S_yy(\omega) = |T_y(\omega)|^2 S_a(\omega)`. Applying both conversions double-counts the
-`2π` factor.
+Do not additionally apply $S_a(f) = 2\pi S_a(\omega)$. The alternative route is to
+convert the input density first, $S_a(\omega) = S_a(f)/(2\pi)$, and then use
+$S_{yy}(\omega) = \left|T_y(\omega)\right|^2 S_a(\omega)$. Applying both conversions
+double-count the $2\pi$ factor.
 
 ### 5.4 Displacement, velocity, acceleration
 
@@ -395,8 +377,7 @@ displacement.
 For velocity, multiply each dynamic modal term by `iω`:
 
 $$
-\mathbf v(\mathbf x,\omega)
-=
+\mathbf v(\mathbf x,\omega) =
 \left[
 -i\omega
 \sum_{i=1}^{n_m}
@@ -416,8 +397,7 @@ the relative-displacement transfer, and the rigid-body ground acceleration is ad
 Using the sign convention `q_i = -Γ_i H_i a_g`, the result for a single input is
 
 $$
-\mathbf a_{\mathrm{abs}}(\mathbf x,\omega)
-=
+\mathbf a_{\mathrm{abs}}(\mathbf x,\omega) =
 \left[
 \mathbf r_k(\mathbf x)
 +
@@ -442,7 +422,7 @@ residual displacement by the residual stress. The formulas are identical.
 The variance of a scalar response is
 
 $$
-\sigma_y^2 = \int_0^\infty S_{yy}(f)\,df.
+\sigma_y^2 = \int_0^\infty S_{yy}(f)\ df.
 $$
 
 The 1σ value is
@@ -454,9 +434,8 @@ $$
 The cumulative RMS up to frequency `f` is
 
 $$
-\sigma_y(f)
-=
-\sqrt{\int_0^f S_{yy}(f')\,df'}.
+\sigma_y(f) =
+\sqrt{\int_0^f S_{yy}(f')\ df'}.
 $$
 
 At the upper limit of the defined spectrum, the cumulative RMS equals the reported 1σ
@@ -489,8 +468,7 @@ Duplicate or decreasing frequencies are invalid. Negative PSD values are invalid
 For `f_i ≤ f ≤ f_{i+1}`,
 
 $$
-S(f)
-=
+S(f) =
 S_i
 +
 \frac{S_{i+1}-S_i}{f_{i+1}-f_i}
@@ -504,13 +482,11 @@ Linear interpolation is robust and accepts zero values.
 For positive `S_i` and `S_{i+1}`,
 
 $$
-S(f)
-=
+S(f) =
 S_i
 \left(\frac{f}{f_i}\right)^{m},
 \qquad
-m
-=
+m =
 \frac{\ln(S_{i+1}/S_i)}{\ln(f_{i+1}/f_i)}.
 $$
 
@@ -571,8 +547,7 @@ integrated separately.
 For a mode pair `i,j`, the integrand is
 
 $$
-g_{ij}(f)
-=
+g_{ij}(f) =
 H_i(2\pi f)H_j^*(2\pi f)S_{ij}(f).
 $$
 
@@ -605,8 +580,7 @@ For a stationary Gaussian process observed over duration `T`, the expected peak 
 is approximately
 
 $$
-\eta
-=
+\eta =
 \sqrt{2\ln(\nu_0 T)}
 +
 \frac{0.5772}{\sqrt{2\ln(\nu_0 T)}},
@@ -618,7 +592,7 @@ where `ν_0` is the mean zero-crossing rate. For a narrow-band process near freq
 The expected peak is
 
 $$
-x_{\mathrm{peak}} \approx \eta\,\sigma_x.
+x_{\mathrm{peak}} \approx \eta\ \sigma_x.
 $$
 
 ### 9.2 3σ convention

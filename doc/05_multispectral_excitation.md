@@ -23,11 +23,10 @@ $$
 For each pair `(k,l)`, the one-sided cross-spectral density is
 
 $$
-S_{kl}(f)
-=
+S_{kl}(f) =
 \gamma_{kl}(f)
 \sqrt{S_{kk}(f)S_{ll}(f)}
-\,e^{i\varphi_{kl}(f)},
+\ e^{i\varphi_{kl}(f)},
 $$
 
 where
@@ -109,8 +108,7 @@ If the base motion is a vector `a_g(t) = [a_x, a_y, a_z]^T`, the total base
 displacement is
 
 $$
-\mathbf d_g(t)
-=
+\mathbf d_g(t) =
 \mathbf r_x d_x(t)
 +
 \mathbf r_y d_y(t)
@@ -147,20 +145,18 @@ common remote source with phase delays.
 The modal force of mode `i` is
 
 $$
-p_i(t)
-=
+p_i(t) =
 -\sum_{k=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\,a_k(t).
+\Gamma_i^k\ a_k(t).
 $$
 
 The cross-spectral density of two modal forces is
 
 $$
-S_{p_i p_j}(f)
-=
+S_{p_i p_j}(f) =
 \sum_{k=1}^{n_{\mathrm{in}}}
 \sum_{l=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\Gamma_j^l\,S_{kl}(f).
+\Gamma_i^k\Gamma_j^l\ S_{kl}(f).
 $$
 
 The signs cancel because both modal forces carry the same negative sign.
@@ -168,9 +164,8 @@ The signs cancel because both modal forces carry the same negative sign.
 In matrix form,
 
 $$
-\mathbf S_p(f)
-=
-\boldsymbol\Gamma\,\mathbf S_a(f)\,\boldsymbol\Gamma^T,
+\mathbf S_p(f) =
+\boldsymbol\Gamma\ \mathbf S_a(f)\ \boldsymbol\Gamma^T,
 $$
 
 where `Γ` is the `n_m × n_in` participation matrix and `S_a` is the `n_in × n_in`
@@ -184,24 +179,22 @@ cross-spectral matrix. `S_p` is `n_m × n_m` and Hermitian positive semidefinite
 ### 4.1 Dynamic modal covariance
 
 $$
-C_{ij}
-=
+C_{ij} =
 \int_0^\infty
-H_i(\omega)H_j^*(\omega)\,
-S_{p_i p_j}(\omega)\,d\omega.
+H_i(\omega)H_j^*(\omega)\ 
+S_{p_i p_j}(\omega)\ d\omega.
 $$
 
 Substituting the modal force cross-spectrum,
 
 $$
-C_{ij}
-=
+C_{ij} =
 \sum_{k=1}^{n_{\mathrm{in}}}
 \sum_{l=1}^{n_{\mathrm{in}}}
 \Gamma_i^k\Gamma_j^l
 \int_0^\infty
-H_i(\omega)H_j^*(\omega)\,
-S_{kl}(\omega)\,d\omega.
+H_i(\omega)H_j^*(\omega)\ 
+S_{kl}(\omega)\ d\omega.
 $$
 
 ### 4.2 Residual cross terms
@@ -210,29 +203,26 @@ With residual vectors `ψ_k` and residual stresses `σ_res,k`, the generalized
 coordinates include the input accelerations. The residual cross-covariance is
 
 $$
-C_{q_i s_l}
-=
+C_{q_i s_l} =
 -\sum_{k=1}^{n_{\mathrm{in}}}
 \Gamma_i^k
 \int_0^\infty
-H_i(\omega)S_{kl}(\omega)\,d\omega,
+H_i(\omega)S_{kl}(\omega)\ d\omega,
 $$
 
 and
 
 $$
-C_{s_k s_l}
-=
+C_{s_k s_l} =
 \int_0^\infty
-S_{kl}(\omega)\,d\omega.
+S_{kl}(\omega)\ d\omega.
 $$
 
 The response covariance is then
 
 $$
-\mathbf C_y
-=
-\mathbf A\,\mathbf C_z\,\mathbf A^H,
+\mathbf C_y =
+\mathbf A\ \mathbf C_z\ \mathbf A^H,
 $$
 
 with the same basis matrix `A` as in document 04.
@@ -242,8 +232,7 @@ with the same basis matrix `A` as in document 04.
 For two inputs and one mode,
 
 $$
-S_q(f)
-=
+S_q(f) =
 \left|H(f)\right|^2
 \left[
 \Gamma_1^2 S_{11}(f)
@@ -279,8 +268,7 @@ A common specification gives three acceleration PSDs `S_xx`, `S_yy`, `S_zz` and
 cross-spectra between axes. The participation matrix has three columns:
 
 $$
-\boldsymbol\Gamma
-=
+\boldsymbol\Gamma =
 \begin{bmatrix}
 \Gamma_1^x & \Gamma_1^y & \Gamma_1^z \\
 \vdots & \vdots & \vdots \\
@@ -329,18 +317,15 @@ support group captures that quasi-static deformation.
 For support group `k`, the static response to a unit support motion is
 
 $$
-\mathbf u_{\mathrm{stat},k}
-=
-\mathbf K^{-1}\mathbf F_{0,k}
-=
+\mathbf u_{\mathrm{stat},k} =
+\mathbf K^{-1}\mathbf F_{0,k} =
 -\mathbf K^{-1}\mathbf M\mathbf r_k,
 $$
 
 with the other support groups held fixed. The residual vector is
 
 $$
-\boldsymbol\psi_k
-=
+\boldsymbol\psi_k =
 -\mathbf K^{-1}\mathbf M\mathbf r_k
 +
 \sum_{i=1}^{n_m}
@@ -356,8 +341,7 @@ document 02.
 For `n_s` support groups,
 
 $$
-\mathbf v(\mathbf x,t)
-=
+\mathbf v(\mathbf x,t) =
 \sum_{i=1}^{n_m}
 \boldsymbol\phi_i(\mathbf x)q_i(t)
 +
@@ -370,8 +354,7 @@ where `a_k(t)` is the acceleration of support group `k`.
 The modal coordinate is driven by all groups:
 
 $$
-\ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i
-=
+\ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i =
 -\sum_{k=1}^{n_s}\Gamma_i^k a_k(t).
 $$
 
@@ -390,8 +373,7 @@ in that direction. The control deck must reject incompatible support definitions
 For two stationary processes `x` and `y`, the magnitude-squared coherence is
 
 $$
-\gamma_{xy}^2(f)
-=
+\gamma_{xy}^2(f) =
 \frac{\left|S_{xy}(f)\right|^2}
 {S_{xx}(f)S_{yy}(f)}.
 $$

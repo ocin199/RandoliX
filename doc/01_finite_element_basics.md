@@ -20,20 +20,18 @@ For a solid domain `Ω` with boundary `Γ = Γ_u ∪ Γ_t`, the balance of momen
 $$
 \nabla \cdot \boldsymbol\sigma(\mathbf x,t)
 +
-\mathbf b(\mathbf x,t)
-=
-\rho(\mathbf x)\,\ddot{\mathbf u}(\mathbf x,t),
+\mathbf b(\mathbf x,t) =
+\rho(\mathbf x)\ \ddot{\mathbf u}(\mathbf x,t),
 \qquad \mathbf x \in \Omega,
 $$
 
 with
 
 $$
-\boldsymbol\varepsilon
-=
+\boldsymbol\varepsilon =
 \frac{1}{2}\left(\nabla\mathbf u + (\nabla\mathbf u)^T\right),
 \qquad
-\boldsymbol\sigma = \mathbf D\,\boldsymbol\varepsilon,
+\boldsymbol\sigma = \mathbf D\ \boldsymbol\varepsilon,
 $$
 
 and boundary conditions
@@ -64,21 +62,20 @@ Multiplying by a test function `δu` and integrating by parts gives
 $$
 \int_\Omega
 \boldsymbol\varepsilon(\delta\mathbf u)^T
-\mathbf D\,
+\mathbf D\ 
 \boldsymbol\varepsilon(\mathbf u)
-\,d\Omega
+\ d\Omega
 +
 \int_\Omega
-\rho\,\delta\mathbf u^T\ddot{\mathbf u}
-\,d\Omega
-=
+\rho\ \delta\mathbf u^T\ddot{\mathbf u}
+\ d\Omega =
 \int_\Omega
 \delta\mathbf u^T\mathbf b
-\,d\Omega
+\ d\Omega
 +
 \int_{\Gamma_t}
 \delta\mathbf u^T\bar{\mathbf t}
-\,d\Gamma.
+\ d\Gamma.
 $$
 
 This is the starting point for the finite-element discretization.
@@ -95,7 +92,7 @@ $$
 \mathbf u(\mathbf x)
 \approx
 \sum_{a=1}^{n_e}
-N_a(\boldsymbol\xi)\,\mathbf u_a,
+N_a(\boldsymbol\xi)\ \mathbf u_a,
 $$
 
 where `n_e` is the number of element nodes, `N_a` are the shape functions, and
@@ -116,19 +113,16 @@ components.
 The same shape functions map the reference element to the physical element:
 
 $$
-\mathbf x(\boldsymbol\xi)
-=
+\mathbf x(\boldsymbol\xi) =
 \sum_{a=1}^{n_e}
-N_a(\boldsymbol\xi)\,\mathbf x_a.
+N_a(\boldsymbol\xi)\ \mathbf x_a.
 $$
 
 The Jacobian matrix is
 
 $$
-\mathbf J(\boldsymbol\xi)
-=
-\frac{\partial\mathbf x}{\partial\boldsymbol\xi}
-=
+\mathbf J(\boldsymbol\xi) =
+\frac{\partial\mathbf x}{\partial\boldsymbol\xi} =
 \sum_{a=1}^{n_e}
 \mathbf x_a
 \otimes
@@ -138,7 +132,7 @@ $$
 and the physical volume element is
 
 $$
-dV = \det(\mathbf J)\,d\xi\,d\eta\,d\zeta.
+dV = \det(\mathbf J)\ d\xi\ d\eta\ d\zeta.
 $$
 
 A valid element requires `det(J) > 0` at every integration point.
@@ -172,7 +166,7 @@ $$
 The strain-displacement relation is
 
 $$
-\boldsymbol\varepsilon = \mathbf B\,\mathbf u_e,
+\boldsymbol\varepsilon = \mathbf B\ \mathbf u_e,
 \qquad
 \mathbf B =
 \begin{bmatrix}
@@ -185,11 +179,11 @@ with, for each node `a`,
 $$
 \mathbf B_a =
 \begin{bmatrix}
-\dfrac{\partial N_a}{\partial x} & 0 & 0 \\[6pt]
-0 & \dfrac{\partial N_a}{\partial y} & 0 \\[6pt]
-0 & 0 & \dfrac{\partial N_a}{\partial z} \\[6pt]
-\dfrac{\partial N_a}{\partial y} & \dfrac{\partial N_a}{\partial x} & 0 \\[6pt]
-0 & \dfrac{\partial N_a}{\partial z} & \dfrac{\partial N_a}{\partial y} \\[6pt]
+\dfrac{\partial N_a}{\partial x} & 0 & 0 \\
+0 & \dfrac{\partial N_a}{\partial y} & 0 \\
+0 & 0 & \dfrac{\partial N_a}{\partial z} \\
+\dfrac{\partial N_a}{\partial y} & \dfrac{\partial N_a}{\partial x} & 0 \\
+0 & \dfrac{\partial N_a}{\partial z} & \dfrac{\partial N_a}{\partial y} \\
 \dfrac{\partial N_a}{\partial z} & 0 & \dfrac{\partial N_a}{\partial x}
 \end{bmatrix}.
 $$
@@ -202,8 +196,7 @@ $$
 \partial N_a/\partial x \\
 \partial N_a/\partial y \\
 \partial N_a/\partial z
-\end{bmatrix}
-=
+\end{bmatrix} =
 \mathbf J^{-T}
 \begin{bmatrix}
 \partial N_a/\partial \xi \\
@@ -248,8 +241,7 @@ The diagonal shear entry equals `G`. The matrix is symmetric and positive defini
 For a thin two-dimensional element with `σzz = τyz = τzx = 0`,
 
 $$
-\mathbf D_{\mathrm{ps}}
-=
+\mathbf D_{\mathrm{ps}} =
 \frac{E}{1-\nu^2}
 \begin{bmatrix}
 1 & \nu & 0 \\
@@ -265,8 +257,7 @@ with strain order `[εxx, εyy, γxy]`.
 For a long two-dimensional element with `εzz = γyz = γzx = 0`,
 
 $$
-\mathbf D_{\mathrm{pe}}
-=
+\mathbf D_{\mathrm{pe}} =
 \frac{E}{(1+\nu)(1-2\nu)}
 \begin{bmatrix}
 1-\nu & \nu & 0 \\
@@ -280,7 +271,7 @@ $$
 For an orthotropic material, the compliance matrix has nine independent constants:
 
 $$
-\boldsymbol\varepsilon = \mathbf S\,\boldsymbol\sigma,
+\boldsymbol\varepsilon = \mathbf S\ \boldsymbol\sigma,
 \qquad
 \mathbf S =
 \begin{bmatrix}
@@ -310,15 +301,13 @@ global or local and must not mix frames.
 ### 4.1 Stiffness
 
 $$
-\mathbf K_e
-=
+\mathbf K_e =
 \int_{V_e}
-\mathbf B^T\mathbf D\mathbf B\,dV
-=
+\mathbf B^T\mathbf D\mathbf B\ dV =
 \int_{-1}^{1}\int_{-1}^{1}\int_{-1}^{1}
 \mathbf B^T\mathbf D\mathbf B
 \det(\mathbf J)
-\,d\xi\,d\eta\,d\zeta.
+\ d\xi\ d\eta\ d\zeta.
 $$
 
 With Gauss quadrature,
@@ -327,8 +316,8 @@ $$
 \mathbf K_e
 \approx
 \sum_{q=1}^{n_q}
-w_q\,
-\mathbf B_q^T\mathbf D\mathbf B_q\,
+w_q\ 
+\mathbf B_q^T\mathbf D\mathbf B_q\ 
 \det(\mathbf J_q).
 $$
 
@@ -338,13 +327,12 @@ zero modes in three dimensions.
 ### 4.2 Consistent mass
 
 $$
-\mathbf M_e
-=
+\mathbf M_e =
 \int_{V_e}
-\rho\,\mathbf N^T\mathbf N\,dV
+\rho\ \mathbf N^T\mathbf N\ dV
 \approx
 \sum_{q=1}^{n_q}
-w_q\,\rho\,\mathbf N_q^T\mathbf N_q\,
+w_q\ \rho\ \mathbf N_q^T\mathbf N_q\ 
 \det(\mathbf J_q).
 $$
 
@@ -356,11 +344,10 @@ translations, so its element matrix is dense.
 A lumped mass matrix is diagonal:
 
 $$
-\mathbf M_e^{\mathrm{lump}}
-=
+\mathbf M_e^{\mathrm{lump}} =
 \operatorname{diag}(m_1, m_1, m_1, m_2, m_2, m_2, \ldots),
 \qquad
-\sum_a m_a = \int_{V_e}\rho\,dV.
+\sum_a m_a = \int_{V_e}\rho\ dV.
 $$
 
 CalculiX may use lumped or consistent mass depending on the step settings. RandoliX
@@ -423,20 +410,20 @@ The integrals are evaluated with Gauss–Legendre quadrature on the reference el
 In one dimension,
 
 $$
-\int_{-1}^{1} g(\xi)\,d\xi
+\int_{-1}^{1} g(\xi)\ d\xi
 \approx
-\sum_{q=1}^{n} w_q\,g(\xi_q).
+\sum_{q=1}^{n} w_q\ g(\xi_q).
 $$
 
 In three dimensions,
 
 $$
 \int_{-1}^{1}\int_{-1}^{1}\int_{-1}^{1}
-g(\xi,\eta,\zeta)\,
-d\xi\,d\eta\,d\zeta
+g(\xi,\eta,\zeta)\ 
+d\xi\ d\eta\ d\zeta
 \approx
 \sum_{q=1}^{n_q}
-w_q\,g(\xi_q,\eta_q,\zeta_q).
+w_q\ g(\xi_q,\eta_q,\zeta_q).
 $$
 
 The weights satisfy
@@ -487,9 +474,9 @@ $$
 \mathbf K \approx
 \left(
 \mathbf{rowptr} \in \mathbb{Z}^{n+1},
-\;
+\ 
 \mathbf{colidx} \in \mathbb{Z}^{nnz},
-\;
+\ 
 \mathbf{values} \in \mathbb{R}^{nnz}
 \right),
 $$
@@ -502,7 +489,7 @@ A symmetric CSR matrix uses approximately
 $$
 M_{\mathrm{CSR}}
 \approx
-nnz\,(8 + 8) + (n+1)\,8
+nnz\ (8 + 8) + (n+1)\ 8
 \ \text{bytes}
 $$
 
@@ -540,7 +527,7 @@ Global DOF numbering is
 
 $$
 \mathrm{dof}(a, c) = 3(a-1) + c,
-\qquad c \in \{x,y,z\}.
+\qquad c \in \lbrace x,y,z\rbrace.
 $$
 
 ### 7.2 Shell and beam elements
@@ -573,8 +560,7 @@ $$
 \end{bmatrix}
 \begin{bmatrix}
 \mathbf u_f \\ \mathbf u_c
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 \mathbf f_f \\ \mathbf f_c
 \end{bmatrix},
@@ -583,8 +569,7 @@ $$
 the free system is
 
 $$
-\mathbf K_{ff}\mathbf u_f
-=
+\mathbf K_{ff}\mathbf u_f =
 \mathbf f_f - \mathbf K_{fc}\mathbf u_c.
 $$
 
@@ -613,8 +598,7 @@ scoping input and output.
 PSD response curves are requested on element sets. The resolution rule is:
 
 $$
-\mathcal N(\mathcal E)
-=
+\mathcal N(\mathcal E) =
 \bigcup_{e \in \mathcal E}
 \mathcal N(e),
 $$

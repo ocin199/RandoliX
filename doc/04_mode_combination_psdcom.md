@@ -18,18 +18,16 @@ For a single base input in direction `k`, the modal coordinate of mode `i` in th
 frequency domain is
 
 $$
-q_i(\omega)
-=
--\Gamma_i^k H_i(\omega)\,a_{g,k}(\omega).
+q_i(\omega) =
+-\Gamma_i^k H_i(\omega)\ a_{g,k}(\omega).
 $$
 
 For multiple inputs `k = 1..n_in`,
 
 $$
-q_i(\omega)
-=
+q_i(\omega) =
 -\sum_{k=1}^{n_{\mathrm{in}}}
-\Gamma_i^k H_i(\omega)\,a_{g,k}(\omega).
+\Gamma_i^k H_i(\omega)\ a_{g,k}(\omega).
 $$
 
 The negative sign comes from `F0,k = -M r_k`. It cancels in auto-spectra but matters for
@@ -40,8 +38,7 @@ cross-spectra and for residual cross terms.
 Collect the dynamic modal coordinates and the residual static coordinates:
 
 $$
-\mathbf z(\omega)
-=
+\mathbf z(\omega) =
 \begin{bmatrix}
 q_1(\omega) & \cdots & q_{n_m}(\omega) &
 s_1(\omega) & \cdots & s_{n_{\mathrm{res}}}(\omega)
@@ -52,8 +49,7 @@ where `s_k(ω) = a_g,k(ω)` is the base acceleration of input `k`. The residual
 displacement basis is `ψ_k`, so the physical displacement is
 
 $$
-\mathbf v(\mathbf x,\omega)
-=
+\mathbf v(\mathbf x,\omega) =
 \sum_{i=1}^{n_m}
 \boldsymbol\phi_i(\mathbf x)q_i(\omega)
 +
@@ -68,36 +64,32 @@ The residual stress basis is used in the same way.
 Let `S_kl(ω)` be the cross-spectral density between inputs `k` and `l`. Then
 
 $$
-C_{q_i q_j}
-=
+C_{q_i q_j} =
 \sum_{k=1}^{n_{\mathrm{in}}}
 \sum_{l=1}^{n_{\mathrm{in}}}
 \Gamma_i^k\Gamma_j^l
 \int_0^\infty
-H_i(\omega)H_j^*(\omega)S_{kl}(\omega)\,d\omega,
+H_i(\omega)H_j^*(\omega)S_{kl}(\omega)\ d\omega,
 $$
 
 $$
-C_{q_i s_l}
-=
+C_{q_i s_l} =
 -\sum_{k=1}^{n_{\mathrm{in}}}
 \Gamma_i^k
 \int_0^\infty
-H_i(\omega)S_{kl}(\omega)\,d\omega,
+H_i(\omega)S_{kl}(\omega)\ d\omega,
 $$
 
 $$
-C_{s_k s_l}
-=
+C_{s_k s_l} =
 \int_0^\infty
-S_{kl}(\omega)\,d\omega.
+S_{kl}(\omega)\ d\omega.
 $$
 
 The full generalized covariance matrix is
 
 $$
-\mathbf C_z
-=
+\mathbf C_z =
 \begin{bmatrix}
 \mathbf C_{qq} & \mathbf C_{qs} \\
 \mathbf C_{sq} & \mathbf C_{ss}
@@ -110,11 +102,10 @@ positive semidefinite.
 For a single input and no residual vector, the usual modal covariance is
 
 $$
-C_{ij}
-=
+C_{ij} =
 \Gamma_i\Gamma_j
 \int_0^\infty
-H_i(\omega)H_j^*(\omega)S_a(\omega)\,d\omega.
+H_i(\omega)H_j^*(\omega)S_a(\omega)\ d\omega.
 $$
 
 ### 1.4 Response covariance
@@ -124,9 +115,8 @@ mode shapes for displacement, modal stresses for stress, and residual vectors fo
 static correction. Then
 
 $$
-\mathbf C_y
-=
-\mathbf A\,\mathbf C_z\,\mathbf A^H.
+\mathbf C_y =
+\mathbf A\ \mathbf C_z\ \mathbf A^H.
 $$
 
 For displacement at a node, `A` is `3 × (n_m + n_res)` and `C_y` is `3 × 3`. For stress,
@@ -155,7 +145,7 @@ retained mode pair.
 For `n_m = 300`, there are
 
 $$
-\frac{n_m(n_m+1)}{2} = 45\,150
+\frac{n_m(n_m+1)}{2} = 45\ 150
 $$
 
 unique Hermitian pairs. Each pair requires an integral over frequency. With adaptive
@@ -178,7 +168,7 @@ arbitrary.
 The cost is approximately
 
 $$
-O\left(n_m^2\,n_q\right),
+O\left(n_m^2\ n_q\right),
 $$
 
 where `n_q` is the number of quadrature points per pair. For 300 modes and 100 points per
@@ -195,8 +185,7 @@ For proportional damping and a smooth input spectrum, the complete quadratic
 combination uses the correlation coefficient
 
 $$
-\rho_{ij}
-=
+\rho_{ij} =
 \frac{
 8\sqrt{\zeta_i\zeta_j}
 \left(\zeta_i+r\zeta_j\right)r^{3/2}
@@ -214,8 +203,7 @@ $$
 The CQC variance is
 
 $$
-\sigma^2
-=
+\sigma^2 =
 \sum_{i=1}^{n_m}
 \sum_{j=1}^{n_m}
 a_i a_j \rho_{ij}\sigma_i\sigma_j,
@@ -285,8 +273,7 @@ controls:
 The significance of term `(i,j)` is
 
 $$
-s_{ij}
-=
+s_{ij} =
 \frac{\left|C_{ij}\right|}
 {\max_{k,l}\left|C_{kl}\right|}.
 $$
@@ -312,9 +299,8 @@ second-level control after the modal solution has produced `n_m` modes.
 The effective mode set is
 
 $$
-\mathcal M_{\mathrm{eff}}
-=
-\{1,\ldots,\min(N,n_m)\}.
+\mathcal M_{\mathrm{eff}} =
+\lbrace1,\ldots,\min(N,n_m)\rbrace.
 $$
 
 If `COMODE` is omitted or set to all, the full mode set is used.
@@ -400,16 +386,15 @@ Report:
 For a response vector `a` (one node and one component), the variance is
 
 $$
-\sigma_a^2 = \mathbf a^T\mathbf C\,\mathbf a.
+\sigma_a^2 = \mathbf a^T\mathbf C\ \mathbf a.
 $$
 
 The captured variance fraction is
 
 $$
-\kappa(a)
-=
-\frac{\mathbf a^T\mathbf C_{\mathrm{cut}}\,\mathbf a}
-{\mathbf a^T\mathbf C_{\mathrm{full}}\,\mathbf a}.
+\kappa(a) =
+\frac{\mathbf a^T\mathbf C_{\mathrm{cut}}\ \mathbf a}
+{\mathbf a^T\mathbf C_{\mathrm{full}}\ \mathbf a}.
 $$
 
 Because `κ` depends on the response, the report must not claim a single global
@@ -431,9 +416,9 @@ $$
 For any response vector `a`,
 
 $$
-0 \le \mathbf a^T\Delta\mathbf C\,\mathbf a
+0 \le \mathbf a^T\Delta\mathbf C\ \mathbf a
 \le
-\lambda_{\max}(\Delta\mathbf C)\,\|\mathbf a\|^2.
+\lambda_{\max}(\Delta\mathbf C)\ \lVert\mathbf a\rVert^2.
 $$
 
 This bound is conservative but cheap and independent of the output field.
@@ -525,7 +510,7 @@ For multiple components at the same point, compute the full small covariance mat
 The block multiplication costs approximately
 
 $$
-2\,n_b\,n_z^2
+2\ n_b\ n_z^2
 $$
 
 floating-point operations. For `n_b = 4096`, `n_z = 300`, that is about 737 million
@@ -535,7 +520,7 @@ execution.
 The total cost over `N` output points is
 
 $$
-O\left(N\,n_z^2\right).
+O\left(N\ n_z^2\right).
 $$
 
 For 1 million points and 300 generalized coordinates, that is about 180 billion
@@ -620,19 +605,18 @@ For a selected node and component, the response PSD is computed from the transfe
 vector as described in document 03:
 
 $$
-S_{yy}(f)
-=
-\mathbf T_y(f)\,
-\mathbf S_a(f)\,
+S_{yy}(f) =
+\mathbf T_y(f)\ 
+\mathbf S_a(f)\ 
 \mathbf T_y^H(f).
 $$
 
 The covariance and the PSD curve must agree:
 
 $$
-\int_0^\infty S_{yy}(f)\,df
+\int_0^\infty S_{yy}(f)\ df
 \approx
-\mathbf a^T\mathbf C\,\mathbf a.
+\mathbf a^T\mathbf C\ \mathbf a.
 $$
 
 This identity is a required validation check for every PSD curve request. The tolerance

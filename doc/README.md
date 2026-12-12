@@ -86,6 +86,19 @@ local symbols, but it must define them where they are introduced.
 | `σ_res,k` | Residual stress basis for excitation direction `k` | Pa per unit base acceleration |
 | `g` | Standard gravity, `9.80665 m/s²` | m/s² |
 
+### 3.1 Math markup
+
+The documents target GitHub's Markdown renderer. GitHub passes `$$...$$` blocks to MathJax after its own Markdown processing, so a few LaTeX constructs must be avoided:
+
+- Keep the math-block delimiters on their own lines, separated from the surrounding text by blank lines.
+- Never leave a line inside a block that contains only `=` or `-`. Markdown reads such a line as a setext heading underline and splits the block, which prevents MathJax from seeing it.
+- Write `\lbrace` and `\rbrace` instead of `\{` and `\}`.
+- Write `\ ` (control space) for spacing instead of `\,`, `\;`, `\!`, or `\:`. GitHub removes the backslash because these are escapable punctuation characters.
+- Use plain `\\` as the row separator inside matrices. Do not use `\\[6pt]` or other optional row spacing.
+- Do not put an unescaped `|` inside a table cell, including inside code spans and inline math. Use `\lvert`, `\rvert`, `\lVert`, or `\rVert`.
+
+Inline formulas use `$...$` with no space immediately inside the delimiters.
+
 ---
 
 ## 4. Units
@@ -115,14 +128,14 @@ The primary input is acceleration PSD in **g²/Hz**. The conversion to physical
 acceleration PSD is
 
 $$
-S_a^{\mathrm{SI}}(f) = S_a^{g}(f)\,g^2,
+S_a^{\mathrm{SI}}(f) = S_a^{g}(f)\ g^2,
 \qquad g = 9.80665\ \mathrm{m/s^2}.
 $$
 
 For a model whose length unit is millimetres,
 
 $$
-S_a^{\mathrm{mm}}(f) = S_a^{g}(f)\,(9806.65\ \mathrm{mm/s^2})^2.
+S_a^{\mathrm{mm}}(f) = S_a^{g}(f)\ (9806.65\ \mathrm{mm/s^2})^2.
 $$
 
 The factor is `9806.65`, not `9.80665`, because the model length unit is millimetres.
@@ -133,7 +146,7 @@ RandoliX uses the one-sided PSD `S(f)` for `f ≥ 0`. For a real-valued stationa
 process,
 
 $$
-\sigma^2 = \int_0^\infty S(f)\,df.
+\sigma^2 = \int_0^\infty S(f)\ df.
 $$
 
 If a two-sided PSD `S_two(f)` is used, the one-sided value for `f > 0` is
@@ -152,7 +165,7 @@ Transfer functions are written in angular frequency `ω`. With `ω = 2πf`,
 $$
 S(\omega) = \frac{S(f)}{2\pi},
 \qquad
-\int_0^\infty S(\omega)\,d\omega = \int_0^\infty S(f)\,df.
+\int_0^\infty S(\omega)\ d\omega = \int_0^\infty S(f)\ df.
 $$
 
 This conversion must be applied consistently. A common error is to mix `S(f)` with a
@@ -186,9 +199,9 @@ Let `u` be the absolute displacement and `v` the displacement relative to a movi
 base. For a base translation in direction `k` with ground acceleration `a_g,k(t)`,
 
 $$
-\mathbf u(t) = \mathbf v(t) + \mathbf r_k\,d_g,k(t),
+\mathbf u(t) = \mathbf v(t) + \mathbf r_k\ d_g,k(t),
 \qquad
-\ddot{\mathbf u}(t) = \ddot{\mathbf v}(t) + \mathbf r_k\,a_{g,k}(t).
+\ddot{\mathbf u}(t) = \ddot{\mathbf v}(t) + \mathbf r_k\ a_{g,k}(t).
 $$
 
 The relative-motion equation is
@@ -198,9 +211,8 @@ $$
 +
 \mathbf C\dot{\mathbf v}
 +
-\mathbf K\mathbf v
-=
--\mathbf M\mathbf r_k\,a_{g,k}(t).
+\mathbf K\mathbf v =
+-\mathbf M\mathbf r_k\ a_{g,k}(t).
 $$
 
 The load vector per unit ground acceleration is therefore
@@ -244,10 +256,8 @@ The residual vector is the difference between the full static response and the
 modal static response:
 
 $$
-\boldsymbol\psi_k
-=
-\mathbf K^{-1}\mathbf F_{0,k}
--
+\boldsymbol\psi_k =
+\mathbf K^{-1}\mathbf F_{0,k} -
 \sum_i \boldsymbol\phi_i
 \frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2}.
 $$

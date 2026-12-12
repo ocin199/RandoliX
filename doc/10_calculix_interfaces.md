@@ -219,8 +219,7 @@ Stress components must be transformed to global coordinates before combination i
 file stores local values. The transformation is
 
 $$
-\boldsymbol\sigma_{\mathrm{global}}
-=
+\boldsymbol\sigma_{\mathrm{global}} =
 \mathbf T_\sigma
 \boldsymbol\sigma_{\mathrm{local}}.
 $$
@@ -401,8 +400,7 @@ For a support group, impose a unit support motion with the other groups fixed.
 The static field must use the same sign convention as the residual formula:
 
 $$
-\boldsymbol\sigma_{\mathrm{res},k}
-=
+\boldsymbol\sigma_{\mathrm{res},k} =
 \boldsymbol\sigma_{\mathrm{st},k}
 +
 \sum_i

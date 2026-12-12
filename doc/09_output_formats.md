@@ -207,9 +207,8 @@ The cumulative RMS column is the integral of the PSD from the lower frequency bo
 the current frequency:
 
 $$
-\mathrm{RMS}(f)
-=
-\sqrt{\int_{f_{\min}}^{f} S(f')\,df'}.
+\mathrm{RMS}(f) =
+\sqrt{\int_{f_{\min}}^{f} S(f')\ df'}.
 $$
 
 The integration uses the refined internal grid, not the written output grid. The value

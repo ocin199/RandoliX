@@ -121,6 +121,9 @@ back door that lets production code depend on test code.
 - Prefer precise, testable statements over marketing language.
 - Keep line lengths readable. Use tables for parameters and symbols. Use LaTeX for
   mathematics.
+- Mathematics targets GitHub's MathJax renderer. Follow the markup rules in
+  `doc/README.md`: no `\,`, `\;`, `\!`, `\{`, `\}` or `\\[dim]`, no `|` inside a table
+  cell, and no `$$` block line that contains only `=` or `-`.
 
 ---
 

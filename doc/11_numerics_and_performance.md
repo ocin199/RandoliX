@@ -150,7 +150,7 @@ explicitly allows the fallback.
 The factor storage depends on fill-in. A planning estimate is:
 
 $$
-M_{\mathrm{factor}} \approx \eta\,M_{\mathrm{K}},
+M_{\mathrm{factor}} \approx \eta\ M_{\mathrm{K}},
 $$
 
 where `η` is typically between 2 and 10 for 3D solid models, and can be larger for
@@ -185,8 +185,7 @@ For a node block of `n_b` nodes, `n_m` modes, and `c` components per node, the m
 block size is
 
 $$
-M_{\mathrm{block}}
-=
+M_{\mathrm{block}} =
 n_b \times c \times n_m \times 8\ \text{bytes}.
 $$
 
@@ -198,8 +197,8 @@ The transformed block `Y = A L` has the same size. The covariance workspace is
 Choose `n_b` such that
 
 $$
-M_{\mathrm{block}} + M_{\mathrm{transformed}} + M_{\mathrm{covariance}}
-+ M_{\mathrm{reserve}}
+M_{\mathrm{block}} + M_{\mathrm{transformed}} + M_{\mathrm{covariance}} +
+M_{\mathrm{reserve}}
 \le M_{\mathrm{budget}}.
 $$
 
@@ -296,7 +295,7 @@ For a node block:
 3. For each node, compute the 6 × 6 covariance:
 
 $$
-C_{ab} = \sum_{r=1}^{n_z} Y_{a,r}\,\overline{Y_{b,r}}.
+C_{ab} = \sum_{r=1}^{n_z} Y_{a,r}\ \overline{Y_{b,r}}.
 $$
 
 For real-valued bases and a real covariance factor, the overbar has no effect and the
@@ -344,7 +343,7 @@ The frequency path is used for:
 For `n_curve` nodes, `n_c` components, and `n_f` frequencies, the cost is
 
 $$
-O\left(n_{\mathrm{curve}}\,n_c\,n_m\,n_f\right)
+O\left(n_{\mathrm{curve}}\ n_c\ n_m\ n_f\right)
 $$
 
 for the transfer-function evaluation, plus the integration cost.
@@ -361,7 +360,7 @@ manageable but should be blocked and parallelized by node.
 The full-field path is not evaluated frequency by frequency. That would be
 
 $$
-O\left(N\,n_m\,n_f\right),
+O\left(N\ n_m\ n_f\right),
 $$
 
 which is orders of magnitude larger.
@@ -453,7 +452,7 @@ Out-of-core factorization and large caches need temporary disk space. The solver
 The dominant cost is
 
 $$
-O\left(N\,n_z^2\right)
+O\left(N\ n_z^2\right)
 $$
 
 per scalar component, where `n_z = n_m + n_res`.
@@ -472,7 +471,7 @@ factor is larger, but the scaling is the same.
 For selected curves, the cost is
 
 $$
-O\left(n_{\mathrm{curve}}\,n_c\,n_m\,n_f\right).
+O\left(n_{\mathrm{curve}}\ n_c\ n_m\ n_f\right).
 $$
 
 This is why curves are cheap and full fields are not.

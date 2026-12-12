@@ -257,7 +257,7 @@ and units are reserved for future versions and must be rejected if not implement
 If `NORMALIZE=YES`, the input table is scaled so that
 
 $$
-\int_0^\infty S(f)\,df = \mathrm{RMS}^2.
+\int_0^\infty S(f)\ df = \mathrm{RMS}^2.
 $$
 
 The scale factor is applied before any excitation is built. The run log records the

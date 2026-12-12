@@ -36,10 +36,8 @@ An output that is not requested is not computed and not written. This is a hard 
 `UMAG` is the square root of the expected squared magnitude:
 
 $$
-u_{\mathrm{mag,rms}}
-=
-\sqrt{\mathbb E\left[u_x^2+u_y^2+u_z^2\right]}
-=
+u_{\mathrm{mag,rms}} =
+\sqrt{\mathbb E\left[u_x^2+u_y^2+u_z^2\right]} =
 \sqrt{\operatorname{tr}\left(\mathbf C_u\right)}.
 $$
 
@@ -79,8 +77,7 @@ The following may be requested, but they are not defaults:
 At a node or point `p`, collect the displacement basis vectors:
 
 $$
-\boldsymbol\phi_i(p)
-=
+\boldsymbol\phi_i(p) =
 \begin{bmatrix}
 \phi_{i,x}(p) & \phi_{i,y}(p) & \phi_{i,z}(p)
 \end{bmatrix}^T.
@@ -89,12 +86,11 @@ $$
 The displacement covariance is
 
 $$
-\mathbf C_u(p)
-=
+\mathbf C_u(p) =
 \sum_{i=1}^{n_m}
 \sum_{j=1}^{n_m}
-\boldsymbol\phi_i(p)\,
-\boldsymbol\phi_j^T(p)\,
+\boldsymbol\phi_i(p)\ 
+\boldsymbol\phi_j^T(p)\ 
 C_{ij}
 +
 \text{residual terms}.
@@ -103,10 +99,9 @@ $$
 With the generalized coordinate formulation,
 
 $$
-\mathbf C_u(p)
-=
-\mathbf A_u(p)\,
-\mathbf C_z\,
+\mathbf C_u(p) =
+\mathbf A_u(p)\ 
+\mathbf C_z\ 
 \mathbf A_u^H(p),
 $$
 
@@ -142,9 +137,8 @@ For velocity, the dynamic part of the response cross-spectral matrix is obtained
 multiplying the dynamic displacement transfer by `iω`:
 
 $$
-\mathbf S_{vv}(p,\omega)
-=
-\omega^2\,\mathbf S_{uu,\mathrm{dyn}}(p,\omega).
+\mathbf S_{vv}(p,\omega) =
+\omega^2\ \mathbf S_{uu,\mathrm{dyn}}(p,\omega).
 $$
 
 The velocity covariance is the integral of `S_vv` over frequency. It is not obtained by
@@ -158,8 +152,7 @@ term. Using the sign convention `q_i = -Γ_i H_i a_g`, the relative acceleration
 retained modes is `+ω² φ_i Γ_i H_i`, so for a single input in direction `k`,
 
 $$
-\mathbf a_{\mathrm{abs}}(p,\omega)
-=
+\mathbf a_{\mathrm{abs}}(p,\omega) =
 \left[
 \mathbf r_k(p)
 +
@@ -187,8 +180,7 @@ CalculiX writes modal stresses when the modal step requests element stress outpu
 For each mode `i`, the result file contains a nodal stress field
 
 $$
-\boldsymbol\sigma_i(p)
-=
+\boldsymbol\sigma_i(p) =
 \begin{bmatrix}
 \sigma_{i,xx} & \sigma_{i,yy} & \sigma_{i,zz} &
 \tau_{i,xy} & \tau_{i,yz} & \tau_{i,zx}
@@ -233,8 +225,7 @@ must state whether the values are global or local. If local, the transformation 
 global is applied before combination:
 
 $$
-\boldsymbol\sigma_{\mathrm{global}}
-=
+\boldsymbol\sigma_{\mathrm{global}} =
 \mathbf T_\sigma
 \boldsymbol\sigma_{\mathrm{local}},
 $$
@@ -256,8 +247,7 @@ displacement-only run may continue.
 At a node or point `p`, collect the stress basis vectors:
 
 $$
-\mathbf A_\sigma(p)
-=
+\mathbf A_\sigma(p) =
 \begin{bmatrix}
 \boldsymbol\sigma_1(p) & \cdots & \boldsymbol\sigma_{n_m}(p) &
 \boldsymbol\sigma_{\mathrm{res},1}(p) & \cdots
@@ -267,18 +257,16 @@ $$
 The stress covariance is
 
 $$
-\mathbf C_\sigma(p)
-=
-\mathbf A_\sigma(p)\,
-\mathbf C_z\,
+\mathbf C_\sigma(p) =
+\mathbf A_\sigma(p)\ 
+\mathbf C_z\ 
 \mathbf A_\sigma^H(p).
 $$
 
 `C_σ` is a 6 × 6 real symmetric matrix:
 
 $$
-\mathbf C_\sigma
-=
+\mathbf C_\sigma =
 \begin{bmatrix}
 C_{11} & C_{12} & C_{13} & C_{14} & C_{15} & C_{16} \\
 C_{21} & C_{22} & C_{23} & C_{24} & C_{25} & C_{26} \\
@@ -316,12 +304,11 @@ $$
 For a single input and no residual,
 
 $$
-\mathbf C_\sigma(p)
-=
+\mathbf C_\sigma(p) =
 \sum_{i=1}^{n_m}
 \sum_{j=1}^{n_m}
-\boldsymbol\sigma_i(p)\,
-\boldsymbol\sigma_j^T(p)\,
+\boldsymbol\sigma_i(p)\ 
+\boldsymbol\sigma_j^T(p)\ 
 C_{ij}.
 $$
 
@@ -333,14 +320,11 @@ the covariance factorization, not by a naive loop over all mode pairs at every n
 The residual stress basis is included as an additional static column:
 
 $$
-\boldsymbol\sigma_{\mathrm{res},k}
-=
-\boldsymbol\sigma_{\mathrm{st},k}
--
+\boldsymbol\sigma_{\mathrm{res},k} =
+\boldsymbol\sigma_{\mathrm{st},k} -
 \sum_{i=1}^{n_m}
 \boldsymbol\sigma_i
-\frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2}
-=
+\frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2} =
 \boldsymbol\sigma_{\mathrm{st},k}
 +
 \sum_{i=1}^{n_m}
@@ -360,8 +344,7 @@ The cross-covariance with the dynamic modes is given in documents 04 and 05.
 The von Mises stress is
 
 $$
-\sigma_{\mathrm{vm}}^2
-=
+\sigma_{\mathrm{vm}}^2 =
 \sigma_{xx}^2+\sigma_{yy}^2+\sigma_{zz}^2
 -\sigma_{xx}\sigma_{yy}
 -\sigma_{yy}\sigma_{zz}
@@ -372,8 +355,7 @@ $$
 In matrix form,
 
 $$
-\sigma_{\mathrm{vm}}^2
-=
+\sigma_{\mathrm{vm}}^2 =
 \boldsymbol\sigma^T\mathbf A\boldsymbol\sigma,
 $$
 
@@ -396,8 +378,7 @@ $$
 Because expectation is linear,
 
 $$
-\mathbb E\left[\sigma_{\mathrm{vm}}^2\right]
-=
+\mathbb E\left[\sigma_{\mathrm{vm}}^2\right] =
 \operatorname{tr}\left(\mathbf A\mathbf C_\sigma\right).
 $$
 
@@ -405,8 +386,7 @@ Explicitly,
 
 $$
 \boxed{
-\mathbb E\left[\sigma_{\mathrm{vm}}^2\right]
-=
+\mathbb E\left[\sigma_{\mathrm{vm}}^2\right] =
 C_{11}+C_{22}+C_{33}
 -C_{12}-C_{23}-C_{13}
 +3\left(C_{44}+C_{55}+C_{66}\right)
@@ -416,8 +396,7 @@ $$
 The reported von Mises 1σ value is
 
 $$
-\sigma_{\mathrm{vm},1\sigma}
-=
+\sigma_{\mathrm{vm},1\sigma} =
 \sqrt{\mathbb E\left[\sigma_{\mathrm{vm}}^2\right]}.
 $$
 
@@ -429,8 +408,7 @@ von Mises stress of the RMS components.
 The naive approach computes
 
 $$
-\sigma_{\mathrm{vm}}^{\mathrm{naive}}
-=
+\sigma_{\mathrm{vm}}^{\mathrm{naive}} =
 \sqrt{
 \sigma_{xx,1\sigma}^2+\sigma_{yy,1\sigma}^2+\sigma_{zz,1\sigma}^2
 -\sigma_{xx,1\sigma}\sigma_{yy,1\sigma}-\cdots
@@ -458,7 +436,7 @@ For pure shear with only `τxy` random,
 $$
 \mathbb E[\sigma_{\mathrm{vm}}^2] = 3C_{44},
 \qquad
-\sigma_{\mathrm{vm},1\sigma} = \sqrt{3}\,\tau_{xy,1\sigma}.
+\sigma_{\mathrm{vm},1\sigma} = \sqrt{3}\ \tau_{xy,1\sigma}.
 $$
 
 For hydrostatic stress with `σxx = σyy = σzz = p` and zero shear,
@@ -476,8 +454,7 @@ These identities are mandatory unit tests.
 The principal values of the 1σ stress tensor are the eigenvalues of
 
 $$
-\mathbf S_{1\sigma}
-=
+\mathbf S_{1\sigma} =
 \begin{bmatrix}
 \sigma_{xx,1\sigma} & \tau_{xy,1\sigma} & \tau_{zx,1\sigma} \\
 \tau_{xy,1\sigma} & \sigma_{yy,1\sigma} & \tau_{yz,1\sigma} \\
@@ -501,11 +478,10 @@ tensor" and accompanied by a warning. They are not output by default.
 For a stress component `c`, the response PSD at a node is
 
 $$
-S_{\sigma_c\sigma_c}(f)
-=
+S_{\sigma_c\sigma_c}(f) =
 \left|
 -\sum_{i=1}^{n_m}
-\sigma_{i,c}\,\Gamma_i H_i(f)
+\sigma_{i,c}\ \Gamma_i H_i(f)
 +
 \sigma_{\mathrm{res},c}
 \right|^2
@@ -518,9 +494,8 @@ the cross-spectral matrix as in document 05.
 The cumulative RMS is
 
 $$
-\sigma_{c,\mathrm{rms}}(f)
-=
-\sqrt{\int_0^f S_{\sigma_c\sigma_c}(f')\,df'}.
+\sigma_{c,\mathrm{rms}}(f) =
+\sqrt{\int_0^f S_{\sigma_c\sigma_c}(f')\ df'}.
 $$
 
 ### 7.2 Von Mises PSD is not a linear transfer
@@ -532,10 +507,9 @@ The expected squared von Mises stress can be written as an integral of a mean-sq
 contribution density:
 
 $$
-\mathbb E\left[\sigma_{\mathrm{vm}}^2\right]
-=
+\mathbb E\left[\sigma_{\mathrm{vm}}^2\right] =
 \int_0^\infty
-\operatorname{tr}\left(\mathbf A\,\mathbf S_\sigma(f)\right)\,df,
+\operatorname{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)\ df,
 $$
 
 where `S_σ(f)` is the 6 × 6 cross-spectral matrix of the stress components at frequency
@@ -544,7 +518,7 @@ where `S_σ(f)` is the 6 × 6 cross-spectral matrix of the stress components at 
 The integrand
 
 $$
-q(f) = \operatorname{tr}\left(\mathbf A\,\mathbf S_\sigma(f)\right)
+q(f) = \operatorname{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)
 $$
 
 is **not** the PSD of `σ_vm²`. The PSD of a quadratic functional of a Gaussian process
@@ -567,10 +541,9 @@ Mises PSD curve.
 For completeness, the stress cross-spectral matrix at frequency `f` is
 
 $$
-\mathbf S_\sigma(f)
-=
-\mathbf T_\sigma(f)\,
-\mathbf S_a(f)\,
+\mathbf S_\sigma(f) =
+\mathbf T_\sigma(f)\ 
+\mathbf S_a(f)\ 
 \mathbf T_\sigma^H(f),
 $$
 
@@ -598,8 +571,7 @@ grid. The solver:
 For an element set `E`,
 
 $$
-\mathcal N(E)
-=
+\mathcal N(E) =
 \bigcup_{e\in E}\mathcal N(e).
 $$
 
@@ -699,8 +671,7 @@ requested output fields are retained for writing.
 The modal stress cache is the dominant storage:
 
 $$
-M_{\sigma,\mathrm{cache}}
-=
+M_{\sigma,\mathrm{cache}} =
 N \times 6 \times n_m \times 8\ \text{bytes}.
 $$
 
@@ -718,8 +689,7 @@ full in-memory cache is not the default for large models.
 For a block of `n_b` nodes, `n_m` modes, and six stress components:
 
 $$
-M_{\mathrm{block}}
-=
+M_{\mathrm{block}} =
 n_b \times 6 \times n_m \times 8\ \text{bytes}.
 $$
 
@@ -732,13 +702,13 @@ with a safety margin.
 The covariance path costs approximately
 
 $$
-O\left(N\,n_z^2\right)
+O\left(N\ n_z^2\right)
 $$
 
 per scalar component, or
 
 $$
-O\left(6\,N\,n_z^2\right)
+O\left(6\ N\ n_z^2\right)
 $$
 
 for six stress components, with `n_z = n_m + n_res`. This is the reason the covariance
