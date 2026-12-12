@@ -28,9 +28,9 @@ An output that is not requested is not computed and not written. This is a hard 
 
 | Label | Meaning | Unit |
 |---|---|---|
-| `UX` | 1σ displacement in global `x` | model length |
-| `UY` | 1σ displacement in global `y` | model length |
-| `UZ` | 1σ displacement in global `z` | model length |
+| `UX` | 1σ displacement in global $x$ | model length |
+| `UY` | 1σ displacement in global $y$ | model length |
+| `UZ` | 1σ displacement in global $z$ | model length |
 | `UMAG` | RMS displacement magnitude | model length |
 
 `UMAG` is the square root of the expected squared magnitude:
@@ -38,22 +38,22 @@ An output that is not requested is not computed and not written. This is a hard 
 $$
 u_{\mathrm{mag,rms}} =
 \sqrt{\mathbb E\left[u_x^2+u_y^2+u_z^2\right]} =
-\sqrt{\operatorname{tr}\left(\mathbf C_u\right)}.
+\sqrt{\mathrm{tr}\left(\mathbf C_u\right)}.
 $$
 
-This equals `sqrt(σ_ux² + σ_uy² + σ_uz²)` because the trace is the sum of the
+This equals $\sqrt{\sigma_{ux}^{2} + \sigma_{uy}^{2} + \sigma_{uz}^{2}}$ because the trace is the sum of the
 component variances. It is not a signed vector magnitude.
 
 ### 1.2 Stress components
 
 | Label | Meaning | Unit |
 |---|---|---|
-| `SXX` | 1σ normal stress `σxx` | model stress |
-| `SYY` | 1σ normal stress `σyy` | model stress |
-| `SZZ` | 1σ normal stress `σzz` | model stress |
-| `SXY` | 1σ shear stress `τxy` | model stress |
-| `SYZ` | 1σ shear stress `τyz` | model stress |
-| `SZX` | 1σ shear stress `τzx` | model stress |
+| `SXX` | 1σ normal stress $\sigma_{xx}$ | model stress |
+| `SYY` | 1σ normal stress $\sigma_{yy}$ | model stress |
+| `SZZ` | 1σ normal stress $\sigma_{zz}$ | model stress |
+| `SXY` | 1σ shear stress $\tau_{xy}$ | model stress |
+| `SYZ` | 1σ shear stress $\tau_{yz}$ | model stress |
+| `SZX` | 1σ shear stress $\tau_{zx}$ | model stress |
 | `VMISES` | statistically consistent 1σ von Mises | model stress |
 
 All component values are positive standard deviations. A shear component's 1σ value
@@ -74,7 +74,7 @@ The following may be requested, but they are not defaults:
 
 ## 2. Displacement covariance
 
-At a node or point `p`, collect the displacement basis vectors:
+At a node or point $p$, collect the displacement basis vectors:
 
 $$
 \boldsymbol\phi_i(p) =
@@ -105,7 +105,7 @@ $$
 \mathbf A_u^H(p),
 $$
 
-where `A_u(p)` is `3 × n_z` and `C_z` is the generalized covariance matrix.
+where $A_u(p)$ is $3 \times n_z$ and $C_z$ is the generalized covariance matrix.
 
 The diagonal entries are the component variances:
 
@@ -134,22 +134,22 @@ direction-dependent quantity.
 ### 2.1 Velocity and acceleration
 
 For velocity, the dynamic part of the response cross-spectral matrix is obtained by
-multiplying the dynamic displacement transfer by `iω`:
+multiplying the dynamic displacement transfer by $i\omega$:
 
 $$
 \mathbf S_{vv}(p,\omega) =
 \omega^2\ \mathbf S_{uu,\mathrm{dyn}}(p,\omega).
 $$
 
-The velocity covariance is the integral of `S_vv` over frequency. It is not obtained by
+The velocity covariance is the integral of $S_{vv}$ over frequency. It is not obtained by
 multiplying the integrated displacement covariance by a single frequency. The residual
 vector is a quasi-static displacement correction; its time derivative is not represented
 by the retained modal basis. The default is to omit it from velocity output and to state
 that choice in the metadata.
 
 For absolute acceleration, the transfer includes the rigid-body ground acceleration
-term. Using the sign convention `q_i = -Γ_i H_i a_g`, the relative acceleration of the
-retained modes is `+ω² φ_i Γ_i H_i`, so for a single input in direction `k`,
+term. Using the sign convention $q_i = -\Gamma_i H_i a_g$, the relative acceleration of the
+retained modes is $+\omega^{2} \varphi_i \Gamma_i H_i$, so for a single input in direction $k$,
 
 $$
 \mathbf a_{\mathrm{abs}}(p,\omega) =
@@ -166,7 +166,7 @@ $$
 The first term is the ground acceleration; the second is the relative acceleration of
 the retained modes. The residual displacement is omitted from the acceleration transfer
 by default. Treating it as a frequency-independent displacement transfer would add a
-`-ω²ψ_k` term that grows without bound and is not physically valid at high frequency.
+$-\omega^{2}\psi_k$ term that grows without bound and is not physically valid at high frequency.
 If a user requests a residual acceleration approximation, the approximation and its
 validity range must be documented and reported.
 
@@ -177,7 +177,7 @@ validity range must be documented and reported.
 ### 3.1 Modal stress output
 
 CalculiX writes modal stresses when the modal step requests element stress output.
-For each mode `i`, the result file contains a nodal stress field
+For each mode $i$, the result file contains a nodal stress field
 
 $$
 \boldsymbol\sigma_i(p) =
@@ -199,7 +199,7 @@ $$
 \boldsymbol\sigma_i = \mathbf D\mathbf B\boldsymbol\phi_i.
 $$
 
-There is no separate stress normalization. The physical stress is `σ_i q_i`.
+There is no separate stress normalization. The physical stress is $\sigma_i q_i$.
 
 ### 3.3 Nodal values and averaging
 
@@ -230,7 +230,7 @@ $$
 \boldsymbol\sigma_{\mathrm{local}},
 $$
 
-where `T_σ` is the 6 × 6 stress transformation matrix built from the direction cosines.
+where $T_\sigma$ is the 6 × 6 stress transformation matrix built from the direction cosines.
 Mixing global and local components within one combination is a fatal error. In version
 1.0, all written stress fields are in global coordinates.
 
@@ -244,7 +244,7 @@ displacement-only run may continue.
 
 ## 4. Stress covariance
 
-At a node or point `p`, collect the stress basis vectors:
+At a node or point $p$, collect the stress basis vectors:
 
 $$
 \mathbf A_\sigma(p) =
@@ -263,7 +263,7 @@ $$
 \mathbf A_\sigma^H(p).
 $$
 
-`C_σ` is a 6 × 6 real symmetric matrix:
+$C_\sigma$ is a 6 × 6 real symmetric matrix:
 
 $$
 \mathbf C_\sigma =
@@ -332,7 +332,7 @@ $$
 \frac{\Gamma_i^k}{\omega_i^2}.
 $$
 
-Its generalized coordinate is the base acceleration `a_g,k(t)`, with unit transfer.
+Its generalized coordinate is the base acceleration $a_{g,k}(t)$, with unit transfer.
 The cross-covariance with the dynamic modes is given in documents 04 and 05.
 
 ---
@@ -379,7 +379,7 @@ Because expectation is linear,
 
 $$
 \mathbb E\left[\sigma_{\mathrm{vm}}^2\right] =
-\operatorname{tr}\left(\mathbf A\mathbf C_\sigma\right).
+\mathrm{tr}\left(\mathbf A\mathbf C_\sigma\right).
 $$
 
 Explicitly,
@@ -423,7 +423,7 @@ upper nor a lower bound in general.
 
 ### 5.4 Validation identity
 
-For a uniaxial stress state with only `σxx` random,
+For a uniaxial stress state with only $\sigma_{xx}$ random,
 
 $$
 \mathbb E[\sigma_{\mathrm{vm}}^2] = C_{11},
@@ -431,7 +431,7 @@ $$
 \sigma_{\mathrm{vm},1\sigma} = \sigma_{xx,1\sigma}.
 $$
 
-For pure shear with only `τxy` random,
+For pure shear with only $\tau_{xy}$ random,
 
 $$
 \mathbb E[\sigma_{\mathrm{vm}}^2] = 3C_{44},
@@ -439,7 +439,7 @@ $$
 \sigma_{\mathrm{vm},1\sigma} = \sqrt{3}\ \tau_{xy,1\sigma}.
 $$
 
-For hydrostatic stress with `σxx = σyy = σzz = p` and zero shear,
+For hydrostatic stress with $\sigma_{xx} = \sigma_{yy} = \sigma_{zz} = p$ and zero shear,
 
 $$
 \sigma_{\mathrm{vm}} = 0.
@@ -475,7 +475,7 @@ tensor" and accompanied by a warning. They are not output by default.
 
 ### 7.1 Component PSD
 
-For a stress component `c`, the response PSD at a node is
+For a stress component $c$, the response PSD at a node is
 
 $$
 S_{\sigma_c\sigma_c}(f) =
@@ -509,19 +509,19 @@ contribution density:
 $$
 \mathbb E\left[\sigma_{\mathrm{vm}}^2\right] =
 \int_0^\infty
-\operatorname{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)\ df,
+\mathrm{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)\ df,
 $$
 
-where `S_σ(f)` is the 6 × 6 cross-spectral matrix of the stress components at frequency
-`f`.
+where $S_{\sigma}(f)$ is the 6 × 6 cross-spectral matrix of the stress components at frequency
+$f$.
 
 The integrand
 
 $$
-q(f) = \operatorname{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)
+q(f) = \mathrm{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)
 $$
 
-is **not** the PSD of `σ_vm²`. The PSD of a quadratic functional of a Gaussian process
+is **not** the PSD of $\sigma_{\mathrm{vm}}^{2}$. The PSD of a quadratic functional of a Gaussian process
 involves fourth-order moments and frequency convolutions, not a pointwise linear
 combination of the component spectra. Its rigorous evaluation is outside the current
 scope.
@@ -529,8 +529,8 @@ scope.
 Therefore:
 
 - component stress PSDs may be written;
-- a PSD labeled `σ_vm` is not written;
-- a PSD labeled `σ_vm²` is not written;
+- a PSD labeled $\sigma_{\mathrm{vm}}$ is not written;
+- a PSD labeled $\sigma_{\mathrm{vm}}^{2}$ is not written;
 - the von Mises result is a 1σ RMS field, computed from the integrated covariance.
 
 The default is to write component stress PSDs and the von Mises RMS field, not a von
@@ -538,7 +538,7 @@ Mises PSD curve.
 
 ### 7.3 Cross-spectral matrix
 
-For completeness, the stress cross-spectral matrix at frequency `f` is
+For completeness, the stress cross-spectral matrix at frequency $f$ is
 
 $$
 \mathbf S_\sigma(f) =
@@ -547,7 +547,7 @@ $$
 \mathbf T_\sigma^H(f),
 $$
 
-where `T_σ` is the 6 × n_in transfer matrix from input acceleration to stress
+where $T_\sigma$ is the 6 × n_in transfer matrix from input acceleration to stress
 components. This matrix is used for component PSDs and for diagnostic cross-correlations.
 It is not sufficient to construct a von Mises PSD curve.
 
@@ -568,7 +568,7 @@ grid. The solver:
 
 ### 8.2 Resolution rule
 
-For an element set `E`,
+For an element set $E$,
 
 $$
 \mathcal N(E) =
@@ -686,15 +686,15 @@ full in-memory cache is not the default for large models.
 
 ### 10.3 Block sizing
 
-For a block of `n_b` nodes, `n_m` modes, and six stress components:
+For a block of $n_b$ nodes, $n_m$ modes, and six stress components:
 
 $$
 M_{\mathrm{block}} =
 n_b \times 6 \times n_m \times 8\ \text{bytes}.
 $$
 
-For `n_b = 1024`, `n_m = 300`, this is 14.7 MB. For `n_b = 4096`, it is 59 MB. The
-solver should choose `n_b` so that the block plus the covariance factor fits the budget
+For $n_b = 1024$, $n_m = 300$, this is 14.7 MB. For $n_b = 4096$, it is 59 MB. The
+solver should choose $n_b$ so that the block plus the covariance factor fits the budget
 with a safety margin.
 
 ### 10.4 Computational cost
@@ -711,27 +711,27 @@ $$
 O\left(6\ N\ n_z^2\right)
 $$
 
-for six stress components, with `n_z = n_m + n_res`. This is the reason the covariance
+for six stress components, with $n_z = n_m + n_{\mathrm{res}}$. This is the reason the covariance
 path is preferred over a frequency loop for full-field results.
 
 ---
 
 ## 11. Validation ideas
 
-1. **Uniaxial tension.** A random uniaxial stress must give `σxx,1σ` equal to the
-   applied RMS and `σvm,1σ` equal to the same value; all other components zero.
-2. **Pure shear.** A random `τxy` must give `σvm,1σ = sqrt(3) τxy,1σ`.
+1. **Uniaxial tension.** A random uniaxial stress must give $\sigma_{xx,1\sigma}$ equal to the
+   applied RMS and $\sigma_{\mathrm{vm},1\sigma}$ equal to the same value; all other components zero.
+2. **Pure shear.** A random $\tau_{xy}$ must give $\sigma_{\mathrm{vm},1\sigma} = \sqrt{3}\ \tau_{xy,1\sigma}$.
 3. **Hydrostatic stress.** Equal normal stresses with zero shear must give zero von
    Mises for every realization and therefore zero RMS.
 4. **Rigid-body motion.** A rigid translation or rotation must produce zero stress.
-5. **Covariance symmetry.** `C_σ` must be symmetric within tolerance.
-6. **Covariance positivity.** All eigenvalues of `C_σ` must be non-negative within
+5. **Covariance symmetry.** $C_\sigma$ must be symmetric within tolerance.
+6. **Covariance positivity.** All eigenvalues of $C_\sigma$ must be non-negative within
    tolerance.
-7. **von Mises identity.** `trace(A C_σ)` must equal the direct expectation computed
+7. **von Mises identity.** $\mathrm{tr}(A C_{\sigma})$ must equal the direct expectation computed
    from a synthetic ensemble.
-8. **Component RMS.** `sqrt(C_ii)` must match the standard deviation of a synthetic
-   time history for component `i`.
-9. **Displacement magnitude.** `sqrt(trace(C_u))` must match the RMS of the magnitude
+8. **Component RMS.** $\sqrt{C_{ii}}$ must match the standard deviation of a synthetic
+   time history for component $i$.
+9. **Displacement magnitude.** $\sqrt{\mathrm{tr}(C_u)}$ must match the RMS of the magnitude
    from a synthetic ensemble.
 10. **Residual static limit.** With a constant unit acceleration, modal plus residual
     stress must equal the static CalculiX stress.

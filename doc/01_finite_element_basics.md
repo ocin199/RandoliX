@@ -15,7 +15,7 @@ matrix sizes and memory volumes follow from a model.
 
 ### 1.1 Strong form
 
-For a solid domain `Ω` with boundary `Γ = Γ_u ∪ Γ_t`, the balance of momentum is
+For a solid domain $\Omega$ with boundary $\Gamma = \Gamma_u \cup \Gamma_t$, the balance of momentum is
 
 $$
 \nabla \cdot \boldsymbol\sigma(\mathbf x,t)
@@ -44,20 +44,20 @@ $$
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| `u` | Displacement field | m |
-| `σ` | Cauchy stress tensor | Pa |
-| `ε` | Small-strain tensor | – |
-| `b` | Body force per unit volume | N/m³ |
-| `ρ` | Mass density | kg/m³ |
-| `D` | Material stiffness tensor | Pa |
-| `n` | Outward unit normal | – |
+| $u$ | Displacement field | m |
+| $\sigma$ | Cauchy stress tensor | Pa |
+| $\varepsilon$ | Small-strain tensor | – |
+| $b$ | Body force per unit volume | N/m³ |
+| $\rho$ | Mass density | kg/m³ |
+| $D$ | Material stiffness tensor | Pa |
+| $n$ | Outward unit normal | – |
 
 The formulation is linear, small-strain, and time-invariant. Random vibration is a
 linear post-processing operation on this system.
 
 ### 1.2 Weak form
 
-Multiplying by a test function `δu` and integrating by parts gives
+Multiplying by a test function $\delta u$ and integrating by parts gives
 
 $$
 \int_\Omega
@@ -86,7 +86,7 @@ This is the starting point for the finite-element discretization.
 
 ### 2.1 Shape functions
 
-Within an element `e`, the displacement is interpolated from nodal values:
+Within an element $e$, the displacement is interpolated from nodal values:
 
 $$
 \mathbf u(\mathbf x)
@@ -95,8 +95,8 @@ $$
 N_a(\boldsymbol\xi)\ \mathbf u_a,
 $$
 
-where `n_e` is the number of element nodes, `N_a` are the shape functions, and
-`u_a` are the nodal displacement vectors. For a solid element,
+where $n_e$ is the number of element nodes, $N_a$ are the shape functions, and
+$u_a$ are the nodal displacement vectors. For a solid element,
 
 $$
 \mathbf u_a =
@@ -105,7 +105,7 @@ u_{a,x} & u_{a,y} & u_{a,z}
 \end{bmatrix}^T.
 $$
 
-For a shell or beam, rotational degrees of freedom are added and `u_a` has up to six
+For a shell or beam, rotational degrees of freedom are added and $u_a$ has up to six
 components.
 
 ### 2.2 Isoparametric mapping
@@ -135,7 +135,7 @@ $$
 dV = \det(\mathbf J)\ d\xi\ d\eta\ d\zeta.
 $$
 
-A valid element requires `det(J) > 0` at every integration point.
+A valid element requires $\det(J) > 0$ at every integration point.
 
 ### 2.3 Strain-displacement matrix
 
@@ -174,7 +174,7 @@ $$
 \end{bmatrix},
 $$
 
-with, for each node `a`,
+with, for each node $a$,
 
 $$
 \mathbf B_a =
@@ -188,7 +188,7 @@ $$
 \end{bmatrix}.
 $$
 
-`B` has dimensions `6 × 3n_e` for a three-dimensional solid. The derivatives with
+$B$ has dimensions $6 \times 3n_e$ for a three-dimensional solid. The derivatives with
 respect to physical coordinates are obtained from
 
 $$
@@ -211,8 +211,8 @@ $$
 
 ### 3.1 Isotropic three-dimensional material
 
-For an isotropic linear-elastic material with Young's modulus `E` and Poisson's ratio
-`ν`,
+For an isotropic linear-elastic material with Young's modulus $E$ and Poisson's ratio
+$\nu$,
 
 $$
 \mathbf D =
@@ -233,12 +233,12 @@ $$
 G = \frac{E}{2(1+\nu)}.
 $$
 
-The diagonal shear entry equals `G`. The matrix is symmetric and positive definite for
-`E > 0` and `-1 < ν < 0.5`.
+The diagonal shear entry equals $G$. The matrix is symmetric and positive definite for
+$E > 0$ and $-1 < \nu < 0.5$.
 
 ### 3.2 Plane stress
 
-For a thin two-dimensional element with `σzz = τyz = τzx = 0`,
+For a thin two-dimensional element with $\sigma_{zz} = \tau_{yz} = \tau_{zx} = 0$,
 
 $$
 \mathbf D_{\mathrm{ps}} =
@@ -250,11 +250,11 @@ $$
 \end{bmatrix},
 $$
 
-with strain order `[εxx, εyy, γxy]`.
+with strain order $[\varepsilon_{xx}, \varepsilon_{yy}, \gamma_{xy}]$.
 
 ### 3.3 Plane strain
 
-For a long two-dimensional element with `εzz = γyz = γzx = 0`,
+For a long two-dimensional element with $\varepsilon_{zz} = \gamma_{yz} = \gamma_{zx} = 0$,
 
 $$
 \mathbf D_{\mathrm{pe}} =
@@ -284,7 +284,7 @@ $$
 \end{bmatrix},
 $$
 
-and `D = S^{-1}`. The symmetry conditions are
+and $D = S^{-1}$. The symmetry conditions are
 
 $$
 \frac{\nu_{ij}}{E_i} = \frac{\nu_{ji}}{E_j}.
@@ -321,7 +321,7 @@ w_q\
 \det(\mathbf J_q).
 $$
 
-`K_e` is symmetric and positive semidefinite for a stable element. It has six rigid-body
+$K_e$ is symmetric and positive semidefinite for a stable element. It has six rigid-body
 zero modes in three dimensions.
 
 ### 4.2 Consistent mass
@@ -336,7 +336,7 @@ w_q\ \rho\ \mathbf N_q^T\mathbf N_q\
 \det(\mathbf J_q).
 $$
 
-`M_e` is symmetric and positive definite for `ρ > 0`. It couples all nodal
+$M_e$ is symmetric and positive definite for $\rho > 0$. It couples all nodal
 translations, so its element matrix is dense.
 
 ### 4.3 Lumped mass
@@ -345,7 +345,7 @@ A lumped mass matrix is diagonal:
 
 $$
 \mathbf M_e^{\mathrm{lump}} =
-\operatorname{diag}(m_1, m_1, m_1, m_2, m_2, m_2, \ldots),
+\mathrm{diag}(m_1, m_1, m_1, m_2, m_2, m_2, \ldots),
 \qquad
 \sum_a m_a = \int_{V_e}\rho\ dV.
 $$
@@ -362,7 +362,7 @@ $$
 \mathbf C = \alpha\mathbf M + \beta\mathbf K.
 $$
 
-For mode `i`,
+For mode $i$,
 
 $$
 2\zeta_i\omega_i = \alpha + \beta\omega_i^2,
@@ -376,11 +376,11 @@ damping ratio or a per-mode table.
 
 ### 4.5 Element matrix sizes
 
-The following table gives the nominal size of `K_e` and `M_e` for common CalculiX
+The following table gives the nominal size of $K_e$ and $M_e$ for common CalculiX
 element families. The number of integration points is indicative and may depend on the
 element formulation and the selected integration rule.
 
-| Element | Nodes | DOF per node | Element DOF | `K_e`, `M_e` size | Typical Gauss points |
+| Element | Nodes | DOF per node | Element DOF | $K_e$, $M_e$ size | Typical Gauss points |
 |---|---:|---:|---:|---:|---:|
 | C3D4 | 4 | 3 | 12 | 12 × 12 | 1 |
 | C3D6 | 6 | 3 | 18 | 18 × 18 | 2–3 |
@@ -398,8 +398,8 @@ element formulation and the selected integration rule.
 | B31 | 2 | 6 | 12 | 12 × 12 | 2 |
 | B32 | 3 | 6 | 18 | 18 × 18 | 3 |
 
-For a solid mesh with `n_e = 8`, `B` is `6 × 24` and `K_e` is `24 × 24`. For a
-20-node brick, `B` is `6 × 60` and `K_e` is `60 × 60`. These small matrices are never
+For a solid mesh with $n_e = 8$, $B$ is $6 \times 24$ and $K_e$ is $24 \times 24$. For a
+20-node brick, $B$ is $6 \times 60$ and $K_e$ is $60 \times 60$. These small matrices are never
 the memory bottleneck; the assembled global matrices and the modal data are.
 
 ---
@@ -453,7 +453,7 @@ that CalculiX produces.
 
 ### 6.1 Element-to-global mapping
 
-Let `A_e` be the boolean assembly matrix that maps element DOF to global DOF. Then
+Let $A_e$ be the boolean assembly matrix that maps element DOF to global DOF. Then
 
 $$
 \mathbf K = \sum_e \mathbf A_e^T\mathbf K_e\mathbf A_e,
@@ -481,7 +481,7 @@ $$
 \right),
 $$
 
-where `n` is the number of DOF and `nnz` is the number of stored nonzeros. For a
+where $n$ is the number of DOF and `nnz` is the number of stored nonzeros. For a
 symmetric matrix, only the upper or lower triangle may be stored.
 
 A symmetric CSR matrix uses approximately
@@ -517,7 +517,7 @@ and reused for all solves in a run.
 
 ### 7.1 Solid elements
 
-For a solid model with `N` nodes and three translations per node,
+For a solid model with $N$ nodes and three translations per node,
 
 $$
 n_{\mathrm{dof}} = 3N.
@@ -551,7 +551,7 @@ $$
 u_j = \bar u_j.
 $$
 
-After partitioning into free (`f`) and constrained (`c`) DOF,
+After partitioning into free ($f$) and constrained ($c$) DOF,
 
 $$
 \begin{bmatrix}
@@ -603,8 +603,8 @@ $$
 \mathcal N(e),
 $$
 
-where `N(e)` is the set of nodes of element `e`. The output contains one curve per
-unique node in `N(E)` and per requested component.
+where $\mathcal N(e)$ is the set of nodes of element $e$. The output contains one curve per
+unique node in $\mathcal N(E)$ and per requested component.
 
 ---
 
@@ -614,7 +614,7 @@ The following table illustrates the scaling. It is not a performance guarantee a
 is not a hard-coded limit. The numbers are for a structured hexahedral mesh with three
 translations per node, approximately 81 nonzeros per row, and symmetric CSR storage.
 
-| Nodes | DOF | Approx. `nnz` | `K` CSR (double + int64) | `M` CSR, consistent | 300 mode shapes (double) | 300 modal stress fields, 6 components |
+| Nodes | DOF | Approx. `nnz` | $K$ CSR (double + int64) | $M$ CSR, consistent | 300 mode shapes (double) | 300 modal stress fields, 6 components |
 |---:|---:|---:|---:|---:|---:|---:|
 | 10 000 | 30 000 | 2.43 M | 39 MB | 39 MB | 72 MB | 144 MB |
 | 100 000 | 300 000 | 24.3 M | 389 MB | 389 MB | 720 MB | 1.44 GB |
@@ -654,16 +654,16 @@ match the CalculiX run.
 ## 10. Validation ideas
 
 1. **Rigid-body test.** Apply a rigid translation or rotation to all nodes. The strain
-   and stress must vanish; `K_e u_e` must be zero up to round-off.
+   and stress must vanish; $K_e u_e$ must be zero up to round-off.
 2. **Patch test.** A constant-strain patch must reproduce the exact constant stress.
-3. **Matrix symmetry.** `K` and `M` must be symmetric within tolerance.
-4. **Positive semidefiniteness.** `K` has six zero eigenvalues for a free 3D solid;
-   `M` is positive definite for positive density.
-5. **Total mass.** The sum of all entries of `M` for a unit rigid translation equals
+3. **Matrix symmetry.** $K$ and $M$ must be symmetric within tolerance.
+4. **Positive semidefiniteness.** $K$ has six zero eigenvalues for a free 3D solid;
+   $M$ is positive definite for positive density.
+5. **Total mass.** The sum of all entries of $M$ for a unit rigid translation equals
    the total mass.
-6. **Volume.** The sum of `det(J) w_q` over all elements equals the model volume.
+6. **Volume.** The sum of $\det(J)\ w_q$ over all elements equals the model volume.
 7. **Eigenpair residual.** For imported modes, check
-   `||K φ_i - ω_i² M φ_i|| / (||K φ_i|| + ω_i² ||M φ_i||)`.
+   $\lVert K \varphi_i - \omega_i^{2} M \varphi_i\rVert / (\lVert K \varphi_i\rVert + \omega_i^{2} \lVert M \varphi_i\rVert)$.
 8. **DOF map.** Every active DOF appears exactly once; constrained DOF are absent from
    the free system.
 9. **Set resolution.** The resolved node set of an element set contains no duplicates

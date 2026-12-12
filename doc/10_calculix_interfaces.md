@@ -94,7 +94,7 @@ The following settings are described as requirements, not as a runnable deck.
 | Analysis step | `*FREQUENCY` |
 | Number of modes | At least the requested retained modes plus a margin. |
 | Storage | `STORAGE=YES` to store eigenvalues and eigenvectors. |
-| Matrix storage | `SOLVER=MATRIXSTORAGE` when RESVEC needs `K` and `M`. |
+| Matrix storage | `SOLVER=MATRIXSTORAGE` when RESVEC needs $K$ and $M$. |
 | Displacement output | `*NODE FILE` with `U`. |
 | Stress output | `*EL FILE` with `S`. |
 | Output frequency | Every mode, not a subset. |
@@ -288,7 +288,7 @@ The reader must obtain:
 The DOF map associates each node and component with an equation number. It is required
 to:
 
-- assemble the influence vector `r_k`;
+- assemble the influence vector $r_k$;
 - apply boundary conditions;
 - map modal vectors to global DOF;
 - compute participation factors;
@@ -389,9 +389,9 @@ group. The field is produced by a CalculiX static step, not by RandoliX.
 
 ### 11.2 Load definition
 
-For a translation direction `k`, apply a unit base acceleration in that direction to the
+For a translation direction $k$, apply a unit base acceleration in that direction to the
 supported structure. The load may be applied as a gravity load or as an equivalent body
-force, as long as it produces the same `F0,k = -M r_k`.
+force, as long as it produces the same $F_{0,k} = -M r_k$.
 
 For a support group, impose a unit support motion with the other groups fixed.
 
@@ -437,15 +437,15 @@ requested. Missing nodes are an error.
 2. **Frequency match.** Frequencies from `.dat` and `.eig` agree within tolerance.
 3. **Mode ordering.** The first, middle, and last modes map to the same frequency and
    shape across files.
-4. **Normalization.** `φ_i^T M φ_i = 1` within tolerance when `M` is available.
+4. **Normalization.** $\varphi_i^{T} M \varphi_i = 1$ within tolerance when $M$ is available.
 5. **Participation.** Recomputed participation factors match `.dat` within tolerance.
 6. **Stress presence.** Every retained mode has a stress block when stress is requested.
 7. **Coordinate system.** A known local stress field transforms to the expected global
    values.
 8. **DOF map.** Every active DOF appears once; constrained DOF are absent from the free
    system.
-9. **Matrix symmetry.** Stored `K` and `M` are symmetric within tolerance.
-10. **Static field sign.** A unit acceleration in `+x` produces the expected sign in the
+9. **Matrix symmetry.** Stored $K$ and $M$ are symmetric within tolerance.
+10. **Static field sign.** A unit acceleration in $+x$ produces the expected sign in the
     residual stress.
 11. **Large file.** A synthetic `.frd` larger than RAM streams without loading the whole
     file.

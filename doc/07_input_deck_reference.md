@@ -124,7 +124,7 @@ gives force in `N` and stress in `MPa`. The parser validates the consistency and
 the derived units in the startup log.
 
 `ACCEL=G` is the only supported input acceleration unit in version 1.0. The value
-`G` means standard gravity, `9.80665 m/s²`, independent of the length unit.
+`G` means standard gravity, $9.80665\ \mathrm{m}/\mathrm{s}^2$, independent of the length unit.
 
 ---
 
@@ -186,7 +186,7 @@ instruction unless an equivalent `.eig` data set is available.
 For `MODEL=CONSTANT`, `ZETA` is required and must satisfy `0 < ZETA < 1`.
 
 For `MODEL=RAYLEIGH`, `ALPHA` and `BETA` are required. At least one must be positive.
-The resulting modal damping ratio must satisfy `0 < ζ_i < 1` for every retained mode.
+The resulting modal damping ratio must satisfy $0 < \zeta_i < 1$ for every retained mode.
 A mode outside this range is a fatal error.
 
 For `MODEL=TABLE`, a data block follows with two columns: mode number or frequency, and
@@ -282,7 +282,7 @@ Associates a PSD with a direction or support group.
 | `ANGLE_UNIT` | no | `DEG`, `RAD` | `DEG` | Unit of `PHASE`. |
 
 Exactly one of `DIRECTION` or `SUPPORT` must be present. A direction may be a unit vector
-`(nx, ny, nz)`; it is normalized and checked for zero length.
+$(n_x, n_y, n_z)$; it is normalized and checked for zero length.
 
 The excitation name is used by `*CORRELATION` and by output summaries.
 
@@ -575,7 +575,7 @@ Ansys or Abaqus command files.
 5. **Negative PSD.** A negative value must fail.
 6. **LOGLOG with zero.** A zero value under log-log interpolation must fail with a
    clear message.
-7. **Coherence out of range.** `γ > 1` must fail.
+7. **Coherence out of range.** $\gamma > 1$ must fail.
 8. **Non-PSD coherence matrix.** A matrix with a negative eigenvalue must fail.
 9. **Missing damping.** A run without damping must fail.
 10. **Missing modal stress.** A stress request without modal stress must fail.

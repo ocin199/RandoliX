@@ -292,9 +292,9 @@ excitation scenario. The fields and curves are then produced from the same covar
 | 4. Read modal | `.dat`, `.frd`, `.eig` | Modes, frequencies, stresses | Missing data, exit 4 |
 | 5. Build basis | Modal data | Participation, effective mass, cache | Numerical error, exit 4 |
 | 6. RESVEC | K, M, influence vectors | Residual vectors and stresses | Solver or budget error, exit 4 or 5 |
-| 7. Covariance | PSD, modes, residuals | `C` | Integration or PSD error, exit 4 |
-| 8. PSDCOM | `C`, settings | `C_cut`, report | Truncation failure, exit 3 or 4 |
-| 9. Factor | `C_cut` | Cholesky/eigen factor | Numerical error, exit 4 |
+| 7. Covariance | PSD, modes, residuals | $C$ | Integration or PSD error, exit 4 |
+| 8. PSDCOM | $C$, settings | $C_{\mathrm{cut}}$, report | Truncation failure, exit 3 or 4 |
+| 9. Factor | $C_{\mathrm{cut}}$ | Cholesky/eigen factor | Numerical error, exit 4 |
 | 10. Fields | Factor, modal cache | Displacement and stress fields | Numerical or budget error, exit 4 or 5 |
 | 11. Curves | Factor, modal data, element sets | PSD curves | Numerical error, exit 4 |
 | 12. Write | Results | FRD, CSV, JSON, manifest | I/O error, exit 7 |
@@ -394,7 +394,7 @@ Every formula in `doc/` must have at least one test. Priority areas:
 | Rigid-body translation | Zero strain and stress. |
 | Uniaxial tension | $\sigma_{\mathrm{vm}} = \lvert\sigma_{xx}\rvert$. |
 | Pure shear | $\sigma_{\mathrm{vm}} = \sqrt{3}\lvert\tau_{xy}\rvert$. |
-| Hydrostatic stress | `σvm = 0`. |
+| Hydrostatic stress | $\sigma_{\mathrm{vm}} = 0$. |
 | Cantilever first mode | Frequency and tip displacement. |
 | Simply supported plate | Frequency and mode shape. |
 | Residual static limit | Modal plus residual equals static. |

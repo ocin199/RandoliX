@@ -59,7 +59,7 @@ The node block contains every node that is referenced by the written results, in
 ascending identifier order. Each node has:
 
 - node identifier;
-- global `x`, `y`, `z` coordinates in the model length unit.
+- global $x$, $y$, $z$ coordinates in the model length unit.
 
 Coordinates are written with enough precision to reconstruct the original geometry.
 The default is 16 significant digits.

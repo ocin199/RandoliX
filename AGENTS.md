@@ -123,7 +123,11 @@ back door that lets production code depend on test code.
   mathematics.
 - Mathematics targets GitHub's MathJax renderer. Follow the markup rules in
   `doc/README.md`: no `\,`, `\;`, `\!`, `\{`, `\}` or `\\[dim]`, no `|` inside a table
-  cell, and no `$$` block line that contains only `=` or `-`.
+  cell, no `$$` block line that contains only `=` or `-`, no `\operatorname` (use
+  `\mathrm`), and no `^*` (use `^{\ast}`).
+- Write symbols and formulas in running text as inline math, not as code spans. Code
+  spans are reserved for keywords, options, environment variables, JSON keys, file
+  names, and unit strings.
 
 ---
 

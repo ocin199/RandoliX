@@ -13,13 +13,13 @@ solver adapts to the user's core count and RAM budget.
 
 | Block | Size | Method |
 |---|---|---|
-| Modal covariance `C` | `n_m × n_m`, typically 100–1000 | Dense integration, Cholesky, eigen-decomposition |
-| Modal displacement basis | `N × 3 × n_m` | Streamed blocks |
-| Modal stress basis | `N × 6 × n_m` | Streamed blocks |
-| Sparse stiffness `K` | `n_dof × n_dof` | Sparse direct factorization |
-| Sparse mass `M` | `n_dof × n_dof` | Sparse storage, matrix-vector products |
-| Residual vectors | `3N × n_res` | Sparse solves and cache |
-| Response covariance per node | `3 × 3` or `6 × 6` | Small dense products |
+| Modal covariance $C$ | $n_m \times n_m$, typically 100–1000 | Dense integration, Cholesky, eigen-decomposition |
+| Modal displacement basis | $N \times 3 \times n_m$ | Streamed blocks |
+| Modal stress basis | $N \times 6 \times n_m$ | Streamed blocks |
+| Sparse stiffness $K$ | $n_{\mathrm{dof}} \times n_{\mathrm{dof}}$ | Sparse direct factorization |
+| Sparse mass $M$ | $n_{\mathrm{dof}} \times n_{\mathrm{dof}}$ | Sparse storage, matrix-vector products |
+| Residual vectors | $3N \times n_{\mathrm{res}}$ | Sparse solves and cache |
+| Response covariance per node | $3 \times 3$ or $6 \times 6$ | Small dense products |
 
 The covariance matrix is tiny compared with the field data. The field data are the
 scaling problem. The sparse factorization is the memory problem when RESVEC is enabled.
@@ -30,7 +30,7 @@ scaling problem. The sparse factorization is the memory problem when RESVEC is e
 
 ### 2.1 Covariance build
 
-For `n_m` modes, the number of unique Hermitian pairs is
+For $n_m$ modes, the number of unique Hermitian pairs is
 
 $$
 N_{\mathrm{pairs}} = \frac{n_m(n_m+1)}{2}.
@@ -50,7 +50,7 @@ integrator must:
 
 ### 2.2 Cholesky
 
-For a Hermitian positive-definite `C`,
+For a Hermitian positive-definite $C$,
 
 $$
 \mathbf C = \mathbf L\mathbf L^H.
@@ -65,12 +65,12 @@ $$
 floating-point operations. For 300 modes, that is about 9 million operations. For 1000
 modes, about 333 million. Both are negligible compared with the field combination.
 
-If `C` is semidefinite, use an eigendecomposition with a documented eigenvalue floor.
+If $C$ is semidefinite, use an eigendecomposition with a documented eigenvalue floor.
 Do not add an undocumented jitter.
 
 ### 2.3 Eigen-decomposition
 
-The symmetric eigendecomposition costs `O(n_m³)` and is used for:
+The symmetric eigendecomposition costs $O(n_m^{3})$ and is used for:
 
 - diagnostics;
 - rank truncation;
@@ -153,7 +153,7 @@ $$
 M_{\mathrm{factor}} \approx \eta\ M_{\mathrm{K}},
 $$
 
-where `η` is typically between 2 and 10 for 3D solid models, and can be larger for
+where $\eta$ is typically between 2 and 10 for 3D solid models, and can be larger for
 unfavorable orderings.
 
 The solver must query the library for its estimate and compare it with the budget before
@@ -181,7 +181,7 @@ physical RAM, which leaves room for the operating system and native overhead.
 
 ### 4.2 Block-size selection
 
-For a node block of `n_b` nodes, `n_m` modes, and `c` components per node, the modal
+For a node block of $n_b$ nodes, $n_m$ modes, and $c$ components per node, the modal
 block size is
 
 $$
@@ -189,12 +189,12 @@ M_{\mathrm{block}} =
 n_b \times c \times n_m \times 8\ \text{bytes}.
 $$
 
-For displacement, `c = 3`. For stress, `c = 6`.
+For displacement, $c = 3$. For stress, $c = 6$.
 
-The transformed block `Y = A L` has the same size. The covariance workspace is
-`n_b × c × c`.
+The transformed block $Y = A L$ has the same size. The covariance workspace is
+$n_b \times c \times c$.
 
-Choose `n_b` such that
+Choose $n_b$ such that
 
 $$
 M_{\mathrm{block}} + M_{\mathrm{transformed}} + M_{\mathrm{covariance}} +
@@ -202,11 +202,11 @@ M_{\mathrm{reserve}}
 \le M_{\mathrm{budget}}.
 $$
 
-Round `n_b` down to a cache-friendly multiple, for example 256 or 1024 nodes.
+Round $n_b$ down to a cache-friendly multiple, for example 256 or 1024 nodes.
 
 ### 4.3 Example block sizes
 
-For `n_m = 300`:
+For $n_m = 300$:
 
 | Nodes per block | Displacement block | Stress block |
 |---:|---:|---:|
@@ -279,10 +279,10 @@ normative: a block of nodes must be readable without scanning all modes.
 
 For a node block:
 
-1. Read the displacement basis `A_b` of size `n_b × 3 × n_z`.
-2. Reshape to three component matrices `A_x`, `A_y`, `A_z`, each `n_b × n_z`.
-3. Compute `Y_c = A_c L` for each component.
-4. For each node, compute the 3 × 3 covariance from the rows of `Y`.
+1. Read the displacement basis $A_b$ of size $n_b \times 3 \times n_z$.
+2. Reshape to three component matrices $A_x$, $A_y$, $A_z$, each $n_b \times n_z$.
+3. Compute $Y_c = A_c L$ for each component.
+4. For each node, compute the 3 × 3 covariance from the rows of $Y$.
 5. Write the requested components.
 6. Release the block.
 
@@ -290,8 +290,8 @@ For a node block:
 
 For a node block:
 
-1. Read the stress basis `A_b` of size `n_b × 6 × n_z`.
-2. Compute `Y_c = A_c L` for each of the six components.
+1. Read the stress basis $A_b$ of size $n_b \times 6 \times n_z$.
+2. Compute $Y_c = A_c L$ for each of the six components.
 3. For each node, compute the 6 × 6 covariance:
 
 $$
@@ -340,7 +340,7 @@ The frequency path is used for:
 - verification of the covariance path;
 - diagnostics.
 
-For `n_curve` nodes, `n_c` components, and `n_f` frequencies, the cost is
+For $n_{\mathrm{curve}}$ nodes, $n_c$ components, and $n_f$ frequencies, the cost is
 
 $$
 O\left(n_{\mathrm{curve}}\ n_c\ n_m\ n_f\right)
@@ -455,9 +455,9 @@ $$
 O\left(N\ n_z^2\right)
 $$
 
-per scalar component, where `n_z = n_m + n_res`.
+per scalar component, where $n_z = n_m + n_{\mathrm{res}}$.
 
-For `N = 1 000 000`, `n_z = 300`, one component:
+For $N = 10^{6}$, $n_z = 300$, one component:
 
 $$
 10^6 \times 300^2 = 9\times10^{10}
@@ -561,7 +561,7 @@ scaling study, not an assumption in the code.
    output.
 7. **Sparse solver comparison.** PARDISO, DSS, MUMPS, and the managed fallback must agree
    on a small matrix within tolerance.
-8. **Factorization residual.** `||K x - b|| / ||b||` must be below the documented
+8. **Factorization residual.** $\lVert K x - b\rVert / \lVert b\rVert$ must be below the documented
    tolerance.
 9. **Out-of-core equivalence.** An out-of-core run must match an in-core run on a
    problem that fits both.

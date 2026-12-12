@@ -21,7 +21,7 @@ $$
 \mathbf M\ddot{\mathbf u} + \mathbf K\mathbf u = \mathbf 0.
 $$
 
-With the harmonic ansatz `u(t) = φ e^{iωt}`,
+With the harmonic ansatz $u(t) = \varphi e^{i\omega t}$,
 
 $$
 \left(\mathbf K - \omega^2\mathbf M\right)\boldsymbol\phi = \mathbf 0.
@@ -37,15 +37,15 @@ $$
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| `K` | Constrained global stiffness matrix | N/m |
-| `M` | Global mass matrix | kg |
-| `φ_i` | Eigenvector (mode shape) | 1/√kg |
-| `ω_i` | Undamped circular frequency | rad/s |
-| `f_i` | Undamped natural frequency, `f_i = ω_i/(2π)` | Hz |
-| `n_m` | Number of retained modes | – |
+| $K$ | Constrained global stiffness matrix | N/m |
+| $M$ | Global mass matrix | kg |
+| $\varphi_i$ | Eigenvector (mode shape) | 1/√kg |
+| $\omega_i$ | Undamped circular frequency | rad/s |
+| $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | Hz |
+| $n_m$ | Number of retained modes | – |
 
-The eigenvalues are `λ_i = ω_i²`. For a stable structure with positive definite
-stiffness, `λ_i > 0`.
+The eigenvalues are $\lambda_i = \omega_i^{2}$. For a stable structure with positive definite
+stiffness, $\lambda_i > 0$.
 
 CalculiX stores frequencies and mode shapes in its result files. RandoliX does not
 solve this eigenproblem. It reads the modes, checks their normalization, and uses them
@@ -63,7 +63,7 @@ $$
 \boldsymbol\Phi^T\mathbf M\boldsymbol\Phi = \mathbf I.
 $$
 
-It does **not** generally enforce `Φ^T Φ = I`. The Euclidean length of a mode shape is
+It does **not** generally enforce $\Phi^{T} \Phi = I$. The Euclidean length of a mode shape is
 not one.
 
 The stiffness orthogonality follows from the eigenproblem:
@@ -75,7 +75,7 @@ $$
 
 ### 2.1 Normalization check
 
-If a mode shape is imported with an unknown scale `c_i`, the mass-normalized shape is
+If a mode shape is imported with an unknown scale $c_i$, the mass-normalized shape is
 
 $$
 \boldsymbol\phi_i^{\mathrm{norm}} =
@@ -87,16 +87,16 @@ computed. A mode with non-positive generalized mass is invalid.
 
 ### 2.2 Consistency with modal stresses
 
-If CalculiX writes modal stresses `σ_i` from the same eigenvectors, those stresses
+If CalculiX writes modal stresses $\sigma_i$ from the same eigenvectors, those stresses
 inherit the same normalization:
 
 $$
 \boldsymbol\sigma_i = \mathbf D\mathbf B\boldsymbol\phi_i.
 $$
 
-There is no separate stress normalization. If `φ_i` is scaled by `c`, then `σ_i` is
-scaled by `c`. The physical product `σ_i q_i` is invariant when `q_i` is scaled by
-`1/c`.
+There is no separate stress normalization. If $\varphi_i$ is scaled by $c$, then $\sigma_i$ is
+scaled by $c$. The physical product $\sigma_i q_i$ is invariant when $q_i$ is scaled by
+$1/c$.
 
 The important rule is: use one normalization and one mode set for displacement and
 stress. Do not combine mass-normalized displacements with differently scaled stresses.
@@ -115,7 +115,7 @@ $$
 \boldsymbol\Phi(\mathbf x)\ \mathbf q(t).
 $$
 
-Substituting into the equation of motion and premultiplying by `Φ^T` gives
+Substituting into the equation of motion and premultiplying by $\Phi^{T}$ gives
 
 $$
 \ddot{\mathbf q}
@@ -129,14 +129,14 @@ $$
 where
 
 $$
-\boldsymbol\Omega^2 = \operatorname{diag}(\omega_1^2,\ldots,\omega_{n_m}^2).
+\boldsymbol\Omega^2 = \mathrm{diag}(\omega_1^2,\ldots,\omega_{n_m}^2).
 $$
 
 For proportional damping, the modal damping matrix is diagonal:
 
 $$
 \boldsymbol\Phi^T\mathbf C\boldsymbol\Phi =
-\operatorname{diag}(2\zeta_1\omega_1,\ldots,2\zeta_{n_m}\omega_{n_m}).
+\mathrm{diag}(2\zeta_1\omega_1,\ldots,2\zeta_{n_m}\omega_{n_m}).
 $$
 
 Each modal coordinate then satisfies
@@ -153,13 +153,13 @@ $$
 
 ### 4.1 Influence vector
 
-For a rigid-body base translation in direction `k`, the influence vector `r_k` is the
+For a rigid-body base translation in direction $k$, the influence vector $r_k$ is the
 unit rigid-body translation field in that direction. For a structure with all supports
 moving together, this is one at every active translation DOF in that direction and zero
-in the other directions. For a rotation, `r_k` is the corresponding rigid-body rotation
+in the other directions. For a rotation, $r_k$ is the corresponding rigid-body rotation
 field.
 
-For a multi-support excitation, `r_k` is the influence vector of support group `k`. It
+For a multi-support excitation, $r_k$ is the influence vector of support group $k$. It
 is not necessarily a unit vector; it is the static displacement field produced by a
 unit support motion of that group with all other supports held fixed. If all support
 groups move together, the multi-support influence vectors combine into the same
@@ -173,11 +173,11 @@ $$
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| `Γ_i^k` | Participation factor of mode `i` for influence vector `k` | √kg for translation, √kg·m for rotation |
-| `r_k` | Influence vector | – (translation), m (rotation) |
-| `M` | Mass matrix | kg |
+| $\Gamma_i^{k}$ | Participation factor of mode $i$ for influence vector $k$ | √kg for translation, √kg·m for rotation |
+| $r_k$ | Influence vector | – (translation), m (rotation) |
+| $M$ | Mass matrix | kg |
 
-Because `φ_i` is mass-normalized, `φ_i^T M φ_i = 1` and `Γ_i^k` has units of the
+Because $\varphi_i$ is mass-normalized, $\varphi_i^{T} M \varphi_i = 1$ and $\Gamma_i^{k}$ has units of the
 square root of mass. Its square is the effective modal mass, which has units of mass.
 
 ### 4.3 Effective modal mass
@@ -205,7 +205,7 @@ $$
 \eta^k = \frac{\sum_{i=1}^{n_m} m_{\mathrm{eff},i}^k}{m_{\mathrm{tot}}^k}.
 $$
 
-For a complete modal basis, the sum over all modes approaches `m_tot` for the same
+For a complete modal basis, the sum over all modes approaches $m_{\mathrm{tot}}$ for the same
 influence vector. A truncated basis leaves a missing-mass fraction.
 
 ### 4.4 Missing mass
@@ -216,24 +216,24 @@ $$
 \eta_{\mathrm{miss}}^k = 1 - \eta^k.
 $$
 
-A low `η^k` means the retained modes do not represent the rigid-body inertia in that
+A low $\eta^{k}$ means the retained modes do not represent the rigid-body inertia in that
 direction well. This is a warning sign for modal truncation. RESVEC addresses the
 static part of the missing response but not the dynamic part of the omitted modes.
 
 ### 4.5 Example sizes
 
-For `n_m = 300` modes and three translation directions, the participation factors form
-a `3 × 300` table. The effective masses form a `3 × 300` table. The covariance matrix
-is `300 × 300`, which is 90 000 entries and 720 kB in double precision.
+For $n_m = 300$ modes and three translation directions, the participation factors form
+a $3 \times 300$ table. The effective masses form a $3 \times 300$ table. The covariance matrix
+is $300 \times 300$, which is 90 000 entries and 720 kB in double precision.
 
-For `n_m = 1000`, the covariance matrix is `1000 × 1000`, 1 000 000 entries and 8 MB.
+For $n_m = 1000$, the covariance matrix is $1000 \times 1000$, 1 000 000 entries and 8 MB.
 This remains small compared with the modal displacement and stress caches.
 
 ---
 
 ## 5. Base excitation
 
-Let `u` be absolute displacement and `v` the displacement relative to the moving base:
+Let $u$ be absolute displacement and $v$ the displacement relative to the moving base:
 
 $$
 \mathbf u(t) = \mathbf v(t) + \mathbf r_k\ d_{g,k}(t),
@@ -273,7 +273,7 @@ $$
 -\Gamma_i^k\ a_{g,k}(t).
 $$
 
-For multiple simultaneous inputs `k = 1..n_in`,
+For multiple simultaneous inputs $k = 1,\ldots,n_{\mathrm{in}}$,
 
 $$
 \ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i =
@@ -289,7 +289,7 @@ so the overall sign cancels, but the residual-vector formulas depend on it.
 
 ### 6.1 Modal damping ratio
 
-The default is a constant modal damping ratio `ζ` for all modes, or a per-mode table.
+The default is a constant modal damping ratio $\zeta$ for all modes, or a per-mode table.
 The modal equation is
 
 $$
@@ -304,7 +304,7 @@ $$
 \zeta_i = \frac{\alpha}{2\omega_i} + \frac{\beta\omega_i}{2}.
 $$
 
-The coefficients `α` and `β` may be derived from two target frequencies and damping
+The coefficients $\alpha$ and $\beta$ may be derived from two target frequencies and damping
 ratios:
 
 $$
@@ -356,7 +356,7 @@ solver reports both.
 
 ### 8.1 Static response
 
-For excitation direction `k`, the static response to a unit ground acceleration is
+For excitation direction $k$, the static response to a unit ground acceleration is
 
 $$
 \mathbf u_{\mathrm{stat},k} =
@@ -381,7 +381,7 @@ $$
 \frac{\Gamma_i^k}{\omega_i^2}.
 $$
 
-The second equality uses `φ_i^T F0,k = -Γ_i^k`.
+The second equality uses $\varphi_i^{T} F_{0,k} = -\Gamma_i^{k}$.
 
 ### 8.3 Residual vector
 
@@ -399,7 +399,7 @@ $$
 $$
 
 The residual vector is a displacement field per unit ground acceleration. Its unit is
-`m/(m/s²) = s²` if `r_k` is a unit translation and `M` is in kg.
+$\mathrm{m}/(\mathrm{m}/\mathrm{s}^2) = \mathrm{s}^2$ if $r_k$ is a unit translation and $M$ is in kg.
 
 ### 8.4 Response with residual correction
 
@@ -454,15 +454,15 @@ $$
 \boldsymbol\Phi^T\mathbf K\boldsymbol\psi_k = \mathbf 0.
 $$
 
-Proof sketch: using `K φ_i = ω_i² M φ_i`,
+Proof sketch: using $K \varphi_i = \omega_i^{2} M \varphi_i$,
 
 $$
 \boldsymbol\phi_i^T\mathbf M\mathbf K^{-1}\mathbf F_{0,k} =
 \frac{\boldsymbol\phi_i^T\mathbf F_{0,k}}{\omega_i^2},
 $$
 
-so the modal projection of `u_stat,k` cancels the modal static part. The stiffness
-orthogonality follows from `K ψ_k = F0,k - M Φ Φ^T F0,k`.
+so the modal projection of $u_{\mathrm{stat},k}$ cancels the modal static part. The stiffness
+orthogonality follows from $K \psi_k = F_{0,k} - M \Phi \Phi^{T} F_{0,k}$.
 
 After a numerical solve, re-orthogonalize:
 
@@ -479,7 +479,7 @@ or inconsistent constraints.
 
 ### 8.6 Alternative residual solve
 
-Instead of solving for `u_stat,k` and subtracting the modal part, solve directly for
+Instead of solving for $u_{\mathrm{stat},k}$ and subtracting the modal part, solve directly for
 the residual load:
 
 $$
@@ -546,13 +546,13 @@ $$
 
 ### 9.1 Unit acceleration convention
 
-The static stress field must be generated for a known reference acceleration `a_ref`.
+The static stress field must be generated for a known reference acceleration $a_{\mathrm{ref}}$.
 Two conventions are allowed:
 
 | Convention | Static CalculiX load | Input PSD unit | Residual scale |
 |---|---|---|---|
-| Gravity-based | 1 g in direction `k` | `g²/Hz` | per 1 g |
-| SI-based | 1 m/s² in direction `k` | physical `(m/s²)²/Hz` | per 1 m/s² |
+| Gravity-based | 1 g in direction $k$ | `g²/Hz` | per 1 g |
+| SI-based | 1 m/s² in direction $k$ | physical `(m/s²)²/Hz` | per 1 m/s² |
 
 The control deck declares which convention was used. Mixing them is a fatal input
 error. The recommended convention is gravity-based, because the primary PSD input is in
@@ -576,22 +576,22 @@ and the output manifest.
 ## 10. RESVEC algorithm
 
 1. Read the modal basis and verify mass normalization.
-2. Read the constrained `K` and `M` from the CalculiX matrix storage, or read the
+2. Read the constrained $K$ and $M$ from the CalculiX matrix storage, or read the
    equivalent data from the modal result files.
-3. Build the influence vectors `r_k` for the requested directions or support groups.
-4. Compute participation factors `Γ_i^k` and effective masses.
-5. Factorize the constrained `K` with the selected sparse solver.
-6. For each `k`, solve for `u_stat,k` or directly for `ψ_k`.
+3. Build the influence vectors $r_k$ for the requested directions or support groups.
+4. Compute participation factors $\Gamma_i^{k}$ and effective masses.
+5. Factorize the constrained $K$ with the selected sparse solver.
+6. For each $k$, solve for $u_{\mathrm{stat},k}$ or directly for $\psi_k$.
 7. Subtract the modal static part and re-orthogonalize.
-8. If stress RESVEC is requested, read the static stress field `σ_st,k` and compute
-   `σ_res,k`.
-9. Store `ψ_k` and `σ_res,k` in the modal cache as static basis vectors with unit
+8. If stress RESVEC is requested, read the static stress field $\sigma_{\mathrm{st},k}$ and compute
+   $\sigma_{\mathrm{res},k}$.
+9. Store $\psi_k$ and $\sigma_{\mathrm{res},k}$ in the modal cache as static basis vectors with unit
    transfer.
 10. Report residual norms, solve times, memory, and the residual contribution to the
     response variance.
 
 The static basis vectors are not mass-normalized. They are used directly with their
-physical units, and their generalized coordinate is the base acceleration `a_g,k(t)`.
+physical units, and their generalized coordinate is the base acceleration $a_{g,k}(t)$.
 
 ---
 
@@ -599,13 +599,13 @@ physical units, and their generalized coordinate is the base acceleration `a_g,k
 
 ### 11.1 Sparse factorization
 
-The dominant cost is the factorization of `K`. For a 3D solid model, the fill-in can
+The dominant cost is the factorization of $K$. For a 3D solid model, the fill-in can
 be several times the original nonzeros. The exact factor depends on the ordering,
 the element type, and the mesh topology.
 
 Approximate planning values:
 
-| Model DOF | `K` nonzeros | Factor storage, low fill | Factor storage, high fill |
+| Model DOF | $K$ nonzeros | Factor storage, low fill | Factor storage, high fill |
 |---:|---:|---:|---:|
 | 300 000 | 24.3 M | 0.4 GB | 2 GB |
 | 3 000 000 | 243 M | 4 GB | 20 GB |
@@ -655,7 +655,7 @@ The run summary must include at least:
 |---|---|
 | Retained modes | Number of modes used in the modal basis. |
 | Excitation directions | Directions or support groups with residual vectors. |
-| Effective mass per direction | `η^k` before and after residual correction, if available. |
+| Effective mass per direction | $\eta^{k}$ before and after residual correction, if available. |
 | Residual norm | $\lVert\psi_k\rVert$ and its mass-orthogonality correction. |
 | Static solve time | Factorization and solve time per direction. |
 | Factor memory | Estimated and actual peak memory of the factorization. |
@@ -668,9 +668,9 @@ The run summary must include at least:
 ## 13. Validation ideas
 
 1. **Static limit.** For a constant unit base acceleration and zero frequency, the
-   combined modal plus residual response must equal `-K^{-1} M r_k`.
-2. **Orthogonality.** `Φ^T M ψ_k` and `Φ^T K ψ_k` must be zero within tolerance.
-3. **Residual decay.** As the mode count increases, `||ψ_k||` must decrease for a
+   combined modal plus residual response must equal $-K^{-1} M r_k$.
+2. **Orthogonality.** $\Phi^{T} M \psi_k$ and $\Phi^{T} K \psi_k$ must be zero within tolerance.
+3. **Residual decay.** As the mode count increases, $\lVert\psi_k\rVert$ must decrease for a
    fixed excitation direction.
 4. **Rigid-body translation.** A free-free model with a pure translation influence
    vector must have zero residual for a complete modal basis.

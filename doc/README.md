@@ -57,34 +57,34 @@ local symbols, but it must define them where they are introduced.
 
 | Symbol | Meaning | Typical unit |
 |---|---|---|
-| `u` | Displacement vector or field | m |
-| `v` | Relative displacement with respect to a moving base | m |
-| `φ_i` | Mass-normalized mode shape `i` | 1/√kg |
-| `Φ` | Matrix whose columns are retained mode shapes | 1/√kg |
-| `q_i` | Modal coordinate of mode `i` | √kg·m |
-| `ω_i` | Undamped circular natural frequency | rad/s |
-| `f_i` | Undamped natural frequency | Hz |
-| `ζ_i` | Modal damping ratio | – |
-| `M`, `K`, `C` | Global mass, stiffness, and damping matrices | kg, N/m, N·s/m |
-| `M_e`, `K_e`, `C_e` | Element mass, stiffness, and damping matrices | kg, N/m, N·s/m |
-| `B` | Strain-displacement matrix | 1/m |
-| `D` | Material stiffness matrix | Pa |
-| `N` | Shape-function matrix | – |
-| `J` | Jacobian of the isoparametric mapping | m³ or m² |
-| `ρ` | Mass density | kg/m³ |
-| `r_k` | Rigid-body influence vector for excitation direction or support set `k` | – |
-| `Γ_i^k` | Modal participation factor of mode `i` for influence vector `r_k` | √kg (translation) |
-| `H_i(ω)` | Complex frequency-response function of mode `i` | s² |
-| `S_a(f)` | One-sided acceleration PSD | g²/Hz |
-| `S_kl(f)` | Cross-spectral density between inputs `k` and `l` | g²/Hz |
-| `C_ij` | Modal covariance matrix entry | varies with response |
-| `C_u` | Displacement covariance matrix at a node or point | m² |
-| `C_σ` | Stress covariance matrix at a node or point | Pa² |
-| `σ` | Stress vector `[σxx, σyy, σzz, τxy, τyz, τzx]` | Pa |
-| `σ_vm` | von Mises equivalent stress | Pa |
-| `ψ_k` | Residual vector for excitation direction `k` | m per unit base acceleration (s²) |
-| `σ_res,k` | Residual stress basis for excitation direction `k` | Pa per unit base acceleration |
-| `g` | Standard gravity, `9.80665 m/s²` | m/s² |
+| $u$ | Displacement vector or field | m |
+| $v$ | Relative displacement with respect to a moving base | m |
+| $\varphi_i$ | Mass-normalized mode shape $i$ | 1/√kg |
+| $\Phi$ | Matrix whose columns are retained mode shapes | 1/√kg |
+| $q_i$ | Modal coordinate of mode $i$ | √kg·m |
+| $\omega_i$ | Undamped circular natural frequency | rad/s |
+| $f_i$ | Undamped natural frequency | Hz |
+| $\zeta_i$ | Modal damping ratio | – |
+| $M$, $K$, $C$ | Global mass, stiffness, and damping matrices | kg, N/m, N·s/m |
+| $M_e$, $K_e$, $C_e$ | Element mass, stiffness, and damping matrices | kg, N/m, N·s/m |
+| $B$ | Strain-displacement matrix | 1/m |
+| $D$ | Material stiffness matrix | Pa |
+| $N$ | Shape-function matrix | – |
+| $J$ | Jacobian of the isoparametric mapping | m³ or m² |
+| $\rho$ | Mass density | kg/m³ |
+| $r_k$ | Rigid-body influence vector for excitation direction or support set $k$ | – |
+| $\Gamma_i^{k}$ | Modal participation factor of mode $i$ for influence vector $r_k$ | √kg (translation) |
+| $H_i(\omega)$ | Complex frequency-response function of mode $i$ | s² |
+| $S_a(f)$ | One-sided acceleration PSD | g²/Hz |
+| $S_{kl}(f)$ | Cross-spectral density between inputs $k$ and $l$ | g²/Hz |
+| $C_{ij}$ | Modal covariance matrix entry | varies with response |
+| $C_u$ | Displacement covariance matrix at a node or point | m² |
+| $C_\sigma$ | Stress covariance matrix at a node or point | Pa² |
+| $\sigma$ | Stress vector $[\sigma_{xx}, \sigma_{yy}, \sigma_{zz}, \tau_{xy}, \tau_{yz}, \tau_{zx}]$ | Pa |
+| $\sigma_{\mathrm{vm}}$ | von Mises equivalent stress | Pa |
+| $\psi_k$ | Residual vector for excitation direction $k$ | m per unit base acceleration (s²) |
+| $\sigma_{\mathrm{res},k}$ | Residual stress basis for excitation direction $k$ | Pa per unit base acceleration |
+| $g$ | Standard gravity, $9.80665\ \mathrm{m}/\mathrm{s}^2$ | m/s² |
 
 ### 3.1 Math markup
 
@@ -96,8 +96,15 @@ The documents target GitHub's Markdown renderer. GitHub passes `$$...$$` blocks 
 - Write `\ ` (control space) for spacing instead of `\,`, `\;`, `\!`, or `\:`. GitHub removes the backslash because these are escapable punctuation characters.
 - Use plain `\\` as the row separator inside matrices. Do not use `\\[6pt]` or other optional row spacing.
 - Do not put an unescaped `|` inside a table cell, including inside code spans and inline math. Use `\lvert`, `\rvert`, `\lVert`, or `\rVert`.
+- Do not use `\operatorname`. GitHub blocks it. Write `\mathrm{diag}` and `\mathrm{tr}` instead.
+- Do not write `^*` inside math. Use `^{\ast}`, because an unpaired `*` can be read as Markdown emphasis.
 
 Inline formulas use `$...$` with no space immediately inside the delimiters.
+
+Mathematical symbols and expressions in running text use inline math, for example
+$\varphi_i$, $\omega_i^{2}$, and $\Gamma_i^{k}$. Code spans are reserved for control-deck
+keywords, command-line options, environment variables, JSON keys, file names, and unit
+strings such as `g²/Hz`.
 
 ---
 
@@ -142,14 +149,14 @@ The factor is `9806.65`, not `9.80665`, because the model length unit is millime
 
 ### 4.3 One-sided and two-sided PSD
 
-RandoliX uses the one-sided PSD `S(f)` for `f ≥ 0`. For a real-valued stationary
+RandoliX uses the one-sided PSD $S(f)$ for $f \ge 0$. For a real-valued stationary
 process,
 
 $$
 \sigma^2 = \int_0^\infty S(f)\ df.
 $$
 
-If a two-sided PSD `S_two(f)` is used, the one-sided value for `f > 0` is
+If a two-sided PSD $S^{\mathrm{two}}(f)$ is used, the one-sided value for $f > 0$ is
 
 $$
 S(f) = 2 S_{\mathrm{two}}(f).
@@ -160,7 +167,7 @@ one-sided convention unless stated otherwise.
 
 ### 4.4 Frequency conversion
 
-Transfer functions are written in angular frequency `ω`. With `ω = 2πf`,
+Transfer functions are written in angular frequency $\omega$. With $\omega = 2\pi f$,
 
 $$
 S(\omega) = \frac{S(f)}{2\pi},
@@ -168,8 +175,8 @@ S(\omega) = \frac{S(f)}{2\pi},
 \int_0^\infty S(\omega)\ d\omega = \int_0^\infty S(f)\ df.
 $$
 
-This conversion must be applied consistently. A common error is to mix `S(f)` with a
-transfer function expressed in `ω` without the `2π` factor.
+This conversion must be applied consistently. A common error is to mix $S(f)$ with a
+transfer function expressed in $\omega$ without the $2\pi$ factor.
 
 ---
 
@@ -180,7 +187,7 @@ transfer function expressed in `ω` without the `2π` factor.
 - Responses of a linear structure are then also stationary, zero-mean, and Gaussian.
 - The reported 1σ value is the standard deviation, which equals the RMS for a
   zero-mean process.
-- For a Gaussian process, the probability of exceeding `±3σ` at a given instant is
+- For a Gaussian process, the probability of exceeding $\pm 3\sigma$ at a given instant is
   approximately `0.27%`.
 - The peak factor is a separate, optional quantity. It is not the same as the 1σ
   field.
@@ -195,8 +202,8 @@ transfer function expressed in `ω` without the `2π` factor.
 
 ### 6.1 Base excitation
 
-Let `u` be the absolute displacement and `v` the displacement relative to a moving
-base. For a base translation in direction `k` with ground acceleration `a_g,k(t)`,
+Let $u$ be the absolute displacement and $v$ the displacement relative to a moving
+base. For a base translation in direction $k$ with ground acceleration $a_{g,k}(t)$,
 
 $$
 \mathbf u(t) = \mathbf v(t) + \mathbf r_k\ d_g,k(t),
@@ -248,7 +255,7 @@ $$
 $$
 
 Shear components are ordered `xy`, `yz`, `zx`, matching the engineering strain order
-`γxy`, `γyz`, `γzx`.
+$\gamma_{xy}$, $\gamma_{yz}$, $\gamma_{zx}$.
 
 ### 6.3 Residual vectors
 
@@ -263,7 +270,7 @@ $$
 $$
 
 It is added to the modal response with the same excitation time history. Its sign is
-therefore the sign of the static response to `F_{0,k}`.
+therefore the sign of the static response to $F_{0,k}$.
 
 ---
 

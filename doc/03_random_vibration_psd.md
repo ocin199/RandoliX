@@ -14,7 +14,7 @@ fully specified case.
 
 ### 1.1 Stationary zero-mean process
 
-A response quantity `x(t)` is modeled as a stationary, zero-mean, Gaussian random
+A response quantity $x(t)$ is modeled as a stationary, zero-mean, Gaussian random
 process. Its mean is
 
 $$
@@ -43,7 +43,7 @@ $$
 R_{xx}(\tau) = \mathbb E[x(t)x(t+\tau)].
 $$
 
-For a stationary process, `R_xx(0) = σ_x²`.
+For a stationary process, $R_{xx}(0) = \sigma_x^{2}$.
 
 ### 1.3 Power spectral density
 
@@ -63,7 +63,7 @@ R_{xx}(\tau) =
 S_{xx}^{\mathrm{two}}(f)e^{i2\pi f\tau}\ df.
 $$
 
-For a real process, `S_two(-f) = S_two(f)`. The one-sided PSD is
+For a real process, $S^{\mathrm{two}}(-f) = S^{\mathrm{two}}(f)$. The one-sided PSD is
 
 $$
 S_{xx}(f) =
@@ -163,7 +163,7 @@ $$
 
 ### 3.2 Relative velocity
 
-Differentiating `q` in the frequency domain multiplies it by `iω`:
+Differentiating $q$ in the frequency domain multiplies it by $i\omega$:
 
 $$
 H_v(\omega) = -i\omega H_d(\omega) =
@@ -180,7 +180,7 @@ $$
 a_{\mathrm{abs}}(t) = \ddot q(t) + a_g(t).
 $$
 
-Because `q = -H_d a_g`, the relative acceleration is `q̈ = +ω² H_d a_g`. In the frequency
+Because $q = -H_d a_g$, the relative acceleration is $\ddot q = +\omega^{2} H_d a_g$. In the frequency
 domain,
 
 $$
@@ -190,7 +190,7 @@ H_{aa}(\omega) =
 {\omega_0^2-\omega^2+2i\zeta\omega_0\omega}.
 $$
 
-At resonance `ω = ω_0`,
+At resonance $\omega = \omega_0$,
 
 $$
 \left|H_{aa}(\omega_0)\right| =
@@ -207,12 +207,12 @@ S_{aa}(f) =
 \left|H_{aa}(2\pi f)\right|^2 S_a(f).
 $$
 
-Because both input and output are expressed in `g`, the transfer function is
+Because both input and output are expressed in $g$, the transfer function is
 dimensionless and the `g²` factor cancels.
 
 ### 3.4 White-noise approximations
 
-For a white one-sided PSD `S_a` (constant over the relevant band) and light damping,
+For a white one-sided PSD $S_a$ (constant over the relevant band) and light damping,
 the relative displacement variance is approximately
 
 $$
@@ -241,9 +241,9 @@ Consider a single mode with
 
 | Quantity | Value |
 |---|---:|
-| Natural frequency | `f_0 = 100 Hz` |
-| Damping ratio | `ζ = 0.02` |
-| Input PSD | `S_a = 0.1 g²/Hz`, white from 20 Hz to 2000 Hz |
+| Natural frequency | $f_0 = 100\ \mathrm{Hz}$ |
+| Damping ratio | $\zeta = 0.02$ |
+| Input PSD | $S_a = 0.1\ \mathrm{g}^2/\mathrm{Hz}$, white from 20 Hz to 2000 Hz |
 
 Relative displacement:
 
@@ -290,7 +290,7 @@ Gaussian response, not a guarantee and not a substitute for the full spectrum.
 
 ### 5.1 Single input
 
-For a single base input in direction `k`, the relative displacement in the frequency
+For a single base input in direction $k$, the relative displacement in the frequency
 domain is
 
 $$
@@ -311,12 +311,12 @@ H_i(\omega) =
 \frac{1}{\omega_i^2-\omega^2+2i\zeta_i\omega_i\omega}.
 $$
 
-The term `ψ_k` is the residual vector from document 02. It has unit transfer because it
+The term $\psi_k$ is the residual vector from document 02. It has unit transfer because it
 is multiplied directly by the base acceleration.
 
 ### 5.2 Multiple inputs
 
-For inputs `k = 1..n_in`,
+For inputs $k = 1,\ldots,n_{\mathrm{in}}$,
 
 $$
 \mathbf v(\mathbf x,\omega) =
@@ -332,7 +332,7 @@ $$
 
 ### 5.3 Response PSD at a point
 
-For a scalar response component `y` at a point, define the transfer vector
+For a scalar response component $y$ at a point, define the transfer vector
 
 $$
 \mathbf T_y(\omega) =
@@ -350,14 +350,14 @@ S_{yy}(\omega) =
 \mathbf T_y^H(\omega),
 $$
 
-where `S_a` is the input cross-spectral matrix. For a single input, this reduces to
+where $S_a$ is the input cross-spectral matrix. For a single input, this reduces to
 
 $$
 S_{yy}(\omega) =
 \left|\mathbf T_y(\omega)\right|^2 S_a(\omega).
 $$
 
-If the transfer is parameterized by `ω` and the input PSD is tabulated in `f`, write
+If the transfer is parameterized by $\omega$ and the input PSD is tabulated in $f$, write
 
 $$
 S_{yy}(f) =
@@ -366,15 +366,15 @@ $$
 
 Do not additionally apply $S_a(f) = 2\pi S_a(\omega)$. The alternative route is to
 convert the input density first, $S_a(\omega) = S_a(f)/(2\pi)$, and then use
-$S_{yy}(\omega) = \left|T_y(\omega)\right|^2 S_a(\omega)$. Applying both conversions
+$S_{yy}(\omega) = \left\lvert T_y(\omega)\right\rvert^2 S_a(\omega)$. Applying both conversions
 double-count the $2\pi$ factor.
 
 ### 5.4 Displacement, velocity, acceleration
 
-For a displacement component, `T_y` contains the modal displacement and residual
+For a displacement component, $T_y$ contains the modal displacement and residual
 displacement.
 
-For velocity, multiply each dynamic modal term by `iω`:
+For velocity, multiply each dynamic modal term by $i\omega$:
 
 $$
 \mathbf v(\mathbf x,\omega) =
@@ -392,9 +392,9 @@ residual term from velocity and acceleration outputs and to state that choice in
 output metadata. A quasi-static residual velocity may be requested only with a
 documented approximation.
 
-For absolute acceleration, the dynamic modal term is multiplied by `-ω²` relative to
+For absolute acceleration, the dynamic modal term is multiplied by $-\omega^{2}$ relative to
 the relative-displacement transfer, and the rigid-body ground acceleration is added.
-Using the sign convention `q_i = -Γ_i H_i a_g`, the result for a single input is
+Using the sign convention $q_i = -\Gamma_i H_i a_g$, the result for a single input is
 
 $$
 \mathbf a_{\mathrm{abs}}(\mathbf x,\omega) =
@@ -412,7 +412,7 @@ The first term is the ground acceleration; the second is the relative accelerati
 the retained modes. The residual displacement is omitted from the acceleration transfer
 by default for the same reason as for velocity.
 
-For stress, replace the displacement basis `φ_i` by the stress basis `σ_i` and the
+For stress, replace the displacement basis $\varphi_i$ by the stress basis $\sigma_i$ and the
 residual displacement by the residual stress. The formulas are identical.
 
 ---
@@ -431,7 +431,7 @@ $$
 \sigma_y = \sqrt{\sigma_y^2}.
 $$
 
-The cumulative RMS up to frequency `f` is
+The cumulative RMS up to frequency $f$ is
 
 $$
 \sigma_y(f) =
@@ -465,7 +465,7 @@ Duplicate or decreasing frequencies are invalid. Negative PSD values are invalid
 
 ### 7.2 Linear interpolation
 
-For `f_i ≤ f ≤ f_{i+1}`,
+For $f_i \le f \le f_{i+1}$,
 
 $$
 S(f) =
@@ -479,7 +479,7 @@ Linear interpolation is robust and accepts zero values.
 
 ### 7.3 Log-log interpolation
 
-For positive `S_i` and `S_{i+1}`,
+For positive $S_i$ and $S_{i+1}$,
 
 $$
 S(f) =
@@ -522,7 +522,7 @@ $$
 \Delta f_{\mathrm{3dB}} \approx 2\zeta f_i.
 $$
 
-For `ζ = 0.01` and `f_i = 1000 Hz`, the bandwidth is about `20 Hz`. A uniform grid with
+For $\zeta = 0.01$ and $f_i = 1000\ \mathrm{Hz}$, the bandwidth is about `20 Hz`. A uniform grid with
 a 10 Hz step barely resolves it; a 1 Hz step resolves it but is expensive over a wide
 band. The integrator must refine around the peaks.
 
@@ -532,7 +532,7 @@ The integration grid is the union of:
 
 - all input PSD breakpoints;
 - the lower and upper bounds of the requested frequency range;
-- for each retained mode, points around `f_i` covering several half-power bandwidths;
+- for each retained mode, points around $f_i$ covering several half-power bandwidths;
 - adaptive refinement points chosen by the quadrature error estimate;
 - optionally, user-specified output frequencies for curves.
 
@@ -541,17 +541,17 @@ The grid is not required to be uniform.
 ### 8.3 Quadrature
 
 The default is adaptive Gauss–Kronrod quadrature on each interval, with a relative and
-absolute tolerance. The integrand for `C_ij` is complex; real and imaginary parts are
+absolute tolerance. The integrand for $C_{ij}$ is complex; real and imaginary parts are
 integrated separately.
 
 For a mode pair `i,j`, the integrand is
 
 $$
 g_{ij}(f) =
-H_i(2\pi f)H_j^*(2\pi f)S_{ij}(f).
+H_i(2\pi f)H_j^{\ast}(2\pi f)S_{ij}(f).
 $$
 
-Near `f_i` and `f_j`, the integrand varies rapidly. The refinement must use the
+Near $f_i$ and $f_j$, the integrand varies rapidly. The refinement must use the
 half-power bandwidth of both modes.
 
 ### 8.4 Closed-form fallbacks
@@ -576,7 +576,7 @@ and is not the full-band RMS.
 A 1σ field is an instantaneous standard deviation. It is not the maximum response over
 a time interval.
 
-For a stationary Gaussian process observed over duration `T`, the expected peak factor
+For a stationary Gaussian process observed over duration $T$, the expected peak factor
 is approximately
 
 $$
@@ -586,8 +586,8 @@ $$
 \frac{0.5772}{\sqrt{2\ln(\nu_0 T)}},
 $$
 
-where `ν_0` is the mean zero-crossing rate. For a narrow-band process near frequency
-`f_0`, `ν_0 ≈ f_0`.
+where $\nu_0$ is the mean zero-crossing rate. For a narrow-band process near frequency
+$f_0$, $\nu_0 \approx f_0$.
 
 The expected peak is
 
@@ -597,7 +597,7 @@ $$
 
 ### 9.2 3σ convention
 
-The common `3σ` value is a probability statement:
+The common $3\sigma$ value is a probability statement:
 
 $$
 P(|x| > 3\sigma) \approx 0.0027
@@ -618,8 +618,8 @@ a documented approximation and a warning. The primary output is the von Mises RM
 
 | Output | PSD unit | RMS unit |
 |---|---|---|
-| Base acceleration | `g²/Hz` | `g` |
-| Absolute acceleration | `g²/Hz` | `g` |
+| Base acceleration | `g²/Hz` | $g$ |
+| Absolute acceleration | `g²/Hz` | $g$ |
 | Relative displacement | `(model length)²/Hz` | model length |
 | Relative velocity | `(model length/s)²/Hz` | model length/s |
 | Stress component | `(model stress)²/Hz` | model stress |
@@ -655,12 +655,12 @@ PSD curves at selected element-set nodes.
 
 1. **SDOF white noise.** Compare the numerical integral with the closed-form
    approximation in Section 3.4.
-2. **SDOF harmonic input.** A narrow-band PSD around `f_0` must reproduce the
+2. **SDOF harmonic input.** A narrow-band PSD around $f_0$ must reproduce the
    analytical transfer-function peak.
-3. **Unit conversion.** Doubling `S_a` in `g²/Hz` must double the variance, not the
+3. **Unit conversion.** Doubling $S_a$ in `g²/Hz` must double the variance, not the
    RMS.
 4. **PSD integration.** The integral of a constant PSD over a band must equal
-   `S × bandwidth`.
+   $S \times \text{bandwidth}$.
 5. **Interpolation.** Log-log interpolation must reproduce a pure power law exactly.
 6. **Band limit.** Integrating only part of the band must produce a cumulative RMS
    smaller than the full-band value.
@@ -672,7 +672,7 @@ PSD curves at selected element-set nodes.
 9. **Peak refinement.** Refining the grid around a resonance must converge the
    covariance entry to the adaptive-quadrature reference.
 10. **Sign of cross terms.** Conjugate symmetry must be preserved:
-    `C_ij = C_ji^*`.
+    $C_{ij} = C_{ji}^{\ast}$.
 
 ---
 

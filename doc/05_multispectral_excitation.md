@@ -13,14 +13,14 @@ the influence vectors that map each input to the modal forces.
 
 ### 1.1 Inputs
 
-Let `a_k(t)`, `k = 1..n_in`, be zero-mean stationary Gaussian acceleration processes.
+Let $a_k(t)$, $k = 1,\ldots,n_{\mathrm{in}}$, be zero-mean stationary Gaussian acceleration processes.
 Each input has a one-sided auto-spectral density
 
 $$
 S_{kk}(f) \quad [\mathrm{g^2/Hz}].
 $$
 
-For each pair `(k,l)`, the one-sided cross-spectral density is
+For each pair $(k,l)$, the one-sided cross-spectral density is
 
 $$
 S_{kl}(f) =
@@ -33,14 +33,14 @@ where
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| `γ_kl` | Coherence, `0 ≤ γ ≤ 1` | – |
-| `φ_kl` | Phase lag of input `l` relative to input `k` | rad |
-| `S_kl` | Cross-spectral density | `g²/Hz` |
+| $\gamma_{kl}$ | Coherence, $0 \le \gamma \le 1$ | – |
+| $\varphi_{kl}$ | Phase lag of input $l$ relative to input $k$ | rad |
+| $S_{kl}$ | Cross-spectral density | `g²/Hz` |
 
 The cross-spectral matrix is Hermitian:
 
 $$
-S_{lk}(f) = S_{kl}^*(f).
+S_{lk}(f) = S_{kl}^{\ast}(f).
 $$
 
 For real processes, the auto-spectra are real and non-negative, the coherence is
@@ -61,7 +61,7 @@ $$
 \left[\gamma_{kl}(f)e^{i\varphi_{kl}(f)}\right].
 $$
 
-For the cross-spectral matrix to be physically valid, `R(f)` must be Hermitian positive
+For the cross-spectral matrix to be physically valid, $\mathbf R(f)$ must be Hermitian positive
 semidefinite for every frequency:
 
 $$
@@ -70,7 +70,7 @@ $$
 \forall \mathbf x.
 $$
 
-Equivalently, all eigenvalues of `R(f)` must be non-negative.
+Equivalently, all eigenvalues of $\mathbf R(f)$ must be non-negative.
 
 A user-specified coherence matrix that violates this condition is invalid. The default
 is to stop with a diagnostic. An optional repair mode may project the matrix onto the
@@ -79,11 +79,11 @@ diagonal, but the repair must be logged and reported in the output manifest.
 
 ### 1.3 Fully correlated and uncorrelated limits
 
-- **Uncorrelated:** `γ_kl = 0` for `k ≠ l`. The cross-spectra vanish and the response
+- **Uncorrelated:** $\gamma_{kl} = 0$ for `k ≠ l`. The cross-spectra vanish and the response
   variances add.
-- **Fully correlated, zero phase:** `γ_kl = 1` and `φ_kl = 0`. The input amplitudes add
+- **Fully correlated, zero phase:** $\gamma_{kl} = 1$ and $\varphi_{kl} = 0$. The input amplitudes add
   coherently.
-- **Fully correlated, phase `π`:** the inputs are in antiphase; the cross term is
+- **Fully correlated, phase $\pi$:** the inputs are in antiphase; the cross term is
   negative and cancellation is possible.
 
 These limits are required validation cases.
@@ -100,11 +100,11 @@ $$
 \mathbf r_x,\quad \mathbf r_y,\quad \mathbf r_z
 $$
 
-are the rigid-body influence vectors for unit translations in `x`, `y`, and `z`.
+are the rigid-body influence vectors for unit translations in $x$, $y$, and $z$.
 For a rotational input, the corresponding influence vector is the rigid-body rotation
 field.
 
-If the base motion is a vector `a_g(t) = [a_x, a_y, a_z]^T`, the total base
+If the base motion is a vector $a_g(t) = [a_x, a_y, a_z]^{T}$, the total base
 displacement is
 
 $$
@@ -118,8 +118,8 @@ $$
 
 ### 2.2 Multi-support excitation
 
-For a support group `k`, the influence vector `r_k` is the static displacement field
-obtained by imposing a unit translation (or rotation) on support group `k` while
+For a support group $k$, the influence vector $r_k$ is the static displacement field
+obtained by imposing a unit translation (or rotation) on support group $k$ while
 holding all other support groups fixed.
 
 This is a static solve on the constrained model. It is not simply a vector of ones at
@@ -133,8 +133,8 @@ $$
 
 ### 2.3 Support-group cross-spectra
 
-Each support group has its own acceleration process `a_k(t)`. The cross-spectra
-`S_kl(f)` describe how the support motions are correlated. A common special case is a
+Each support group has its own acceleration process $a_k(t)$. The cross-spectra
+$S_{kl}(f)$ describe how the support motions are correlated. A common special case is a
 single base with three directional components; another is a set of supports driven by a
 common remote source with phase delays.
 
@@ -142,7 +142,7 @@ common remote source with phase delays.
 
 ## 3. Modal force cross-spectrum
 
-The modal force of mode `i` is
+The modal force of mode $i$ is
 
 $$
 p_i(t) =
@@ -168,9 +168,9 @@ $$
 \boldsymbol\Gamma\ \mathbf S_a(f)\ \boldsymbol\Gamma^T,
 $$
 
-where `Γ` is the `n_m × n_in` participation matrix and `S_a` is the `n_in × n_in`
-cross-spectral matrix. `S_p` is `n_m × n_m` and Hermitian positive semidefinite if
-`S_a` is.
+where $\Gamma$ is the $n_m \times n_{\mathrm{in}}$ participation matrix and $S_a$ is the $n_{\mathrm{in}} \times n_{\mathrm{in}}$
+cross-spectral matrix. $S_p$ is $n_m \times n_m$ and Hermitian positive semidefinite if
+$S_a$ is.
 
 ---
 
@@ -181,7 +181,7 @@ cross-spectral matrix. `S_p` is `n_m × n_m` and Hermitian positive semidefinite
 $$
 C_{ij} =
 \int_0^\infty
-H_i(\omega)H_j^*(\omega)\ 
+H_i(\omega)H_j^{\ast}(\omega)\ 
 S_{p_i p_j}(\omega)\ d\omega.
 $$
 
@@ -193,13 +193,13 @@ C_{ij} =
 \sum_{l=1}^{n_{\mathrm{in}}}
 \Gamma_i^k\Gamma_j^l
 \int_0^\infty
-H_i(\omega)H_j^*(\omega)\ 
+H_i(\omega)H_j^{\ast}(\omega)\ 
 S_{kl}(\omega)\ d\omega.
 $$
 
 ### 4.2 Residual cross terms
 
-With residual vectors `ψ_k` and residual stresses `σ_res,k`, the generalized
+With residual vectors $\psi_k$ and residual stresses $\sigma_{\mathrm{res},k}$, the generalized
 coordinates include the input accelerations. The residual cross-covariance is
 
 $$
@@ -225,7 +225,7 @@ $$
 \mathbf A\ \mathbf C_z\ \mathbf A^H,
 $$
 
-with the same basis matrix `A` as in document 04.
+with the same basis matrix $A$ as in document 04.
 
 ### 4.3 Two-input example
 
@@ -245,7 +245,7 @@ S_q(f) =
 \right].
 $$
 
-For equal inputs `S_11 = S_22 = S_0`, equal participation `Γ_1 = Γ_2 = Γ`, and zero
+For equal inputs $S_{11} = S_{22} = S_0$, equal participation $\Gamma_1 = \Gamma_2 = \Gamma$, and zero
 phase:
 
 $$
@@ -253,10 +253,10 @@ S_q = \left|H\right|^2\Gamma^2 S_0
 \left(2 + 2\gamma_{12}\right).
 $$
 
-For `γ = 0`, the result is `2|H|²Γ²S_0`, the sum of two uncorrelated variances. For
-`γ = 1`, the result is `4|H|²Γ²S_0`, the square of the sum of the two amplitudes.
+For $\gamma = 0$, the result is $2\lvert H\rvert^{2}\Gamma^{2}S_0$, the sum of two uncorrelated variances. For
+$\gamma = 1$, the result is $4\lvert H\rvert^{2}\Gamma^{2}S_0$, the square of the sum of the two amplitudes.
 
-For `γ = 1` and `φ = π`, the result is zero: the inputs cancel exactly.
+For $\gamma = 1$ and $\varphi = \pi$, the result is zero: the inputs cancel exactly.
 
 ---
 
@@ -264,7 +264,7 @@ For `γ = 1` and `φ = π`, the result is zero: the inputs cancel exactly.
 
 ### 5.1 Three-axis base motion
 
-A common specification gives three acceleration PSDs `S_xx`, `S_yy`, `S_zz` and
+A common specification gives three acceleration PSDs $S_{xx}$, $S_{yy}$, $S_{zz}$ and
 cross-spectra between axes. The participation matrix has three columns:
 
 $$
@@ -276,13 +276,13 @@ $$
 \end{bmatrix}.
 $$
 
-The input cross-spectral matrix is `3 × 3` at each frequency.
+The input cross-spectral matrix is $3 \times 3$ at each frequency.
 
 ### 5.2 Isotropic and uncorrelated assumptions
 
 Two frequent simplifications are:
 
-- **Isotropic, uncorrelated:** `S_xx = S_yy = S_zz`, all cross terms zero.
+- **Isotropic, uncorrelated:** $S_{xx} = S_{yy} = S_{zz}$, all cross terms zero.
 - **Isotropic, fully correlated:** the three axes share a single underlying process
   with equal amplitude and a defined phase relation.
 
@@ -291,14 +291,14 @@ against the general implementation.
 
 ### 5.3 Direction cosines
 
-If a single-axis shaker is mounted at an angle, the input direction vector `n` is
+If a single-axis shaker is mounted at an angle, the input direction vector $n$ is
 projected onto the global axes. The influence vector is
 
 $$
 \mathbf r_n = n_x\mathbf r_x + n_y\mathbf r_y + n_z\mathbf r_z,
 $$
 
-and the participation factor is `φ_i^T M r_n`. This is equivalent to a single input
+and the participation factor is $\varphi_i^{T} M r_n$. This is equivalent to a single input
 with a rotated influence vector.
 
 ---
@@ -314,7 +314,7 @@ support group captures that quasi-static deformation.
 
 ### 6.2 Static correction
 
-For support group `k`, the static response to a unit support motion is
+For support group $k$, the static response to a unit support motion is
 
 $$
 \mathbf u_{\mathrm{stat},k} =
@@ -338,7 +338,7 @@ document 02.
 
 ### 6.3 Multiple support groups
 
-For `n_s` support groups,
+For $n_s$ support groups,
 
 $$
 \mathbf v(\mathbf x,t) =
@@ -349,7 +349,7 @@ $$
 \boldsymbol\psi_k(\mathbf x)a_k(t),
 $$
 
-where `a_k(t)` is the acceleration of support group `k`.
+where $a_k(t)$ is the acceleration of support group $k$.
 
 The modal coordinate is driven by all groups:
 
@@ -370,7 +370,7 @@ in that direction. The control deck must reject incompatible support definitions
 
 ### 7.1 Coherence definition
 
-For two stationary processes `x` and `y`, the magnitude-squared coherence is
+For two stationary processes $x$ and $y$, the magnitude-squared coherence is
 
 $$
 \gamma_{xy}^2(f) =
@@ -378,13 +378,13 @@ $$
 {S_{xx}(f)S_{yy}(f)}.
 $$
 
-RandoliX uses `γ` (not `γ²`) as the input parameter, with `0 ≤ γ ≤ 1`. The documentation
-and output must state which convention is used. The default is `γ`, the positive square
+RandoliX uses $\gamma$ (not $\gamma^{2}$) as the input parameter, with $0 \le \gamma \le 1$. The documentation
+and output must state which convention is used. The default is $\gamma$, the positive square
 root of the magnitude-squared coherence.
 
 ### 7.2 Phase
 
-The phase `φ_kl(f)` is the phase of `S_kl`:
+The phase $\varphi_{kl}(f)$ is the phase of $S_{kl}$:
 
 $$
 S_{kl}(f) = \left|S_{kl}(f)\right|e^{i\varphi_{kl}(f)}.
@@ -403,9 +403,9 @@ cross-spectrum zero outside the defined band.
 
 At each frequency:
 
-1. Build the coherence matrix `R`.
+1. Build the coherence matrix $R$.
 2. Check Hermitian symmetry.
-3. Check `γ_kk = 1` on the diagonal.
+3. Check $\gamma_{kk} = 1$ on the diagonal.
 4. Check all eigenvalues are non-negative within tolerance.
 5. If the check fails, stop with the frequency and the most negative eigenvalue.
 
@@ -416,29 +416,29 @@ At each frequency:
 All input auto- and cross-spectra are in `g²/Hz`. The participation factors carry the
 mass unit. The response covariance units follow from the response basis:
 
-| Response | `C_y` unit |
+| Response | $C_y$ unit |
 |---|---|
 | Displacement | m² |
 | Velocity | (m/s)² |
 | Acceleration | (m/s²)² |
 | Stress | Pa² |
 
-For acceleration output in `g`, divide the physical acceleration by `g` before
+For acceleration output in $g$, divide the physical acceleration by $g$ before
 reporting. For stress in MPa, convert from Pa at the output boundary.
 
 If the model uses millimetres, the participation factors and mode shapes are in the
-model unit system. The input `g²/Hz` conversion must use `9806.65 mm/s²`, not
-`9.80665 m/s²`.
+model unit system. The input `g²/Hz` conversion must use $9806.65\ \mathrm{mm}/\mathrm{s}^2$, not
+$9.80665\ \mathrm{m}/\mathrm{s}^2$.
 
 ---
 
 ## 9. Example sizes
 
-For `n_m = 300` modes and `n_in = 3` inputs:
+For $n_m = 300$ modes and $n_{\mathrm{in}} = 3$ inputs:
 
 | Quantity | Size |
 |---|---:|
-| Participation matrix `Γ` | 300 × 3 = 900 values |
+| Participation matrix $\Gamma$ | 300 × 3 = 900 values |
 | Input cross-spectral matrix per frequency | 3 × 3 = 9 complex values |
 | Modal force cross-spectral matrix per frequency | 300 × 300 = 90 000 complex values |
 | Modal covariance matrix | 300 × 300 = 90 000 complex values |
@@ -446,7 +446,7 @@ For `n_m = 300` modes and `n_in = 3` inputs:
 The input cross-spectral matrix is tiny. The modal covariance matrix is the same size
 as in the single-input case; only the integrand changes.
 
-For `n_s = 10` support groups:
+For $n_s = 10$ support groups:
 
 | Quantity | Size |
 |---|---:|
@@ -469,12 +469,12 @@ request only the groups that matter.
    one input.
 3. **Fully correlated sum.** Two fully correlated equal in-phase inputs must give four
    times the variance of one input.
-4. **Antiphase cancellation.** Two fully correlated equal inputs with phase `π` must
+4. **Antiphase cancellation.** Two fully correlated equal inputs with phase $\pi$ must
    give zero response for a single mode.
-5. **Coherence zero.** Setting `γ = 0` must remove all cross terms.
-6. **Coherence one and orthogonal participation.** If `Γ_1 = 0`, the second input alone
+5. **Coherence zero.** Setting $\gamma = 0$ must remove all cross terms.
+6. **Coherence one and orthogonal participation.** If $\Gamma_1 = 0$, the second input alone
    must determine the response.
-7. **Hermitian symmetry.** `S_kl = S_lk^*` and `C_ij = C_ji^*`.
+7. **Hermitian symmetry.** $S_{kl} = S_{lk}^{\ast}$ and $C_{ij} = C_{ji}^{\ast}$.
 8. **Positive semidefiniteness.** The input coherence matrix and the modal covariance
    matrix must have non-negative eigenvalues.
 9. **Directional rotation.** A single input along an inclined direction must equal the
