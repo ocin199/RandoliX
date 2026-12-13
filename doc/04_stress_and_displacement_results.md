@@ -1,8 +1,8 @@
-# 06 — Stress and Displacement Results
+# 04 — Stress and Displacement Results
 
 This document defines the result quantities that RandoliX produces from the modal
-solution: displacement covariance, stress covariance, 1σ component fields, the
-statistically consistent von Mises stress, residual corrections, and PSD response
+solution: displacement covariance, stress covariance, 1σ component fields, the RMS von
+Mises stress, the RMS displacement magnitude, residual corrections, and PSD response
 curves at nodes selected through element sets.
 
 The stress basis is **Path A**: CalculiX writes modal stresses, and RandoliX combines
@@ -20,9 +20,9 @@ Stress and displacement results are user-selectable. The control deck decides:
 - whether von Mises is written;
 - which node or element sets define the output scope;
 - which element sets define PSD curve locations;
-- which formats are written.
+- which output formats are written.
 
-An output that is not requested is not computed and not written. This is a hard rule.
+An output that is not requested is not computed and not written.
 
 ### 1.1 Displacement components
 
@@ -33,7 +33,9 @@ An output that is not requested is not computed and not written. This is a hard 
 | `UZ` | 1σ displacement in global $z$ | model length |
 | `UMAG` | RMS displacement magnitude | model length |
 
-`UMAG` is the square root of the expected squared magnitude:
+The displacement components are zero-mean Gaussian, so their 1σ value is also their
+RMS value. `UMAG` is different: it is the RMS of a non-negative quantity. It is the
+square root of the expected squared magnitude:
 
 $$
 u_{\mathrm{mag,rms}} =
@@ -41,8 +43,10 @@ u_{\mathrm{mag,rms}} =
 \sqrt{\mathrm{tr}\left(\mathbf C_u\right)}.
 $$
 
-This equals $\sqrt{\sigma_{ux}^{2} + \sigma_{uy}^{2} + \sigma_{uz}^{2}}$ because the trace is the sum of the
-component variances. It is not a signed vector magnitude.
+This equals
+$\sqrt{\sigma_{ux}^{2} + \sigma_{uy}^{2} + \sigma_{uz}^{2}}$ because the trace is the
+sum of the component variances. It is not the standard deviation of the magnitude and
+must be labelled as an RMS value, not as 1σ.
 
 ### 1.2 Stress components
 
@@ -54,11 +58,15 @@ component variances. It is not a signed vector magnitude.
 | `SXY` | 1σ shear stress $\tau_{xy}$ | model stress |
 | `SYZ` | 1σ shear stress $\tau_{yz}$ | model stress |
 | `SZX` | 1σ shear stress $\tau_{zx}$ | model stress |
-| `VMISES` | statistically consistent 1σ von Mises | model stress |
+| `VMISES` | RMS von Mises stress | model stress |
 
 All component values are positive standard deviations. A shear component's 1σ value
 does not carry a sign; the sign of a zero-mean Gaussian shear stress is not defined by
 its standard deviation.
+
+`VMISES` is the square root of the expected value of the squared von Mises stress. It
+is an RMS value, not a standard deviation, because the von Mises stress is
+non-negative and not Gaussian. The definition is in Section 5.
 
 ### 1.3 Optional quantities
 
@@ -67,8 +75,7 @@ The following may be requested, but they are not defaults:
 - principal values of the 1σ stress tensor (diagnostic only, see Section 6);
 - displacement/velocity/acceleration PSD curves;
 - stress component PSD curves;
-- peak factors;
-- reaction or support quantities, if the required basis exists.
+- peak factors.
 
 ---
 
@@ -89,8 +96,8 @@ $$
 \mathbf C_u(p) =
 \sum_{i=1}^{n_m}
 \sum_{j=1}^{n_m}
-\boldsymbol\phi_i(p)\ 
-\boldsymbol\phi_j^T(p)\ 
+\boldsymbol\phi_i(p)\
+\boldsymbol\phi_j^T(p)\
 C_{ij}
 +
 \text{residual terms}.
@@ -100,12 +107,13 @@ With the generalized coordinate formulation,
 
 $$
 \mathbf C_u(p) =
-\mathbf A_u(p)\ 
-\mathbf C_z\ 
-\mathbf A_u^H(p),
+\mathbf A_u(p)\
+\mathbf C_z\
+\mathbf A_u^T(p),
 $$
 
-where $A_u(p)$ is $3 \times n_z$ and $C_z$ is the generalized covariance matrix.
+where $\mathbf A_u(p)$ is $3 \times n_z$ and $\mathbf C_z$ is the generalized
+covariance matrix from document 03.
 
 The diagonal entries are the component variances:
 
@@ -141,15 +149,16 @@ $$
 \omega^2\ \mathbf S_{uu,\mathrm{dyn}}(p,\omega).
 $$
 
-The velocity covariance is the integral of $S_{vv}$ over frequency. It is not obtained by
-multiplying the integrated displacement covariance by a single frequency. The residual
-vector is a quasi-static displacement correction; its time derivative is not represented
-by the retained modal basis. The default is to omit it from velocity output and to state
-that choice in the metadata.
+The velocity covariance is the integral of $\mathbf S_{vv}$ over frequency. It is not
+obtained by multiplying the integrated displacement covariance by a single frequency.
+The residual vector is a quasi-static displacement correction; its time derivative is
+not represented by the retained modal basis. The default is to omit it from velocity
+output and to state that choice in the metadata.
 
 For absolute acceleration, the transfer includes the rigid-body ground acceleration
-term. Using the sign convention $q_i = -\Gamma_i H_i a_g$, the relative acceleration of the
-retained modes is $+\omega^{2} \varphi_i \Gamma_i H_i$, so for a single input in direction $k$,
+term. Using the sign convention $q_i = -\Gamma_i H_i a_g$, the relative acceleration of
+the retained modes is $+\omega^{2} \boldsymbol\phi_i \Gamma_i H_i$, so for a single
+input in direction $k$,
 
 $$
 \mathbf a_{\mathrm{abs}}(p,\omega) =
@@ -166,9 +175,9 @@ $$
 The first term is the ground acceleration; the second is the relative acceleration of
 the retained modes. The residual displacement is omitted from the acceleration transfer
 by default. Treating it as a frequency-independent displacement transfer would add a
-$-\omega^{2}\psi_k$ term that grows without bound and is not physically valid at high frequency.
-If a user requests a residual acceleration approximation, the approximation and its
-validity range must be documented and reported.
+$-\omega^{2}\boldsymbol\psi_k$ term that grows without bound and is not physically
+valid at high frequency. If a user requests a residual acceleration approximation, the
+approximation and its validity range are documented and reported.
 
 ---
 
@@ -176,8 +185,8 @@ validity range must be documented and reported.
 
 ### 3.1 Modal stress output
 
-CalculiX writes modal stresses when the modal step requests element stress output.
-For each mode $i$, the result file contains a nodal stress field
+CalculiX writes modal stresses when the modal step requests element stress output. For
+each mode $i$, the result file contains a nodal stress field
 
 $$
 \boldsymbol\sigma_i(p) =
@@ -187,8 +196,8 @@ $$
 \end{bmatrix}^T.
 $$
 
-RandoliX reads this field and uses it as the stress basis. It does not apply `D B` to
-the modal displacements.
+RandoliX reads this field and uses it as the stress basis. It does not apply
+$\mathbf D\mathbf B$ to the modal displacements.
 
 ### 3.2 Normalization
 
@@ -199,30 +208,29 @@ $$
 \boldsymbol\sigma_i = \mathbf D\mathbf B\boldsymbol\phi_i.
 $$
 
-There is no separate stress normalization. The physical stress is $\sigma_i q_i$.
+There is no separate stress normalization. The physical stress is
+$\boldsymbol\sigma_i q_i$.
 
-### 3.3 Nodal values and averaging
+### 3.3 Nodal values
 
 CalculiX writes nodal values after its own extrapolation and averaging. RandoliX does
 not repeat the element-to-node extrapolation.
 
-If the result file contains more than one value for the same node and mode, the reader
-resolves it with the policy selected by `*OUTPUT STRESS, AVERAGING`:
-
-- `CALCULIX` (default): use the nodal value written by CalculiX. If the file stores
-  several entity values for the node, select the one associated with the requested
-  element set. Do not average.
-- `MEAN`: use the arithmetic mean of the contributing element values in the requested
-  element set.
-
-In both cases, record the number of contributions and warn when the choice is ambiguous.
-The policy is a duplicate-resolution rule, not a new stress recovery.
+`*EL FILE` normally produces one averaged value per node and mode. If a result file
+contains more than one value for the same node and mode, RandoliX stops with a
+diagnostic that names the node and mode. It does not silently average or select one of
+the values. The fix is to regenerate the CalculiX output with the intended averaging
+setting.
 
 ### 3.4 Coordinate system
 
-Stress components must be expressed in a known coordinate system. The result metadata
-must state whether the values are global or local. If local, the transformation to
-global is applied before combination:
+Stress components must be expressed in a known coordinate system. Version 1.0 supports
+global stress components only. If a CalculiX result stores local stress components, the
+reader must either transform them to global using the orientation data from the model
+deck, or stop with a clear diagnostic. Mixing global and local components within one
+combination is a fatal error.
+
+The transformation is
 
 $$
 \boldsymbol\sigma_{\mathrm{global}} =
@@ -230,15 +238,16 @@ $$
 \boldsymbol\sigma_{\mathrm{local}},
 $$
 
-where $T_\sigma$ is the 6 × 6 stress transformation matrix built from the direction cosines.
-Mixing global and local components within one combination is a fatal error. In version
-1.0, all written stress fields are in global coordinates.
+where $\mathbf T_\sigma$ is the $6 \times 6$ stress transformation matrix built from
+the direction cosines of the local frame. The direction cosines must come from
+`*ORIENTATION`, the element local frame, or an equivalent documented source. If the
+frame cannot be determined, the run stops.
 
 ### 3.5 Missing modal stresses
 
-If stress output is requested and the modal stress fields are missing, the run must
-fail with an instruction to rerun CalculiX with element stress output. A
-displacement-only run may continue.
+If stress output is requested and the modal stress fields are missing, the run stops
+with an instruction to rerun CalculiX with element stress output. A displacement-only
+run may continue.
 
 ---
 
@@ -258,12 +267,12 @@ The stress covariance is
 
 $$
 \mathbf C_\sigma(p) =
-\mathbf A_\sigma(p)\ 
-\mathbf C_z\ 
-\mathbf A_\sigma^H(p).
+\mathbf A_\sigma(p)\
+\mathbf C_z\
+\mathbf A_\sigma^T(p).
 $$
 
-$C_\sigma$ is a 6 × 6 real symmetric matrix:
+$\mathbf C_\sigma$ is a $6 \times 6$ real symmetric matrix:
 
 $$
 \mathbf C_\sigma =
@@ -307,8 +316,8 @@ $$
 \mathbf C_\sigma(p) =
 \sum_{i=1}^{n_m}
 \sum_{j=1}^{n_m}
-\boldsymbol\sigma_i(p)\ 
-\boldsymbol\sigma_j^T(p)\ 
+\boldsymbol\sigma_i(p)\
+\boldsymbol\sigma_j^T(p)\
 C_{ij}.
 $$
 
@@ -333,7 +342,7 @@ $$
 $$
 
 Its generalized coordinate is the base acceleration $a_{g,k}(t)$, with unit transfer.
-The cross-covariance with the dynamic modes is given in documents 04 and 05.
+The cross-covariance with the dynamic modes is given in document 03.
 
 ---
 
@@ -385,23 +394,21 @@ $$
 Explicitly,
 
 $$
-\boxed{
 \mathbb E\left[\sigma_{\mathrm{vm}}^2\right] =
 C_{11}+C_{22}+C_{33}
 -C_{12}-C_{23}-C_{13}
-+3\left(C_{44}+C_{55}+C_{66}\right)
-}
++3\left(C_{44}+C_{55}+C_{66}\right).
 $$
 
-The reported von Mises 1σ value is
+The reported von Mises value is the RMS value:
 
 $$
-\sigma_{\mathrm{vm},1\sigma} =
+\sigma_{\mathrm{vm,RMS}} =
 \sqrt{\mathbb E\left[\sigma_{\mathrm{vm}}^2\right]}.
 $$
 
 This is the RMS of the von Mises stress for a zero-mean stress process. It is not the
-von Mises stress of the RMS components.
+von Mises stress of the RMS components, and it is not a standard deviation.
 
 ### 5.3 Why the naive formula is wrong
 
@@ -421,14 +428,14 @@ sign. The actual components fluctuate and are correlated. The correct result use
 full covariance, including the off-diagonal terms. The naive formula is neither an
 upper nor a lower bound in general.
 
-### 5.4 Validation identity
+### 5.4 Validation identities
 
 For a uniaxial stress state with only $\sigma_{xx}$ random,
 
 $$
 \mathbb E[\sigma_{\mathrm{vm}}^2] = C_{11},
 \qquad
-\sigma_{\mathrm{vm},1\sigma} = \sigma_{xx,1\sigma}.
+\sigma_{\mathrm{vm,RMS}} = \sigma_{xx,1\sigma}.
 $$
 
 For pure shear with only $\tau_{xy}$ random,
@@ -436,10 +443,11 @@ For pure shear with only $\tau_{xy}$ random,
 $$
 \mathbb E[\sigma_{\mathrm{vm}}^2] = 3C_{44},
 \qquad
-\sigma_{\mathrm{vm},1\sigma} = \sqrt{3}\ \tau_{xy,1\sigma}.
+\sigma_{\mathrm{vm,RMS}} = \sqrt{3}\ \tau_{xy,1\sigma}.
 $$
 
-For hydrostatic stress with $\sigma_{xx} = \sigma_{yy} = \sigma_{zz} = p$ and zero shear,
+For hydrostatic stress with
+$\sigma_{xx} = \sigma_{yy} = \sigma_{zz} = p$ and zero shear,
 
 $$
 \sigma_{\mathrm{vm}} = 0.
@@ -466,7 +474,7 @@ This is a diagnostic construction. It is **not** the RMS of the principal stress
 because the principal directions rotate with time and the eigenvalues are nonlinear
 functions of the components.
 
-If principal values are requested, they must be labeled as "principal values of the 1σ
+If principal values are requested, they are labelled as "principal values of the 1σ
 tensor" and accompanied by a warning. They are not output by default.
 
 ---
@@ -481,15 +489,15 @@ $$
 S_{\sigma_c\sigma_c}(f) =
 \left|
 -\sum_{i=1}^{n_m}
-\sigma_{i,c}\ \Gamma_i H_i(f)
+\sigma_{i,c}\ \Gamma_i H_i(2\pi f)
 +
 \sigma_{\mathrm{res},c}
 \right|^2
 S_a(f)
 $$
 
-for a single input, with the sign convention of document 02. For multiple inputs, use
-the cross-spectral matrix as in document 05.
+for a single input, with the sign convention of document 01. For multiple inputs, use
+the input transfer vector as in document 02.
 
 The cumulative RMS is
 
@@ -512,8 +520,8 @@ $$
 \mathrm{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)\ df,
 $$
 
-where $S_{\sigma}(f)$ is the 6 × 6 cross-spectral matrix of the stress components at frequency
-$f$.
+where $\mathbf S_{\sigma}(f)$ is the $6 \times 6$ cross-spectral matrix of the stress
+components at frequency $f$.
 
 The integrand
 
@@ -521,20 +529,17 @@ $$
 q(f) = \mathrm{tr}\left(\mathbf A\ \mathbf S_\sigma(f)\right)
 $$
 
-is **not** the PSD of $\sigma_{\mathrm{vm}}^{2}$. The PSD of a quadratic functional of a Gaussian process
-involves fourth-order moments and frequency convolutions, not a pointwise linear
-combination of the component spectra. Its rigorous evaluation is outside the current
-scope.
+is **not** the PSD of $\sigma_{\mathrm{vm}}^{2}$. The PSD of a quadratic functional of a
+Gaussian process involves fourth-order moments and frequency convolutions, not a
+pointwise linear combination of the component spectra. Its rigorous evaluation is
+outside the current scope.
 
 Therefore:
 
 - component stress PSDs may be written;
-- a PSD labeled $\sigma_{\mathrm{vm}}$ is not written;
-- a PSD labeled $\sigma_{\mathrm{vm}}^{2}$ is not written;
-- the von Mises result is a 1σ RMS field, computed from the integrated covariance.
-
-The default is to write component stress PSDs and the von Mises RMS field, not a von
-Mises PSD curve.
+- a PSD labelled $\sigma_{\mathrm{vm}}$ is not written;
+- a PSD labelled $\sigma_{\mathrm{vm}}^{2}$ is not written;
+- the von Mises result is an RMS field, computed from the integrated covariance.
 
 ### 7.3 Cross-spectral matrix
 
@@ -542,14 +547,14 @@ For completeness, the stress cross-spectral matrix at frequency $f$ is
 
 $$
 \mathbf S_\sigma(f) =
-\mathbf T_\sigma(f)\ 
-\mathbf S_a(f)\ 
+\mathbf T_\sigma(f)\
+\mathbf S_a(f)\
 \mathbf T_\sigma^H(f),
 $$
 
-where $T_\sigma$ is the 6 × n_in transfer matrix from input acceleration to stress
-components. This matrix is used for component PSDs and for diagnostic cross-correlations.
-It is not sufficient to construct a von Mises PSD curve.
+where $\mathbf T_\sigma$ is the $6 \times n_{\mathrm{in}}$ transfer matrix from input
+acceleration to stress components. This matrix is used for component PSDs and for
+diagnostic cross-correlations. It is not sufficient to construct a von Mises PSD curve.
 
 ---
 
@@ -557,8 +562,8 @@ It is not sufficient to construct a von Mises PSD curve.
 
 ### 8.1 Request semantics
 
-A PSD curve request names an element set, one or more components, and a frequency
-grid. The solver:
+A PSD curve request names an element set, one or more components, and a frequency grid.
+The solver:
 
 1. resolves the element set to its unique nodes;
 2. orders the nodes deterministically;
@@ -575,14 +580,15 @@ $$
 \bigcup_{e\in E}\mathcal N(e).
 $$
 
-A node that belongs to several elements appears once. The output order is ascending node
-identifier unless the control deck requests the input order.
+A node that belongs to several elements appears once. The output order is ascending
+node identifier unless the control deck requests the input order.
 
 ### 8.3 Stress at shared nodes
 
-If a node belongs to several elements in the set, the stress value is the nodal value
-from the CalculiX modal stress field. The duplicate-resolution policy of Section 3.3
-applies. RandoliX does not recompute stresses per element.
+The stress value is the nodal value from the CalculiX modal stress field. CalculiX
+averages the element contributions before writing. RandoliX does not recompute
+stresses per element. If the result file contains duplicate values for a node, the
+reader stops as described in Section 3.3.
 
 ### 8.4 Frequency grid
 
@@ -598,7 +604,7 @@ integration grid and the error estimate.
 
 ### 8.5 Curve metadata
 
-Each curve must carry:
+Each curve carries:
 
 - run identifier;
 - input file;
@@ -616,140 +622,115 @@ Each curve must carry:
 
 ---
 
-## 9. FRD output for PrePoMax
+## 9. Output fields and formats
 
-### 9.1 Field blocks
+### 9.1 Field labels
 
 The FRD writer produces, as requested:
 
 | Block | Components | Meaning |
 |---|---|---|
-| `DISP` | `UX`, `UY`, `UZ` | 1σ displacement components |
+| `DISP` | `D1`, `D2`, `D3` | 1σ displacement components |
 | `STRESS` | `SXX`, `SYY`, `SZZ`, `SXY`, `SYZ`, `SZX` | 1σ stress components |
-| `MISES` | `MISES` | statistically consistent 1σ von Mises |
 | optional | `UMAG` | RMS displacement magnitude |
 
-The step label states the result type, for example `RANDOM VIBRATION - 1 SIGMA`. It must
-not imply a static or modal result.
+The step label states the result type, for example
+`RANDOM VIBRATION - RMS (1 SIGMA COMPONENTS)`. It must not imply a static or modal
+result.
+
+The six stress components are written so that PrePoMax and CGX can compute the von
+Mises stress from them. A separate custom FRD block for von Mises is written only if
+the target reader is verified to accept it. Otherwise the statistically consistent RMS
+von Mises value is reported in the JSON summary and, if requested, in a CSV field.
 
 ### 9.2 Node and element identity
 
 The FRD output uses the original CalculiX node and element identifiers. Renumbering is
-not allowed, because PrePoMax and CGX rely on the identity for comparison and selection.
+not allowed, because PrePoMax and CGX rely on the identity for comparison and
+selection.
 
-### 9.3 Units
+### 9.3 FRD numeric precision
 
-FRD itself is largely unit-agnostic. The run manifest and the accompanying JSON summary
-must state the model unit system and the unit of every field. If the FRD format
-supports a text header, the writer must include a clear unit note.
+FRD ASCII uses fixed-width `E12.5` fields, i.e. about six significant digits. Node
+identifiers use the short `I5` or long `I10` format. Higher precision is not available
+in the ASCII FRD format; if it is required, the result must be written to CSV, JSON, or
+a future binary/VTU format. The writer records the chosen FRD format.
 
-### 9.4 Large models
+### 9.4 CSV curves
 
-For large models, the writer streams blocks and never holds the whole field in memory.
-The block size is derived from the RAM budget. The output is written to a temporary
-file and atomically renamed after a successful flush.
+The default is a long-format CSV with one row per frequency, node, and component.
 
----
+Columns, in order:
 
-## 10. Memory and cost
+| Column | Type | Meaning |
+|---|---|---|
+| `run_id` | text | Run identifier. |
+| `elset` | text | Element set that defined the curve group. |
+| `node_id` | integer | Node identifier. |
+| `component` | text | `AX`, `AY`, `AZ`, `UX`, ..., `SXX`, ... |
+| `frequency_hz` | real | Frequency in Hz. |
+| `psd` | real | One-sided response PSD. |
+| `psd_unit` | text | Unit of `psd`. |
+| `cumulative_rms` | real | Cumulative RMS from zero to this frequency. |
+| `rms_unit` | text | Unit of `cumulative_rms`. |
 
-### 10.1 Per-node result storage
+A wide layout may be requested for a small number of nodes. The CSV starts with `#`
+comment lines containing the run identifier, input deck, element set, component list,
+frequency range, units, modal basis identifier, PSDCOM settings, RESVEC status,
+software version, and creation time. Numeric values use the invariant culture, a
+decimal point, and at least 16 significant digits in CSV (the FRD precision limit does
+not apply to CSV).
 
-| Quantity | Entries per node | Double storage per node |
-|---|---:|---:|
-| Displacement 1σ | 3 | 24 B |
-| Displacement magnitude | 1 | 8 B |
-| Stress 1σ | 6 | 48 B |
-| von Mises | 1 | 8 B |
-| Stress covariance (unique) | 21 | 168 B |
+### 9.5 JSON summary
 
-The covariance is usually computed blockwise and not stored for all nodes. Only the
-requested output fields are retained for writing.
+The JSON summary records the requested fields, the curve groups, the node counts, the
+units, the PSDCOM cut report, the RESVEC status, the RMS von Mises values, and the
+warnings. The exact schema is part of the output contract; the field names and units
+are normative.
 
-### 10.2 Modal stress cache
+### 9.6 Atomic output
 
-The modal stress cache is the dominant storage:
-
-$$
-M_{\sigma,\mathrm{cache}} =
-N \times 6 \times n_m \times 8\ \text{bytes}.
-$$
-
-| Nodes | Modes | Cache size |
-|---:|---:|---:|
-| 100 000 | 300 | 1.44 GB |
-| 1 000 000 | 300 | 14.4 GB |
-| 15 000 000 | 300 | 216 GB |
-
-This is why modal stresses must be streamed or stored in a compact on-disk cache. A
-full in-memory cache is not the default for large models.
-
-### 10.3 Block sizing
-
-For a block of $n_b$ nodes, $n_m$ modes, and six stress components:
-
-$$
-M_{\mathrm{block}} =
-n_b \times 6 \times n_m \times 8\ \text{bytes}.
-$$
-
-For $n_b = 1024$, $n_m = 300$, this is 14.7 MB. For $n_b = 4096$, it is 59 MB. The
-solver should choose $n_b$ so that the block plus the covariance factor fits the budget
-with a safety margin.
-
-### 10.4 Computational cost
-
-The covariance path costs approximately
-
-$$
-O\left(N\ n_z^2\right)
-$$
-
-per scalar component, or
-
-$$
-O\left(6\ N\ n_z^2\right)
-$$
-
-for six stress components, with $n_z = n_m + n_{\mathrm{res}}$. This is the reason the covariance
-path is preferred over a frequency loop for full-field results.
+Field files are written to a temporary file, flushed, validated, and renamed only
+after the run completes successfully. A failed or cancelled run must not leave a file
+that looks complete. The file naming and manifest rules are defined in document 06.
 
 ---
 
-## 11. Validation ideas
+## 10. Validation ideas
 
-1. **Uniaxial tension.** A random uniaxial stress must give $\sigma_{xx,1\sigma}$ equal to the
-   applied RMS and $\sigma_{\mathrm{vm},1\sigma}$ equal to the same value; all other components zero.
-2. **Pure shear.** A random $\tau_{xy}$ must give $\sigma_{\mathrm{vm},1\sigma} = \sqrt{3}\ \tau_{xy,1\sigma}$.
-3. **Hydrostatic stress.** Equal normal stresses with zero shear must give zero von
-   Mises for every realization and therefore zero RMS.
-4. **Rigid-body motion.** A rigid translation or rotation must produce zero stress.
-5. **Covariance symmetry.** $C_\sigma$ must be symmetric within tolerance.
-6. **Covariance positivity.** All eigenvalues of $C_\sigma$ must be non-negative within
-   tolerance.
-7. **von Mises identity.** $\mathrm{tr}(A C_{\sigma})$ must equal the direct expectation computed
-   from a synthetic ensemble.
-8. **Component RMS.** $\sqrt{C_{ii}}$ must match the standard deviation of a synthetic
+1. **Uniaxial tension.** A random uniaxial stress gives $\sigma_{xx,1\sigma}$ equal to
+   the applied RMS and $\sigma_{\mathrm{vm,RMS}}$ equal to the same value; all other
+   components zero.
+2. **Pure shear.** A random $\tau_{xy}$ gives
+   $\sigma_{\mathrm{vm,RMS}} = \sqrt{3}\ \tau_{xy,1\sigma}$.
+3. **Hydrostatic stress.** Equal normal stresses with zero shear give zero von Mises
+   for every realization and therefore zero RMS.
+4. **Rigid-body motion.** A rigid translation or rotation produces zero stress.
+5. **Covariance symmetry.** $\mathbf C_\sigma$ is symmetric within tolerance.
+6. **Covariance positivity.** All eigenvalues of $\mathbf C_\sigma$ are non-negative
+   within tolerance.
+7. **von Mises identity.** $\mathrm{tr}(\mathbf A\mathbf C_\sigma)$ equals the direct
+   expectation computed from a synthetic ensemble.
+8. **Component RMS.** $\sqrt{C_{ii}}$ matches the standard deviation of a synthetic
    time history for component $i$.
-9. **Displacement magnitude.** $\sqrt{\mathrm{tr}(C_u)}$ must match the RMS of the magnitude
-   from a synthetic ensemble.
+9. **Displacement magnitude.** $\sqrt{\mathrm{tr}(\mathbf C_u)}$ matches the RMS of the
+   magnitude from a synthetic ensemble.
 10. **Residual static limit.** With a constant unit acceleration, modal plus residual
-    stress must equal the static CalculiX stress.
-11. **PSD consistency.** The integral of a component stress PSD must match the
+    stress equals the static CalculiX stress.
+11. **PSD consistency.** The integral of a component stress PSD matches the
     corresponding covariance diagonal.
-12. **Element-set resolution.** A shared node must appear once, with the documented
-    averaging policy.
-13. **FRD round-trip.** PrePoMax must import the file, show the correct node count, and
-    display the requested fields with the correct labels.
-14. **Unit scaling.** Changing the model length unit from m to mm must scale
-    displacement fields by 1000 and leave stress fields unchanged when the material and
-    load units are converted consistently.
-15. **Ansys comparison.** A cantilever or plate with a known PSD must agree with Ansys
+12. **Element-set resolution.** A shared node appears once.
+13. **FRD round-trip.** PrePoMax imports the file, shows the correct node count, and
+    displays the requested fields with the correct labels.
+14. **Unit scaling.** Changing the model length unit from m to mm scales displacement
+    fields by 1000 and leaves stress fields unchanged when the material and load units
+    are converted consistently.
+15. **Ansys comparison.** A cantilever or plate with a known PSD agrees with Ansys
     within the documented tolerance for displacement and stress RMS.
 
 ---
 
-## 12. References
+## 11. References
 
 1. CalculiX CrunchiX User's Manual, `*EL FILE S`, `.frd` stress blocks, nodal
    extrapolation.

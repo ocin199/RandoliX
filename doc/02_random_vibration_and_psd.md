@@ -1,4 +1,4 @@
-# 03 — Random Vibration and PSD
+# 02 — Random Vibration and PSD
 
 This document defines the stationary random-vibration model used by RandoliX: the
 one-sided PSD, the transfer functions for base excitation, the response PSD, the RMS
@@ -33,19 +33,9 @@ $$
 x_{\mathrm{rms}} = \sqrt{\mathbb E[x^2(t)]} = \sigma_x.
 $$
 
-The reported 1σ field is this standard deviation.
+The reported 1σ component field is this standard deviation.
 
-### 1.2 Autocorrelation
-
-The autocorrelation function is
-
-$$
-R_{xx}(\tau) = \mathbb E[x(t)x(t+\tau)].
-$$
-
-For a stationary process, $R_{xx}(0) = \sigma_x^{2}$.
-
-### 1.3 Power spectral density
+### 1.2 Power spectral density
 
 The Wiener–Khinchin relation defines the two-sided PSD:
 
@@ -53,14 +43,6 @@ $$
 S_{xx}^{\mathrm{two}}(f) =
 \int_{-\infty}^{\infty}
 R_{xx}(\tau)e^{-i2\pi f\tau}\ d\tau.
-$$
-
-The inverse relation is
-
-$$
-R_{xx}(\tau) =
-\int_{-\infty}^{\infty}
-S_{xx}^{\mathrm{two}}(f)e^{i2\pi f\tau}\ df.
 $$
 
 For a real process, $S^{\mathrm{two}}(-f) = S^{\mathrm{two}}(f)$. The one-sided PSD is
@@ -79,7 +61,9 @@ $$
 \sigma_x^2 = R_{xx}(0) = \int_0^\infty S_{xx}(f)\ df.
 $$
 
-RandoliX uses the one-sided convention everywhere.
+RandoliX uses the one-sided convention everywhere. The relation between $S(f)$ and
+the density per angular frequency, $S(\omega) = S(f)/(2\pi)$, is defined in
+`doc/05_units_and_conventions.md`.
 
 ---
 
@@ -180,8 +164,8 @@ $$
 a_{\mathrm{abs}}(t) = \ddot q(t) + a_g(t).
 $$
 
-Because $q = -H_d a_g$, the relative acceleration is $\ddot q = +\omega^{2} H_d a_g$. In the frequency
-domain,
+Because $q = -H_d a_g$, the relative acceleration is
+$\ddot q = +\omega^{2} H_d a_g$. In the frequency domain,
 
 $$
 H_{aa}(\omega) =
@@ -235,60 +219,9 @@ integration method, because real spectra are not white and modes are not isolate
 
 ---
 
-## 4. Example hand calculation
+## 4. Modal superposition
 
-Consider a single mode with
-
-| Quantity | Value |
-|---|---:|
-| Natural frequency | $f_0 = 100\ \mathrm{Hz}$ |
-| Damping ratio | $\zeta = 0.02$ |
-| Input PSD | $S_a = 0.1\ \mathrm{g}^2/\mathrm{Hz}$, white from 20 Hz to 2000 Hz |
-
-Relative displacement:
-
-$$
-\omega_0 = 2\pi(100) = 628.3185\ \mathrm{rad/s},
-$$
-
-$$
-S_a^{\mathrm{SI}} = 0.1 \times 9.80665^2
-= 9.6170\ \mathrm{m^2/s^4/Hz},
-$$
-
-$$
-\sigma_q^2
-\approx
-\frac{9.6170}{8(0.02)(628.3185)^3} =
-2.423\times10^{-7}\ \mathrm{m^2},
-$$
-
-$$
-\sigma_q \approx 4.92\times10^{-4}\ \mathrm{m}
-= 0.492\ \mathrm{mm}.
-$$
-
-Absolute acceleration:
-
-$$
-\sigma_{aa}^2
-\approx
-\frac{\pi(100)(0.1)}{4(0.02)} =
-392.7\ \mathrm{g^2},
-$$
-
-$$
-\sigma_{aa} \approx 19.8\ \mathrm{g}.
-$$
-
-The 3σ acceleration estimate is approximately `59.4 g`. This is a peak estimate for a
-Gaussian response, not a guarantee and not a substitute for the full spectrum.
-
----
-
-## 5. Modal superposition
-
-### 5.1 Single input
+### 4.1 Single input
 
 For a single base input in direction $k$, the relative displacement in the frequency
 domain is
@@ -311,12 +244,12 @@ H_i(\omega) =
 \frac{1}{\omega_i^2-\omega^2+2i\zeta_i\omega_i\omega}.
 $$
 
-The term $\psi_k$ is the residual vector from document 02. It has unit transfer because it
-is multiplied directly by the base acceleration.
+The term $\boldsymbol\psi_k$ is the residual vector from document 01. It has unit
+transfer because it is multiplied directly by the base acceleration.
 
-### 5.2 Multiple inputs
+### 4.2 Multiple directional inputs
 
-For inputs $k = 1,\ldots,n_{\mathrm{in}}$,
+For inputs $k = 1,\ldots,n_{\mathrm{in}}$ at the same base,
 
 $$
 \mathbf v(\mathbf x,\omega) =
@@ -330,14 +263,108 @@ $$
 a_{g,k}(\omega).
 $$
 
-### 5.3 Response PSD at a point
+Each input $k$ is a direction at the base. Typical cases are the three global axes
+with correlated spectra, or a single input along an arbitrary unit direction
+$\mathbf n$.
 
-For a scalar response component $y$ at a point, define the transfer vector
+For an arbitrary direction $\mathbf n$, the influence vector, participation factor,
+residual vector, and residual stress are the linear combinations defined in
+document 01. The result is equivalent to a single input with the combined influence
+vector.
+
+### 4.3 Input cross-spectra
+
+For inputs $k$ and $l$, the one-sided cross-spectral density is
+
+$$
+S_{kl}(f) =
+\gamma_{kl}(f)
+\sqrt{S_{kk}(f)S_{ll}(f)}
+\ e^{i\varphi_{kl}(f)},
+$$
+
+where
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\gamma_{kl}$ | Coherence, $0 \le \gamma \le 1$ | – |
+| $\varphi_{kl}$ | Phase lag of input $l$ relative to input $k$ | rad |
+| $S_{kl}$ | Cross-spectral density | `g²/Hz` |
+
+The cross-spectral matrix is Hermitian:
+
+$$
+S_{lk}(f) = S_{kl}^{\ast}(f).
+$$
+
+For real processes, the auto-spectra are real and non-negative, the coherence is
+symmetric, and the phase is antisymmetric:
+
+$$
+\gamma_{lk} = \gamma_{kl},
+\qquad
+\varphi_{lk} = -\varphi_{kl}.
+$$
+
+Define the coherence matrix
+
+$$
+\mathbf R(f) =
+\left[\gamma_{kl}(f)e^{i\varphi_{kl}(f)}\right].
+$$
+
+For the cross-spectral matrix to be physically valid, $\mathbf R(f)$ is Hermitian
+positive semidefinite for every frequency:
+
+$$
+\mathbf x^H\mathbf R(f)\mathbf x \ge 0
+\quad
+\forall \mathbf x.
+$$
+
+Equivalently, all eigenvalues of $\mathbf R(f)$ are non-negative. A user-specified
+coherence matrix that violates this condition is invalid. The default is to stop with
+a diagnostic. An optional repair mode may project the matrix onto the positive
+semidefinite cone by clipping negative eigenvalues and renormalizing the diagonal, but
+the repair is logged and reported in the output manifest.
+
+The limiting cases are:
+
+- **Uncorrelated:** $\gamma_{kl} = 0$ for $k \ne l$. The cross-spectra vanish and the
+  response variances add.
+- **Fully correlated, zero phase:** $\gamma_{kl} = 1$ and $\varphi_{kl} = 0$. The input
+  amplitudes add coherently.
+- **Fully correlated, phase $\pi$:** the inputs are in antiphase; the cross term is
+  negative and cancellation is possible.
+
+---
+
+## 5. Response PSD at a point
+
+### 5.1 Input transfer vector
+
+For a scalar response component $y$ at a point, define the transfer from input $k$ to
+$y$:
+
+$$
+T_{y,k}(\omega) =
+\sum_{i=1}^{n_m}
+b_{y,i}(p)\Gamma_i^k H_i(\omega)
++
+b_{y,\psi_k}(p),
+\qquad k = 1,\ldots,n_{\mathrm{in}}.
+$$
+
+Here $b_{y,i}(p)$ is the response basis value of mode $i$ at the point for the
+requested quantity: $\phi_{i,y}(p)$ for a displacement component, $\sigma_{i,y}(p)$
+for a stress component, and the corresponding residual value for $b_{y,\psi_k}(p)$.
+
+The row vector is
 
 $$
 \mathbf T_y(\omega) =
 \begin{bmatrix}
-T_{y,1}(\omega) & \cdots & T_{y,n_m}(\omega) & T_{y,\psi_1} & \cdots
+T_{y,1}(\omega) & \cdots & T_{y,n_{\mathrm{in}}}(\omega)
 \end{bmatrix}.
 $$
 
@@ -345,45 +372,46 @@ Then
 
 $$
 S_{yy}(\omega) =
-\mathbf T_y(\omega)\ 
-\mathbf S_a(\omega)\ 
+\mathbf T_y(\omega)\
+\mathbf S_a(\omega)\
 \mathbf T_y^H(\omega),
 $$
 
-where $S_a$ is the input cross-spectral matrix. For a single input, this reduces to
+where $\mathbf S_a$ is the $n_{\mathrm{in}} \times n_{\mathrm{in}}$ input
+cross-spectral matrix. For a single input this reduces to
 
 $$
 S_{yy}(\omega) =
-\left|\mathbf T_y(\omega)\right|^2 S_a(\omega).
+\left|T_{y,1}(\omega)\right|^2 S_a(\omega).
 $$
 
-If the transfer is parameterized by $\omega$ and the input PSD is tabulated in $f$, write
+If the transfer is parameterized by $\omega$ and the input PSD is tabulated in $f$,
+write
 
 $$
 S_{yy}(f) =
-\left|\mathbf T_y(2\pi f)\right|^2 S_a(f).
+\mathbf T_y(2\pi f)\
+\mathbf S_a(f)\
+\mathbf T_y^H(2\pi f).
 $$
 
-Do not additionally apply $S_a(f) = 2\pi S_a(\omega)$. The alternative route is to
-convert the input density first, $S_a(\omega) = S_a(f)/(2\pi)$, and then use
-$S_{yy}(\omega) = \left\lvert T_y(\omega)\right\rvert^2 S_a(\omega)$. Applying both conversions
-double-count the $2\pi$ factor.
+Do not additionally convert the input density to per-radian units in this form. If the
+calculation is carried out in $\omega$, convert the input density once,
+$S_a(\omega) = S_a(f)/(2\pi)$, and integrate over $\omega$. Applying both conversions
+double-counts the $2\pi$ factor.
 
-### 5.4 Displacement, velocity, acceleration
+### 5.2 Displacement, velocity, acceleration
 
-For a displacement component, $T_y$ contains the modal displacement and residual
+For a displacement component, $T_{y,k}$ contains the modal displacement and residual
 displacement.
 
-For velocity, multiply each dynamic modal term by $i\omega$:
+For relative velocity, multiply each dynamic modal term by $i\omega$:
 
 $$
-\mathbf v(\mathbf x,\omega) =
-\left[
+T_{y,k}^{(v)}(\omega) =
 -i\omega
 \sum_{i=1}^{n_m}
-\boldsymbol\phi_i(\mathbf x)\Gamma_i^k H_i(\omega)
-\right]
-a_{g,k}(\omega).
+b_{y,i}(p)\Gamma_i^k H_i(\omega).
 $$
 
 The residual vector is a quasi-static displacement correction. Its time derivative is
@@ -392,9 +420,10 @@ residual term from velocity and acceleration outputs and to state that choice in
 output metadata. A quasi-static residual velocity may be requested only with a
 documented approximation.
 
-For absolute acceleration, the dynamic modal term is multiplied by $-\omega^{2}$ relative to
-the relative-displacement transfer, and the rigid-body ground acceleration is added.
-Using the sign convention $q_i = -\Gamma_i H_i a_g$, the result for a single input is
+For absolute acceleration, the dynamic modal term is multiplied by $-\omega^{2}$
+relative to the relative-displacement transfer, and the rigid-body ground acceleration
+is added. Using the sign convention $q_i = -\Gamma_i H_i a_g$, the result for a single
+input is
 
 $$
 \mathbf a_{\mathrm{abs}}(\mathbf x,\omega) =
@@ -409,11 +438,12 @@ a_{g,k}(\omega).
 $$
 
 The first term is the ground acceleration; the second is the relative acceleration of
-the retained modes. The residual displacement is omitted from the acceleration transfer
-by default for the same reason as for velocity.
+the retained modes. The residual displacement is omitted from the acceleration
+transfer by default for the same reason as for velocity.
 
-For stress, replace the displacement basis $\varphi_i$ by the stress basis $\sigma_i$ and the
-residual displacement by the residual stress. The formulas are identical.
+For stress, replace the displacement basis $\boldsymbol\phi_i$ by the stress basis
+$\boldsymbol\sigma_i$ and the residual displacement by the residual stress. The
+formulas are identical.
 
 ---
 
@@ -493,12 +523,9 @@ $$
 Log-log interpolation is the default for measured acceleration spectra because it
 preserves the power-law shape between breakpoints.
 
-If a value is zero, log-log interpolation is undefined. The solver must either:
-
-- reject the table with a clear message, or
-- switch to linear interpolation for that segment and record the switch.
-
-The default is to reject zero values when log-log is requested.
+If a value is zero, log-log interpolation is undefined. The solver either rejects the
+table with a clear message or switches to linear interpolation for that segment and
+records the switch. The default is to reject zero values when log-log is requested.
 
 ### 7.4 Piecewise constant
 
@@ -522,9 +549,9 @@ $$
 \Delta f_{\mathrm{3dB}} \approx 2\zeta f_i.
 $$
 
-For $\zeta = 0.01$ and $f_i = 1000\ \mathrm{Hz}$, the bandwidth is about `20 Hz`. A uniform grid with
-a 10 Hz step barely resolves it; a 1 Hz step resolves it but is expensive over a wide
-band. The integrator must refine around the peaks.
+For $\zeta = 0.01$ and $f_i = 1000\ \mathrm{Hz}$, the bandwidth is about `20 Hz`. A
+uniform grid with a 10 Hz step barely resolves it; a 1 Hz step resolves it but is
+expensive over a wide band. The integrator must refine around the peaks.
 
 ### 8.2 Integration grid
 
@@ -541,14 +568,23 @@ The grid is not required to be uniform.
 ### 8.3 Quadrature
 
 The default is adaptive Gauss–Kronrod quadrature on each interval, with a relative and
-absolute tolerance. The integrand for $C_{ij}$ is complex; real and imaginary parts are
-integrated separately.
+absolute tolerance. The integrand for the modal covariance is complex; the real part
+is the covariance contribution.
 
-For a mode pair `i,j`, the integrand is
+For a mode pair $i,j$, the integrand is
 
 $$
 g_{ij}(f) =
 H_i(2\pi f)H_j^{\ast}(2\pi f)S_{ij}(f).
+$$
+
+The covariance entry is the real part of the integral:
+
+$$
+C_{ij} =
+\Gamma_i\Gamma_j
+\int_0^\infty
+\mathrm{Re}\left[g_{ij}(f)\right]\ df.
 $$
 
 Near $f_i$ and $f_j$, the integrand varies rapidly. The refinement must use the
@@ -556,7 +592,7 @@ half-power bandwidth of both modes.
 
 ### 8.4 Closed-form fallbacks
 
-For a white PSD and well-separated modes, the CQC correlation formula from document 04
+For a white PSD and well-separated modes, the CQC correlation formula from document 03
 may be used as a cross-check. It is not the primary method when the input spectrum is
 arbitrary.
 
@@ -564,8 +600,39 @@ arbitrary.
 
 The default lower limit is the lower bound of the defined PSD, or zero if the PSD is
 defined from zero. The default upper limit is the upper bound of the defined PSD. The
-user may request a narrower band; the report must state that the result is band-limited
+user may request a narrower band; the report states that the result is band-limited
 and is not the full-band RMS.
+
+### 8.6 Generalised covariance
+
+For multiple inputs, the modal covariance is
+
+$$
+C_{ij} =
+\sum_{k=1}^{n_{\mathrm{in}}}
+\sum_{l=1}^{n_{\mathrm{in}}}
+\Gamma_i^k\Gamma_j^l
+\int_0^\infty
+\mathrm{Re}\left[
+H_i(\omega)H_j^{\ast}(\omega)S_{kl}(\omega)
+\right]\ d\omega,
+$$
+
+with $S_{kl}(\omega) = S_{kl}(f)/(2\pi)$. Equivalently, in $f$,
+
+$$
+C_{ij} =
+\sum_{k=1}^{n_{\mathrm{in}}}
+\sum_{l=1}^{n_{\mathrm{in}}}
+\Gamma_i^k\Gamma_j^l
+\int_0^\infty
+\mathrm{Re}\left[
+H_i(2\pi f)H_j^{\ast}(2\pi f)S_{kl}(f)
+\right]\ df.
+$$
+
+The result is real and symmetric. The residual terms are included through the
+generalised-coordinate formulation in document 03.
 
 ---
 
@@ -595,12 +662,12 @@ $$
 x_{\mathrm{peak}} \approx \eta\ \sigma_x.
 $$
 
-### 9.2 3σ convention
+### 9.2 Three-sigma convention
 
 The common $3\sigma$ value is a probability statement:
 
 $$
-P(|x| > 3\sigma) \approx 0.0027
+P(\lvert x\rvert > 3\sigma) \approx 0.0027
 $$
 
 at a given instant for a Gaussian process. It is not a fatigue limit and not a
@@ -610,73 +677,43 @@ guarantee.
 
 The von Mises stress is a nonlinear function of Gaussian stress components. Its
 distribution is not Gaussian. Do not apply a Gaussian peak factor to von Mises without
-a documented approximation and a warning. The primary output is the von Mises RMS.
+a documented approximation and a warning. The primary von Mises output is the RMS
+value defined in document 04.
 
 ---
 
-## 10. Units of common outputs
-
-| Output | PSD unit | RMS unit |
-|---|---|---|
-| Base acceleration | `g²/Hz` | $g$ |
-| Absolute acceleration | `g²/Hz` | $g$ |
-| Relative displacement | `(model length)²/Hz` | model length |
-| Relative velocity | `(model length/s)²/Hz` | model length/s |
-| Stress component | `(model stress)²/Hz` | model stress |
-| von Mises | not written as a curve | model stress |
-
-The von Mises stress is reported only as a 1σ RMS field. It has no documented PSD
-curve because it is a quadratic functional of the stress components; see document 06.
-
-If the model uses millimetres and megapascals, displacement PSD is `mm²/Hz` and stress
-PSD is `MPa²/Hz`. The metadata must state the unit explicitly.
-
----
-
-## 11. Example sizes
-
-For a 300-mode model and a 2000-point frequency grid:
-
-| Quantity | Size |
-|---|---:|
-| Modal covariance matrix | 300 × 300 = 90 000 entries |
-| Transfer vector per output component | 300 complex values = 4.8 kB |
-| Transfer matrix for 100 selected nodes, 3 components | 100 × 3 × 300 complex = 1.44 MB |
-| Response PSD for 100 nodes, 3 components, 2000 frequencies | 4.8 MB |
-| Full-field covariance path | 3 × 3 per node, independent of frequency count |
-
-The full-field path is preferred for all-node fields because its cost grows with nodes
-and modes, not with the frequency grid. The frequency path is used for the requested
-PSD curves at selected element-set nodes.
-
----
-
-## 12. Validation ideas
+## 10. Validation ideas
 
 1. **SDOF white noise.** Compare the numerical integral with the closed-form
    approximation in Section 3.4.
-2. **SDOF harmonic input.** A narrow-band PSD around $f_0$ must reproduce the
-   analytical transfer-function peak.
-3. **Unit conversion.** Doubling $S_a$ in `g²/Hz` must double the variance, not the
-   RMS.
-4. **PSD integration.** The integral of a constant PSD over a band must equal
-   $S \times \text{bandwidth}$.
-5. **Interpolation.** Log-log interpolation must reproduce a pure power law exactly.
-6. **Band limit.** Integrating only part of the band must produce a cumulative RMS
+2. **SDOF harmonic input.** A narrow-band PSD around $f_0$ reproduces the analytical
+   transfer-function peak.
+3. **Unit conversion.** Doubling $S_a$ in `g²/Hz` doubles the variance, not the RMS.
+4. **PSD integration.** The integral of a constant PSD over a band equals
+   $S$ times the bandwidth.
+5. **Interpolation.** Log-log interpolation reproduces a pure power law exactly.
+6. **Band limit.** Integrating only part of the band produces a cumulative RMS
    smaller than the full-band value.
-7. **Zero outside band.** A PSD defined on `[20, 2000] Hz` must produce zero response
+7. **Zero outside band.** A PSD defined on `[20, 2000] Hz` produces zero response
    from modes outside that band only through the transfer function, not through
    negative or extrapolated PSD values.
-8. **Parseval check.** For a synthetic time history, the PSD integral must match the
+8. **Parseval check.** For a synthetic time history, the PSD integral matches the
    time-domain variance within the documented tolerance.
-9. **Peak refinement.** Refining the grid around a resonance must converge the
-   covariance entry to the adaptive-quadrature reference.
-10. **Sign of cross terms.** Conjugate symmetry must be preserved:
-    $C_{ij} = C_{ji}^{\ast}$.
+9. **Peak refinement.** Refining the grid around a resonance converges the covariance
+   entry to the adaptive-quadrature reference.
+10. **Sign of cross terms.** Conjugate symmetry is preserved:
+    $C_{ij} = C_{ji}^{\ast}$ for complex cross-spectra, and the real part is symmetric.
+11. **Single-input reduction.** With one input, the multi-input formula equals the
+    single-input formula.
+12. **Two-input limits.** Two uncorrelated equal inputs double the variance; two fully
+    correlated equal in-phase inputs quadruple it; two fully correlated inputs with
+    phase $\pi$ cancel for a single mode.
+13. **Direction linearity.** A single input along an inclined direction equals the
+    linear combination of the axis influence vectors with the direction cosines.
 
 ---
 
-## 13. References
+## 11. References
 
 1. S. O. Rice, "Mathematical analysis of random noise", Bell System Technical Journal,
    1944–1945.
