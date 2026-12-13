@@ -95,15 +95,16 @@ door that lets production code depend on test code.
   file formats, and user-visible behaviour.
 - Every formula that affects a result must have:
   - the formula,
-  - a symbol table,
+  - a symbol table with the meaning and the unit of every symbol,
   - the unit of the result,
-  - the assumptions under which it is valid,
-  - at least one validation idea.
-- Every matrix or tensor example must state its dimensions and the meaning of the
-  rows and columns.
+  - the assumptions under which it is valid.
+- Every matrix, vector, and tensor example must state its dimensions and the meaning
+  of the rows and columns.
 - Do not add example input decks until the corresponding feature exists and is
   covered by a test. Documentation may describe keyword grammar and parameter
-  semantics, but must not pretend that an unimplemented deck is runnable.
+  semantics, but must not pretend that an unimplemented deck is runnable. Keyword,
+  parameter, column, and component names are normative only once the feature exists
+  and is covered by a test.
 - Do not add namespace names, class names, or project-internal implementation detail
   to the documentation until that code exists. Describe responsibilities and data
   flow instead.

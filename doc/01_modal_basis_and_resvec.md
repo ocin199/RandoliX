@@ -38,17 +38,28 @@ $$
 \qquad i = 1,\ldots,n_m.
 $$
 
-| Symbol | Meaning | Unit |
-|---|---|---|
-| $K$ | Constrained global stiffness matrix | N/m |
-| $M$ | Global mass matrix | kg |
-| $\boldsymbol\phi_i$ | Eigenvector (mode shape) | 1/√kg |
-| $\omega_i$ | Undamped circular frequency | rad/s |
-| $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | Hz |
-| $n_m$ | Number of retained modes | – |
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf M$ | Constrained global mass matrix | kg | $n_{dof}\times n_{dof}$ |
+| $\mathbf K$ | Constrained global stiffness matrix | N/m | $n_{dof}\times n_{dof}$ |
+| $\mathbf u(t)$ | Displacement vector of the active degrees of freedom | m | $n_{dof}\times 1$ |
+| $\boldsymbol\phi_i$ | Eigenvector (mode shape) of mode $i$ | 1/√kg | $n_{dof}\times 1$ |
+| $\mathbf x$ | Position (spatial coordinate) | m | $3\times 1$ |
+| $\omega_i$ | Undamped circular frequency | rad/s | scalar |
+| $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | Hz | scalar |
+| $\lambda_i$ | Eigenvalue, $\lambda_i = \omega_i^2$ | $(\mathrm{rad/s})^2$ | scalar |
+| $t$ | Time | s | scalar |
+| $i$ | Imaginary unit, $i^2 = -1$ | – | scalar |
+| $\delta_{ij}$ | Kronecker delta, one for $i = j$ and zero otherwise | – | scalar |
+| $\mathbf I$ | Identity matrix | – | $n_m\times n_m$ |
+| $n_{dof}$ | Number of active (free) degrees of freedom | – | scalar |
+| $n_m$ | Number of retained modes | – | scalar |
 
 The eigenvalues are $\lambda_i = \omega_i^{2}$. For a stable structure with positive
 definite stiffness, $\lambda_i > 0$.
+
+The letter $i$ denotes the imaginary unit in complex expressions and a mode index in
+subscripts; its position disambiguates the two uses.
 
 CalculiX stores frequencies and mode shapes in its result files. RandoliX does not
 solve this eigenproblem. It reads the modes, checks their normalization, and uses them
@@ -67,7 +78,9 @@ $$
 $$
 
 It does **not** enforce $\boldsymbol\Phi^T\boldsymbol\Phi = \mathbf I$. The Euclidean
-length of a mode shape is not one.
+length of a mode shape is not one. Here $\boldsymbol\Phi$ is the $n_{dof}\times n_m$
+matrix whose columns are the retained mode shapes, and $\mathbf I$ is the
+$n_m\times n_m$ identity matrix.
 
 The stiffness orthogonality follows from the eigenproblem:
 
@@ -77,7 +90,7 @@ $$
 $$
 
 Because CalculiX always writes mass-normalized modes, the normalization check is a
-validation step, not a required correction. If a mode shape is imported from another
+consistency check, not a required correction. If a mode shape is imported from another
 source, or if a file is suspected to be rescaled, the mass-normalized shape is
 
 $$
@@ -95,6 +108,13 @@ those stresses inherit the same normalization:
 $$
 \boldsymbol\sigma_i = \mathbf D\mathbf B\boldsymbol\phi_i.
 $$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf D$ | Material (constitutive) matrix | Pa | $6\times 6$ |
+| $\mathbf B$ | Strain-displacement matrix at the stress point | 1/m | $6\times n_{dof}$ |
+| $\boldsymbol\sigma_i$ | Modal stress vector of mode $i$ | Pa | $6\times 1$ |
+| $\mathbf D\mathbf B$ | Stress-displacement operator | Pa/m | $6\times n_{dof}$ |
 
 There is no separate stress normalization. If $\boldsymbol\phi_i$ is scaled by $c$,
 then $\boldsymbol\sigma_i$ is scaled by $c$. The physical product
@@ -154,6 +174,16 @@ $$
 p_i(t) = \boldsymbol\phi_i^T\mathbf f(t).
 $$
 
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf q(t)$ | Vector of modal coordinates | √kg·m | $n_m\times 1$ |
+| $\mathbf f(t)$ | External force vector on the active DOF | N | $n_{dof}\times 1$ |
+| $\mathbf C$ | Viscous damping matrix | N·s/m | $n_{dof}\times n_{dof}$ |
+| $\boldsymbol\Omega^2$ | Diagonal matrix of squared circular frequencies | $(\mathrm{rad/s})^2$ | $n_m\times n_m$ |
+| $\zeta_i$ | Modal damping ratio of mode $i$ | – | scalar |
+| $q_i(t)$ | Modal coordinate of mode $i$ | √kg·m | scalar |
+| $p_i(t)$ | Modal force of mode $i$ | N/√kg | scalar |
+
 ---
 
 ## 4. Participation factors and effective mass
@@ -179,9 +209,18 @@ $$
 \mathbf r_n = n_x\mathbf r_x + n_y\mathbf r_y + n_z\mathbf r_z.
 $$
 
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf n$ | Unit direction vector | – | $3\times 1$ |
+| $n_x,n_y,n_z$ | Direction cosines of $\mathbf n$ | – | scalar |
+| $\mathbf r_n$ | Influence vector for direction $\mathbf n$ | – for translation, m for rotation | $n_{dof}\times 1$ |
+
 The same linearity holds for every quantity derived linearly from the influence
 vector, in particular the participation factor, the residual vector, and the residual
 stress.
+
+The influence vector is a column vector with $n_{dof}$ entries. The same is true for
+every other displacement vector in this document.
 
 ### 4.2 Participation factor
 
@@ -189,11 +228,12 @@ $$
 \Gamma_i^k = \boldsymbol\phi_i^T\mathbf M\mathbf r_k.
 $$
 
-| Symbol | Meaning | Unit |
-|---|---|---|
-| $\Gamma_i^{k}$ | Participation factor of mode $i$ for influence vector $k$ | √kg for translation, √kg·m for rotation |
-| $\mathbf r_k$ | Influence vector | – for translation, m for rotation |
-| $M$ | Mass matrix | kg |
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\Gamma_i^{k}$ | Participation factor of mode $i$ for influence vector $k$ | √kg for translation, √kg·m for rotation | scalar |
+| $\mathbf r_k$ | Influence vector | – for translation, m for rotation | $n_{dof}\times 1$ |
+| $\mathbf M$ | Mass matrix | kg | $n_{dof}\times n_{dof}$ |
+| $\boldsymbol\phi_i$ | Mass-normalized mode shape of mode $i$ | 1/√kg | $n_{dof}\times 1$ |
 
 Because $\boldsymbol\phi_i$ is mass-normalized,
 $\boldsymbol\phi_i^{T}\mathbf M\boldsymbol\phi_i = 1$, and $\Gamma_i^{k}$ has units of
@@ -238,6 +278,12 @@ The retained effective mass fraction is
 $$
 \eta^k = \frac{\sum_{i=1}^{n_m} m_{\mathrm{eff},i}^k}{m_{\mathrm{tot}}^k}.
 $$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $m_{\mathrm{eff},i}^k$ | Effective modal mass of mode $i$ for direction $k$ | kg | scalar |
+| $m_{\mathrm{tot}}^k$ | Generalized mass of the influence vector $\mathbf r_k$ | kg | scalar |
+| $\eta^k$ | Retained effective mass fraction for direction $k$ | – | scalar |
 
 For a complete modal basis, the sum over all modes approaches $m_{\mathrm{tot}}$ for
 the same influence vector. A truncated basis leaves a missing-mass fraction.
@@ -314,6 +360,17 @@ support solve is involved.
 This sign convention is used throughout. PSD quantities are quadratic in the response,
 so the overall sign cancels, but the residual-vector formulas depend on it.
 
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf u(t)$ | Absolute displacement | m | $n_{dof}\times 1$ |
+| $\mathbf v(t)$ | Displacement relative to the moving base | m | $n_{dof}\times 1$ |
+| $\mathbf r_k$ | Influence vector of direction $k$ | – for translation, m for rotation | $n_{dof}\times 1$ |
+| $d_{g,k}(t)$ | Ground displacement in direction $k$ | m | scalar |
+| $a_{g,k}(t)$ | Ground acceleration in direction $k$ | m/s² | scalar |
+| $\mathbf F_{0,k}$ | Load vector per unit ground acceleration | kg | $n_{dof}\times 1$ |
+| $p_i^k(t)$ | Modal force of mode $i$ from input $k$ | N/√kg | scalar |
+| $n_{\mathrm{in}}$ | Number of simultaneous directional inputs | – | scalar |
+
 ---
 
 ## 6. Damping
@@ -352,6 +409,16 @@ $$
 \zeta_2
 \end{bmatrix}.
 $$
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\alpha$ | Mass-proportional Rayleigh coefficient | 1/s |
+| $\beta$ | Stiffness-proportional Rayleigh coefficient | s |
+| $\zeta_i$ | Modal damping ratio of mode $i$ | – |
+| $\omega_i$ | Circular natural frequency of mode $i$ | rad/s |
+
+The 2×2 coefficient matrix is non-singular when $\omega_1 \ne \omega_2$. The
+coefficient vector and the damping-ratio vector are both $2\times 1$.
 
 ### 6.3 Non-proportional damping
 
@@ -435,6 +502,12 @@ $\mathrm{m}/(\mathrm{m}/\mathrm{s}^2) = \mathrm{s}^2$ if $\mathbf r_k$ is a unit
 translation and $\mathbf M$ is in kg. Unit handling is defined in
 `doc/05_units_and_conventions.md`.
 
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf u_{\mathrm{stat},k}$ | Full static displacement per unit ground acceleration | s² | $n_{dof}\times 1$ |
+| $\mathbf u_{\mathrm{mod},k}$ | Static displacement represented by the retained modes | s² | $n_{dof}\times 1$ |
+| $\boldsymbol\psi_k$ | Residual vector per unit ground acceleration | s² | $n_{dof}\times 1$ |
+
 Because the residual is linear in the influence vector, the residual for an arbitrary
 direction $\mathbf n$ is
 
@@ -473,6 +546,11 @@ $$
 H_i(\omega) =
 \frac{1}{\omega_i^2-\omega^2+2i\zeta_i\omega_i\omega}.
 $$
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $H_{\psi,k}(\omega)$ | Transfer function of the residual basis vector | – (dimensionless) |
+| $H_i(\omega)$ | Transfer function of modal coordinate $i$ | s² |
 
 Thus
 
@@ -590,6 +668,14 @@ $$
 \boldsymbol\sigma_{\mathrm{res},k}(\mathbf x)\ a_{g,k}(t).
 $$
 
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\boldsymbol\sigma_{\mathrm{st},k}$ | Static stress field for the load $\mathbf F_{0,k}$ | Pa per unit acceleration | $6\times 1$ per point |
+| $\boldsymbol\sigma_{\mathrm{mod},k}$ | Static stress represented by the retained modes | Pa per unit acceleration | $6\times 1$ per point |
+| $\boldsymbol\sigma_{\mathrm{res},k}$ | Residual stress basis | Pa per unit acceleration | $6\times 1$ per point |
+| $\boldsymbol\sigma_i$ | Modal stress vector of mode $i$ | Pa | $6\times 1$ per point |
+| $a_{\mathrm{ref}}$ | Reference acceleration of the static field | m/s² or g | scalar |
+
 For an arbitrary direction $\mathbf n$,
 
 $$
@@ -621,8 +707,9 @@ stress output is requested together with stress RESVEC and the static fields are
 missing:
 
 - the default is a fatal error with the CalculiX recipe;
-- an explicit `STRESS=NO` downgrade may continue with a warning and a reported
-  estimate of the omitted residual contribution.
+- an explicitly declared downgrade to displacement-only residual correction may
+  continue with a warning and a reported estimate of the omitted residual
+  contribution.
 
 The downgrade is visible in the result summary and the output manifest.
 
@@ -659,31 +746,7 @@ does not need a separate static solve per user direction.
 
 ---
 
-## 11. Validation ideas
-
-1. **Static limit.** For a constant unit base acceleration and zero frequency, the
-   combined modal plus residual response equals $-\mathbf K^{-1}\mathbf M\mathbf r_k$.
-2. **Orthogonality.** $\boldsymbol\Phi^{T}\mathbf M\boldsymbol\psi_k$ and
-   $\boldsymbol\Phi^{T}\mathbf K\boldsymbol\psi_k$ are zero within tolerance.
-3. **Residual decay.** As the mode count increases, $\lVert\boldsymbol\psi_k\rVert$
-   decreases for a fixed excitation direction.
-4. **Rigid-body translation.** A free-free model with a pure translation influence
-   vector has zero residual for a complete modal basis.
-5. **Effective mass.** The sum of effective modal masses plus the residual
-   contribution approaches the participating mass for a complete basis.
-6. **Sign check.** The static residual displacement opposes the applied ground
-   acceleration for a simple cantilever.
-7. **Stress static limit.** The combined modal plus residual stress equals the static
-   CalculiX stress field for a constant unit acceleration.
-8. **Unit check.** Switching from 1 g to 1 m/s² static fields changes the residual by
-   exactly the declared conversion factor.
-9. **Direction linearity.** The residual for a direction $\mathbf n$ equals the
-   linear combination of the axis residuals, and the same holds for the residual
-   stress.
-
----
-
-## 12. References
+## 11. References
 
 1. CalculiX CrunchiX User's Manual, `*FREQUENCY`, `STORAGE=YES`,
    `SOLVER=MATRIXSTORAGE`, `.eig`, `.sti`, `.mas`, `.dof`.

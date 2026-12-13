@@ -17,9 +17,9 @@ options, logging, performance tuning, or software architecture.
 | [01_modal_basis_and_resvec.md](01_modal_basis_and_resvec.md) | Generalized eigenvalue problem, mass normalization, participation factors, effective mass, damping, truncation, residual vectors, and RESVEC. |
 | [02_random_vibration_and_psd.md](02_random_vibration_and_psd.md) | Stationary random processes, one-sided PSD, base excitation, transfer functions, multi-directional inputs, response PSD, RMS, interpolation, integration, and peak factor. |
 | [03_mode_combination_and_psdcom.md](03_mode_combination_and_psdcom.md) | Modal covariance, direct integration, CQC/SRSS/ABS, PSDCOM, significance, cut analysis, covariance factorization, and block processing. |
-| [04_stress_and_displacement_results.md](04_stress_and_displacement_results.md) | Displacement covariance, stress basis, stress covariance, 1σ components, RMS von Mises, principal stresses, PSD curves, and output field semantics. |
+| [04_stress_and_displacement_results.md](04_stress_and_displacement_results.md) | Displacement covariance, stress basis, stress covariance, 1σ components, RMS von Mises, principal values, and PSD curve semantics. |
 | [05_units_and_conventions.md](05_units_and_conventions.md) | Notation, SI and model units, `g`, one-sided PSD, frequency conversion, real covariance, sign conventions, 1σ versus RMS, and static-field unit bridge. |
-| [06_calculix_interface_and_control_deck.md](06_calculix_interface_and_control_deck.md) | Read-only CalculiX files, `.dat`, `.frd`, `.eig`, `.sti`/`.mas`/`.dof`, model-deck subset, control-deck grammar and keywords, and validation rules. |
+| [06_calculix_interface_and_control_deck.md](06_calculix_interface_and_control_deck.md) | Read-only CalculiX files, `.dat`, `.frd`, `.eig`, `.sti`/`.mas`/`.dof`, the model-deck subset, and what the PSD control deck must express. |
 
 A reader who wants the shortest path to the core result reads documents 01, 02, 03,
 and 04 in that order. Document 05 defines the conventions used by all four. Document 06
@@ -56,14 +56,17 @@ stress correction, static CalculiX stress fields for the three global axes.
 - All documentation and `AGENTS.md` are written in English.
 - `doc/` is the normative source for formulas, symbols, units, sign conventions, file
   formats, and result semantics.
-- Every formula that affects a result states the formula, its symbols, the unit of the
-  result, its assumptions, and at least one validation idea.
-- Every matrix or tensor example states its dimensions and the meaning of the rows and
-  columns.
+- Every formula that affects a result states the formula, a symbol table with the
+  meaning and the unit of every symbol, the unit of the result, and the assumptions
+  under which it is valid.
+- Every matrix, vector, and tensor example states its dimensions and the meaning of
+  the rows and columns.
 - Symbols and formulas in running text are inline math. Code spans are reserved for
-  keywords, file names, JSON keys, and unit strings.
+  keywords, file names, and unit strings.
 - No runnable example deck is published before the feature exists and is covered by a
-  test. Keyword grammar and parameter semantics may be described.
+  test. Keyword grammar and parameter semantics may be described. Keyword, parameter,
+  column, and component names become normative only once the feature exists and is
+  covered by a test.
 
 ### 3.1 Math markup
 

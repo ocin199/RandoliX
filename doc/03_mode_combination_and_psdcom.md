@@ -59,6 +59,16 @@ $$
 
 The residual stress basis is used in the same way.
 
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf z(\omega)$ | Generalized coordinate vector | mixed | $n_z\times 1$ |
+| $s_k(\omega)$ | Residual static coordinate of input $k$, equal to $a_{g,k}$ | m/s² | scalar |
+| $n_{\mathrm{res}}$ | Number of residual static coordinates | – | scalar |
+| $n_z$ | $n_m+n_{\mathrm{res}}$ | – | scalar |
+
+The number of residual static coordinates $n_{\mathrm{res}}$ equals the number of
+corrected input directions. It is zero when residual correction is disabled.
+
 ### 1.3 Covariance of the generalized coordinates
 
 Let $S_{kl}(\omega)$ be the cross-spectral density between inputs $k$ and $l$, with
@@ -101,6 +111,11 @@ $$
 \end{bmatrix}.
 $$
 
+$\mathbf C_{qq}$ is $n_m\times n_m$, $\mathbf C_{qs}$ is
+$n_m\times n_{\mathrm{res}}$, $\mathbf C_{sq}$ is
+$n_{\mathrm{res}}\times n_m$, $\mathbf C_{ss}$ is
+$n_{\mathrm{res}}\times n_{\mathrm{res}}$, and $\mathbf C_z$ is $n_z\times n_z$.
+
 For real mode shapes, real stress bases, and real physical processes, $\mathbf C_z$ is
 real and symmetric. The complex input cross-spectra enter only through the integral;
 the real part is taken in each entry. Equivalently, the calculation is carried out in
@@ -142,7 +157,10 @@ $$
 
 For displacement at a node, $\mathbf A$ is $3 \times (n_m + n_{\mathrm{res}})$ and
 $\mathbf C_y$ is $3 \times 3$. For stress, $\mathbf A$ is
-$6 \times (n_m + n_{\mathrm{res}})$ and $\mathbf C_y$ is $6 \times 6$.
+$6 \times (n_m + n_{\mathrm{res}})$ and $\mathbf C_y$ is $6 \times 6$. In general
+$\mathbf A$ is $n_y\times n_z$ and $\mathbf C_y$ is $n_y\times n_y$, where $n_y$ is the
+number of response components at the point ($n_y = 3$ for displacement and
+$n_y = 6$ for stress).
 
 The 1σ component values are the square roots of the diagonal entries. See document 04
 for the stress-specific formulas and for the RMS von Mises and magnitude quantities.
@@ -152,7 +170,7 @@ for the stress-specific formulas and for the RMS von Mises and magnitude quantit
 ## 2. Direct integration
 
 The direct method evaluates the integrals in Section 1.3 numerically for every
-retained mode pair. It is the reference implementation. It is used to validate faster
+retained mode pair. It is the reference implementation. It is used to verify faster
 approximations and to produce the covariance matrix when the input spectrum is
 arbitrary.
 
@@ -189,9 +207,9 @@ compared with the full-field block multiplication.
 
 ## 3. CQC, SRSS, and ABS
 
-These methods are documented for comparison and validation. They are not the default
+These methods are documented for comparison and verification. They are not the default
 combination path. Implementation may follow after the direct covariance path is
-validated.
+verified.
 
 ### 3.1 CQC correlation
 
@@ -225,6 +243,15 @@ $$
 
 where $a_i$ is the response influence coefficient of mode $i$ and $\sigma_i$ is the
 modal response standard deviation.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\rho_{ij}$ | CQC correlation coefficient between modes $i$ and $j$ | – |
+| $r$ | Frequency ratio, $r = \omega_j/\omega_i$ | – |
+| $\zeta_i,\zeta_j$ | Damping ratios of modes $i$ and $j$ | – |
+| $a_i$ | Response influence coefficient of mode $i$ | unit of response per unit modal coordinate |
+| $\sigma_i$ | Standard deviation of the modal response of mode $i$ | unit of response |
+| $\sigma^2$ | Combined response variance | unit of response squared |
 
 For $i = j$, $\rho_{ii} = 1$. For well-separated modes, $\rho_{ij} \to 0$.
 
@@ -273,13 +300,15 @@ PSDCOM controls how many modes and covariance terms are combined. It is the mech
 that makes large modal bases practical without silently discarding important
 contributions.
 
-The RandoliX implementation follows the Ansys semantics for the three user-facing
-controls:
+RandoliX follows the Ansys PSDCOM semantics for three controls. Ansys calls them
+`SIGNIF`, `COMODE`, and `ForceType`; this document uses the descriptive names below.
+Document 06 states what the control deck must be able to express; the concrete
+parameter names are fixed when the parser exists.
 
-| Control | Meaning |
+| Ansys name | Concept |
 |---|---|
 | `SIGNIF` | Keep only covariance terms whose significance exceeds the threshold. |
-| `COMODE` | Combine only the first $N$ significant sequential modes. |
+| `COMODE` | Keep only the first $N$ significant sequential modes. |
 | `ForceType` | Choose static or total modal forces for the combination. |
 
 ### 4.2 Significance
@@ -292,13 +321,17 @@ s_{ij} =
 {\max_{k,l}\left|C_{kl}\right|}.
 $$
 
+Here $C_{ij}$ is the modal covariance entry from Section 1.3 and the maximum runs over
+all retained mode pairs. The significance is dimensionless and lies in $[0,1]$.
+
 A term is retained if
 
 $$
-s_{ij} \ge \mathrm{SIGNIF}.
+s_{ij} \ge s_{\mathrm{thr}}.
 $$
 
-The default is `SIGNIF = 1e-4`, matching the Ansys default. A value of zero retains
+Here $s_{\mathrm{thr}}$ is the significance threshold. The default is
+$s_{\mathrm{thr}} = 10^{-4}$, matching the Ansys default. A threshold of zero retains
 every nonzero term.
 
 Because $\mathbf C$ is real symmetric, the threshold is applied to the pair, not
@@ -307,7 +340,7 @@ retained unless they are exactly zero.
 
 ### 4.3 Mode limit
 
-`COMODE = N` retains only the first $N$ significant modes in ascending frequency
+The mode limit $N$ retains only the first $N$ significant modes in ascending frequency
 order. It is a second-level control after the modal solution has produced $n_m$ modes.
 
 Let $n_{\mathrm{sig}}$ be the number of modes that remain after the significance
@@ -321,19 +354,20 @@ $$
 The documented order is:
 
 1. Start with the retained modal basis from the modal result.
-2. Apply `SIGNIF` to identify significant covariance pairs and significant modes.
-3. Apply `COMODE` to keep the first $N$ significant modes.
+2. Apply the significance threshold to identify significant covariance pairs and
+   significant modes.
+3. Apply the mode limit to keep the first $N$ significant modes.
 4. Always retain diagonal terms of the remaining modes.
 5. Apply the residual-static terms separately, controlled by the RESVEC request.
 
-This order matches the Ansys description that `COMODE` operates only on the
+This order matches the Ansys description that the mode limit operates only on the
 significant modes. It is deterministic and is reported in the run summary.
 
-### 4.4 ForceType
+### 4.4 Force type
 
 The Ansys definitions are:
 
-| `ForceType` | Meaning |
+| Ansys `ForceType` | Meaning |
 |---|---|
 | `STATIC` | Combine the modal static forces, i.e. stiffness multiplied by mode shape. These are the stress-causing forces. |
 | `TOTAL` | Combine the modal static plus inertial forces, i.e. stiffness and mass forces seen by the supports. |
@@ -343,16 +377,17 @@ fields. `TOTAL` is relevant when the requested quantity is defined in terms of t
 total force seen by the supports, such as certain reaction quantities. It requires an
 inertial force basis that is not part of the Path A modal stress output. Therefore:
 
-- `ForceType=STATIC` is fully supported for Path A fields.
-- `ForceType=TOTAL` is accepted only for output quantities for which the inertial
+- The static force type is fully supported for Path A fields.
+- The total force type is accepted only for output quantities for which the inertial
   basis is available. Otherwise the run fails with a clear message rather than
-  silently producing a static-only result under a TOTAL label.
+  silently producing a static-only result under a total-force label.
 
 ### 4.5 Residual terms
 
 The residual-static basis is not a mode. It is retained when RESVEC is enabled and the
-required data are available. `SIGNIF` and `COMODE` do not remove it, because removing
-it would defeat the purpose of RESVEC. The report lists residual terms separately.
+required data are available. The significance threshold and the mode limit do not
+remove it, because removing it would defeat the purpose of RESVEC. The report lists
+residual terms separately.
 
 If the user wants a run without residual correction, RESVEC is disabled explicitly;
 the solver does not infer that from a PSDCOM threshold.
@@ -383,10 +418,10 @@ Report:
 | Metric | Definition |
 |---|---|
 | Modes available | $n_m$ from the modal result. |
-| Modes after `SIGNIF` | Count of modes that appear in at least one retained pair. |
-| Modes after `COMODE` | $\min(\mathrm{COMODE}, n_{\mathrm{sig}})$. |
+| Modes after the significance threshold | Count of modes that appear in at least one retained pair. |
+| Modes after the mode limit | $\min(N, n_{\mathrm{sig}})$. |
 | Pairs available | $n_{\mathrm{sig}}(n_{\mathrm{sig}}+1)/2$ before the threshold. |
-| Pairs retained | Count after significance and `COMODE`. |
+| Pairs retained | Count after the significance threshold and the mode limit. |
 | Pairs removed | Difference. |
 | Retained fraction | `pairs_retained / pairs_available`. |
 
@@ -397,6 +432,11 @@ For a response vector $\mathbf a$ (one node and one component), the variance is
 $$
 \sigma_a^2 = \mathbf a^T\mathbf C\ \mathbf a.
 $$
+
+Here $\mathbf C$ is the generalized covariance matrix $\mathbf C_z$ of Section 1.3,
+$\mathbf a$ is the $n_z\times 1$ response basis vector of the selected node and
+component, and the truncated matrix $\mathbf C_{\mathrm{cut}}$ keeps only the retained
+mode pairs.
 
 The captured variance fraction is
 
@@ -455,8 +495,9 @@ The solver warns when:
 - the effective mass fraction in any excitation direction is below a configured
   threshold, for example 90% or 95%;
 - the captured variance for any requested output is below a configured threshold;
-- `SIGNIF` removes more than a configured fraction of pairs;
-- `COMODE` removes modes that carry more than a configured fraction of effective mass;
+- the significance threshold removes more than a configured fraction of pairs;
+- the mode limit removes modes that carry more than a configured fraction of effective
+  mass;
 - the residual contribution is larger than a configured fraction of the total.
 
 The warnings use documented default thresholds. Configurable failure thresholds are
@@ -475,6 +516,11 @@ $$
 $$
 
 where $\mathbf L$ is lower triangular.
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\mathbf C$ | Generalized covariance matrix | unit of generalized coordinates squared | $n_z\times n_z$ |
+| $\mathbf L$ | Lower-triangular Cholesky factor of $\mathbf C$ | unit of generalized coordinates | $n_z\times n_z$ |
 
 If $\mathbf C$ is positive semidefinite but singular, use an eigendecomposition with a
 documented eigenvalue floor, or add a small diagonal jitter and report it. Do not add
@@ -568,6 +614,13 @@ $$
 \mathbf C \approx \mathbf V_r\boldsymbol\Lambda_r\mathbf V_r^T.
 $$
 
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $r$ | Number of retained covariance eigenpairs | – | scalar |
+| $\mathbf V_r$ | Matrix of the first $r$ eigenvectors of $\mathbf C$ | – | $n_z\times r$ |
+| $\boldsymbol\Lambda_r$ | Diagonal matrix of the first $r$ eigenvalues | unit of covariance | $r\times r$ |
+| $\lambda_k$ | Eigenvalue of covariance eigenpair $k$ | unit of covariance | scalar |
+
 Then
 
 $$
@@ -594,7 +647,9 @@ $$
 \mathbf C = \mathbf V\boldsymbol\Lambda\mathbf V^T
 $$
 
-has several uses:
+has several uses. Here $\mathbf V$ is the $n_z\times n_z$ matrix of orthonormal
+eigenvectors and $\boldsymbol\Lambda$ is the $n_z\times n_z$ diagonal matrix of
+eigenvalues. The uses are:
 
 - detect a singular or nearly singular covariance;
 - identify dominant mode combinations;
@@ -607,6 +662,9 @@ For a response vector $\mathbf a$, the contribution of eigenpair $k$ is
 $$
 \left(\mathbf a^T\mathbf v_k\right)^2\lambda_k.
 $$
+
+Here $\mathbf v_k$ is the eigenvector of eigenpair $k$ and $\mathbf a$ is the response
+basis vector of the selected component.
 
 This decomposition explains why a small number of covariance eigenvalues can dominate a
 response even when many modes are present.
@@ -641,41 +699,13 @@ $$
 
 provided that the same residual treatment is used in both paths. The default is to
 include the residual in the displacement and stress covariance and to omit it from
-velocity and acceleration curves, as stated in document 02. This identity is a
-required validation check for every PSD curve request. The tolerance depends on the
-integration error and must be reported.
+velocity and acceleration curves, as stated in document 02. The solver reports the
+deviation from this identity together with the integration error, so that a curve
+request cannot silently disagree with the covariance result.
 
 ---
 
-## 9. Validation ideas
-
-1. **Single mode.** With one mode and no residual, the covariance equals the single-mode
-   variance from document 02.
-2. **Two close modes.** Compare the direct covariance with the CQC approximation for a
-   white spectrum; the agreement is good for light damping.
-3. **Two separated modes.** Compare with SRSS; the cross term is small.
-4. **Full correlation.** With $\rho = 1$, the result approaches the ABS combination for
-   equal modal signs.
-5. **Significance monotonicity.** Increasing `SIGNIF` does not increase the retained
-   pair count.
-6. **COMODE monotonicity.** Increasing `COMODE` does not decrease the captured
-   variance for a positive semidefinite covariance.
-7. **Symmetry.** $C_{ij} = C_{ji}$ within tolerance.
-8. **Positive semidefiniteness.** All eigenvalues of $\mathbf C_{\mathrm{full}}$ are
-   non-negative within tolerance.
-9. **Trace identity.** The trace of $\mathbf C$ equals the sum of modal variances.
-10. **Cut bound.** When $\Delta\mathbf C$ is positive semidefinite, the exact discarded
-    variance does not exceed the eigenvalue bound.
-11. **PSD consistency.** The integral of the response PSD matches the covariance
-    diagonal within the reported integration tolerance.
-12. **Residual cross terms.** With a residual basis, the static limit reproduces the
-    full static response.
-13. **Truncation policy.** A deliberately indefinite $\mathbf C_{\mathrm{cut}}$
-    triggers the documented policy rather than a Cholesky failure.
-
----
-
-## 10. References
+## 9. References
 
 1. Ansys Mechanical APDL Command Reference, `PSDCOM`.
 2. Ansys Mechanical APDL Structural Analysis Guide, random vibration analysis.

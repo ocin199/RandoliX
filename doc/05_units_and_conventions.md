@@ -11,37 +11,54 @@ documents assume these conventions.
 The following symbols are used throughout the core documentation. A document may add
 local symbols, but it must define them where they are introduced.
 
-| Symbol | Meaning | Typical unit |
-|---|---|---|
-| $u$ | Absolute displacement vector or field | m |
-| $v$ | Relative displacement with respect to a moving base | m |
-| $\boldsymbol\phi_i$ | Mass-normalized mode shape $i$ | 1/√kg |
-| $\boldsymbol\Phi$ | Matrix whose columns are retained mode shapes | 1/√kg |
-| $q_i$ | Modal coordinate of mode $i$ | √kg·m |
-| $s_k$ | Residual static coordinate, equal to base acceleration $a_{g,k}$ | m/s² |
-| $\mathbf z$ | Generalized coordinate vector, dynamic modes plus residual coordinates | mixed |
-| $\omega_i$ | Undamped circular natural frequency | rad/s |
-| $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | Hz |
-| $\zeta_i$ | Modal damping ratio | – |
-| $\mathbf M$, $\mathbf K$, $\mathbf C$ | Global mass, stiffness, and damping matrices | kg, N/m, N·s/m |
-| $\mathbf r_k$ | Rigid-body influence vector for direction $k$ | – for translation, m for rotation |
-| $\Gamma_i^{k}$ | Modal participation factor of mode $i$ for influence vector $\mathbf r_k$ | √kg for translation, √kg·m for rotation |
-| $H_i(\omega)$ | Complex frequency-response function of mode $i$ | s² |
-| $S_a(f)$ | One-sided acceleration PSD | `g²/Hz` |
-| $S_{kl}(f)$ | Cross-spectral density between inputs $k$ and $l$ | `g²/Hz` |
-| $C_{ij}$ | Modal covariance matrix entry | varies with response |
-| $\mathbf C_z$ | Generalized covariance matrix | varies with response |
-| $\mathbf C_u$ | Displacement covariance matrix at a node or point | m² |
-| $\mathbf C_\sigma$ | Stress covariance matrix at a node or point | Pa² |
-| $\boldsymbol\sigma$ | Stress vector $[\sigma_{xx}, \sigma_{yy}, \sigma_{zz}, \tau_{xy}, \tau_{yz}, \tau_{zx}]$ | Pa |
-| $\sigma_{\mathrm{vm}}$ | von Mises equivalent stress | Pa |
-| $\boldsymbol\psi_k$ | Residual vector for direction $k$ | m per unit base acceleration (s²) |
-| $\boldsymbol\sigma_{\mathrm{res},k}$ | Residual stress basis for direction $k$ | Pa per unit base acceleration |
-| $g$ | Standard gravity, $9.80665\ \mathrm{m/s^2}$ | m/s² |
-| $n_m$ | Number of retained modes | – |
-| $n_{\mathrm{in}}$ | Number of simultaneous directional inputs | – |
-| $n_{\mathrm{res}}$ | Number of residual static coordinates | – |
-| $n_z$ | $n_m + n_{\mathrm{res}}$ | – |
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $u$, $\mathbf u$ | Absolute displacement vector or field | m | $n_{dof}\times 1$ |
+| $v$, $\mathbf v$ | Relative displacement with respect to a moving base | m | $n_{dof}\times 1$ |
+| $\mathbf x$ | Position (spatial coordinate) | m | $3\times 1$ |
+| $t$ | Time | s | scalar |
+| $\boldsymbol\phi_i$ | Mass-normalized mode shape $i$ | 1/√kg | $n_{dof}\times 1$ |
+| $\boldsymbol\Phi$ | Matrix whose columns are the retained mode shapes | 1/√kg | $n_{dof}\times n_m$ |
+| $q_i$ | Modal coordinate of mode $i$ | √kg·m | scalar |
+| $\mathbf q$ | Vector of modal coordinates | √kg·m | $n_m\times 1$ |
+| $s_k$ | Residual static coordinate, equal to base acceleration $a_{g,k}$ | m/s² | scalar |
+| $\mathbf z$ | Generalized coordinate vector, dynamic modes plus residual coordinates | mixed | $n_z\times 1$ |
+| $\omega_i$ | Undamped circular natural frequency | rad/s | scalar |
+| $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | Hz | scalar |
+| $\lambda_i$ | Eigenvalue, $\lambda_i = \omega_i^2$ | $(\mathrm{rad/s})^2$ | scalar |
+| $\zeta_i$ | Modal damping ratio | – | scalar |
+| $\mathbf M$, $\mathbf K$, $\mathbf C$ | Global mass, stiffness, and damping matrices | kg, N/m, N·s/m | $n_{dof}\times n_{dof}$ |
+| $\mathbf r_k$ | Rigid-body influence vector for direction $k$ | – for translation, m for rotation | $n_{dof}\times 1$ |
+| $\mathbf F_{0,k}$ | Load vector per unit ground acceleration | kg | $n_{dof}\times 1$ |
+| $a_{g,k}$ | Ground acceleration in direction $k$ | m/s² | scalar |
+| $d_{g,k}$ | Ground displacement in direction $k$ | m | scalar |
+| $p_i$ | Modal force of mode $i$ | N/√kg | scalar |
+| $\Gamma_i^{k}$ | Modal participation factor of mode $i$ for influence vector $\mathbf r_k$ | √kg for translation, √kg·m for rotation | scalar |
+| $H_i(\omega)$ | Complex frequency-response function of mode $i$ | s² | scalar |
+| $S_a(f)$ | One-sided acceleration PSD | `g²/Hz` | scalar |
+| $S_{kl}(f)$ | Cross-spectral density between inputs $k$ and $l$ | `g²/Hz` | scalar |
+| $\mathbf R(f)$ | Coherence matrix of the inputs | – | $n_{\mathrm{in}}\times n_{\mathrm{in}}$ |
+| $C_{ij}$ | Modal covariance matrix entry | varies with response | scalar |
+| $\mathbf C_z$ | Generalized covariance matrix | varies with response | $n_z\times n_z$ |
+| $\mathbf C_u$ | Displacement covariance matrix at a node or point | m² | $3\times 3$ |
+| $\mathbf C_\sigma$ | Stress covariance matrix at a node or point | Pa² | $6\times 6$ |
+| $\mathbf A$ | Response basis matrix, columns are basis vectors | varies with response | $n_y\times n_z$ |
+| $\mathbf L$ | Lower-triangular covariance factor, $\mathbf C = \mathbf L\mathbf L^T$ | varies with response | $n_z\times n_z$ |
+| $\boldsymbol\sigma$ | Stress vector $[\sigma_{xx}, \sigma_{yy}, \sigma_{zz}, \tau_{xy}, \tau_{yz}, \tau_{zx}]$ | Pa | $6\times 1$ |
+| $\mathbf G$ | von Mises metric matrix, $\sigma_{\mathrm{vm}}^2 = \boldsymbol\sigma^T\mathbf G\boldsymbol\sigma$ | – | $6\times 6$ |
+| $\sigma_{\mathrm{vm}}$ | von Mises equivalent stress | Pa | scalar |
+| $\boldsymbol\psi_k$ | Residual vector for direction $k$ | s² | $n_{dof}\times 1$ |
+| $\boldsymbol\sigma_{\mathrm{res},k}$ | Residual stress basis for direction $k$ | Pa per unit base acceleration | $6\times 1$ |
+| $\mathbf Q_\sigma$ | Local-to-global stress transformation matrix | – | $6\times 6$ |
+| $\mathbf T_\sigma(f)$ | Transfer matrix from input acceleration to stress components | Pa per unit acceleration | $6\times n_{\mathrm{in}}$ |
+| $\delta_{ij}$ | Kronecker delta | – | scalar |
+| $\mathbf I$ | Identity matrix | – | $n_m\times n_m$ |
+| $g$ | Standard gravity, $9.80665\ \mathrm{m/s^2}$ | m/s² | scalar |
+| $n_m$ | Number of retained modes | – | scalar |
+| $n_{dof}$ | Number of active degrees of freedom | – | scalar |
+| $n_{\mathrm{in}}$ | Number of simultaneous directional inputs | – | scalar |
+| $n_{\mathrm{res}}$ | Number of residual static coordinates | – | scalar |
+| $n_z$ | $n_m + n_{\mathrm{res}}$ | – | scalar |
 
 ---
 
@@ -79,6 +96,8 @@ $$
 S_a^{\mathrm{SI}}(f) = S_a^{g}(f)\ g^2,
 \qquad g = 9.80665\ \mathrm{m/s^2}.
 $$
+
+Here $S_a^{g}$ is the input value in `g²/Hz`.
 
 For a model whose length unit is millimetres,
 
@@ -281,7 +300,7 @@ Two derived quantities are **not** Gaussian and are **not** reported as 1σ:
 | Quantity | Definition | Label |
 |---|---|---|
 | Displacement magnitude | $\sqrt{\mathrm{tr}(\mathbf C_u)}$ | RMS |
-| von Mises stress | $\sqrt{\mathrm{tr}(\mathbf A\mathbf C_\sigma)}$ | RMS |
+| von Mises stress | $\sqrt{\mathrm{tr}(\mathbf G\mathbf C_\sigma)}$ | RMS |
 
 For a non-negative quantity $y$, the RMS value is
 $\sqrt{\mathbb E[y^2]}$, which is larger than the standard deviation whenever
@@ -323,7 +342,7 @@ For a model in millimetres, replace $g$ by `9806.65 mm/s²`. If the input PSD is
 per-g static field with a per-m/s² modal term.
 
 The same rule applies to the residual displacement: the solved residual vector is per
-1 m/s². If a static displacement field is used for validation, convert it in the same
+1 m/s². If a static displacement field is used for verification, convert it in the same
 way.
 
 ---
@@ -339,7 +358,7 @@ transformation is
 
 $$
 \boldsymbol\sigma_{\mathrm{global}} =
-\mathbf T_\sigma
+\mathbf Q_\sigma
 \boldsymbol\sigma_{\mathrm{local}}.
 $$
 
@@ -350,11 +369,12 @@ Displacements are always reported in global coordinates.
 
 ---
 
-## 11. Output unit strings
+## 11. Units of result quantities
 
-The output metadata uses explicit unit strings:
+The model unit system and the unit of every written quantity are stated with the
+result. The following units apply:
 
-| Quantity | Unit string |
+| Quantity | Unit |
 |---|---|
 | Acceleration PSD | `g²/Hz` |
 | Displacement PSD | `m²/Hz` or `mm²/Hz` |
@@ -364,35 +384,12 @@ The output metadata uses explicit unit strings:
 | Displacement RMS or 1σ | model length |
 | Stress RMS or 1σ | model stress |
 
-The FRD file itself is largely unit-agnostic. The JSON summary and the manifest state
-the model unit system and the unit of every field.
+The concrete file layout of a result is defined when the corresponding writer exists.
+Until then this document defines only the quantity and its unit.
 
 ---
 
-## 12. Validation ideas
-
-1. **g conversion.** Doubling $S_a$ in `g²/Hz` doubles the variance, not the RMS.
-2. **mm conversion.** A millimetre model uses `9806.65`, not `9.80665`, for the
-   acceleration conversion.
-3. **One-sided convention.** The integral of the one-sided PSD equals the variance.
-4. **Frequency conversion.** Converting $S(f)$ to $S(\omega)$ and integrating over
-   $\omega$ gives the same covariance as integrating over $f$.
-5. **No double conversion.** Applying the $2\pi$ conversion twice changes the result by
-   a factor of $2\pi$ and is detected by a unit test.
-6. **Real covariance.** The covariance matrix from a complex cross-spectrum has a
-   negligible imaginary part after the real-part operation.
-7. **Static field bridge.** A per-g static field divided by $g$ equals the per-m/s²
-   field within tolerance.
-8. **Sign convention.** A base acceleration in $+x$ produces the expected sign in the
-   residual vector and residual stress.
-9. **1σ versus RMS.** For a uniaxial Gaussian stress, the component 1σ equals the RMS;
-   for the non-negative von Mises value, the RMS is larger than the standard deviation.
-10. **Global coordinates.** A known local stress field transforms to the expected
-    global values.
-
----
-
-## 13. References
+## 12. References
 
 1. CalculiX CrunchiX User's Manual, `*FREQUENCY`, `*NODE FILE`, `*EL FILE`, `.frd`
    format, and matrix storage.

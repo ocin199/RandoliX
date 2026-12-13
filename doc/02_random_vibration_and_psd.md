@@ -35,6 +35,14 @@ $$
 
 The reported 1σ component field is this standard deviation.
 
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $x(t)$ | Stationary, zero-mean, Gaussian response quantity | unit of $x$ |
+| $\mu_x$ | Mean value of $x$ | unit of $x$ |
+| $\sigma_x$ | Standard deviation of $x$ | unit of $x$ |
+| $x_{\mathrm{rms}}$ | Root-mean-square value of $x$ | unit of $x$ |
+| $\mathbb E[\cdot]$ | Expectation operator | – |
+
 ### 1.2 Power spectral density
 
 The Wiener–Khinchin relation defines the two-sided PSD:
@@ -65,6 +73,14 @@ RandoliX uses the one-sided convention everywhere. The relation between $S(f)$ a
 the density per angular frequency, $S(\omega) = S(f)/(2\pi)$, is defined in
 `doc/05_units_and_conventions.md`.
 
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $R_{xx}(\tau)$ | Autocorrelation function of $x$ | unit of $x$ squared |
+| $S_{xx}^{\mathrm{two}}(f)$ | Two-sided power spectral density | unit of $x$ squared per Hz |
+| $S_{xx}(f)$ | One-sided power spectral density | unit of $x$ squared per Hz |
+| $\tau$ | Time lag | s |
+| $f$ | Frequency | Hz |
+
 ---
 
 ## 2. Input acceleration PSD
@@ -91,6 +107,13 @@ S_a^{\mathrm{mm}}(f) = (9806.65)^2 S_a(f)
 \quad [\mathrm{mm^2/s^4/Hz}].
 $$
 
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $S_a(f)$ | One-sided acceleration PSD in multiples of standard gravity | `g²/Hz` |
+| $S_a^{\mathrm{SI}}(f)$ | Physical acceleration PSD | $(\mathrm{m/s^2})^2/\mathrm{Hz}$ |
+| $S_a^{\mathrm{mm}}(f)$ | Acceleration PSD for a model in millimetres | $(\mathrm{mm/s^2})^2/\mathrm{Hz}$ |
+| $g$ | Standard gravity, $9.80665\ \mathrm{m/s^2}$ | m/s² |
+
 ### 2.2 Band-limited input
 
 A PSD table is typically defined on a finite frequency band. Outside the table:
@@ -113,6 +136,10 @@ a_{\mathrm{rms}} =
 $$
 
 This is the RMS of the base acceleration, not of the structural response.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $a_{\mathrm{rms}}$ | RMS value of the base acceleration | g |
 
 ---
 
@@ -145,6 +172,16 @@ $$
 S_q(f) = \left|H_d(2\pi f)\right|^2 S_a^{\mathrm{SI}}(f).
 $$
 
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\omega_0$ | Undamped circular natural frequency of the single-degree-of-freedom system | rad/s |
+| $\omega$ | Excitation circular frequency | rad/s |
+| $\zeta$ | Damping ratio | – |
+| $q(t)$ | Relative displacement of the single-degree-of-freedom system | m |
+| $a_g(t)$ | Base acceleration | m/s² |
+| $H_d(\omega)$ | Displacement transfer function | s² |
+| $S_q(f)$ | One-sided PSD of the relative displacement | $\mathrm{m^2/Hz}$ |
+
 ### 3.2 Relative velocity
 
 Differentiating $q$ in the frequency domain multiplies it by $i\omega$:
@@ -155,6 +192,7 @@ H_v(\omega) = -i\omega H_d(\omega) =
 $$
 
 The sign is irrelevant for an auto-spectrum but must be kept for a cross-spectrum.
+The unit of $H_v$ is s, that is, velocity per unit acceleration.
 
 ### 3.3 Absolute acceleration
 
@@ -194,6 +232,12 @@ $$
 Because both input and output are expressed in $g$, the transfer function is
 dimensionless and the `g²` factor cancels.
 
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $a_{\mathrm{abs}}(t)$ | Absolute acceleration of the system | m/s² |
+| $H_{aa}(\omega)$ | Absolute-acceleration transfer function | – |
+| $S_{aa}(f)$ | One-sided PSD of the absolute acceleration | `g²/Hz` |
+
 ### 3.4 White-noise approximations
 
 For a white one-sided PSD $S_a$ (constant over the relevant band) and light damping,
@@ -216,6 +260,18 @@ $$
 
 These approximations are useful for verification. They are not used as the production
 integration method, because real spectra are not white and modes are not isolated.
+
+Here $f_0 = \omega_0/(2\pi)$ and $S_a(f_0)$ is the one-sided PSD at that frequency.
+The assumptions are a PSD that is constant over the half-power bandwidth of the mode
+and a damping ratio small enough that the peak dominates the integral. Both
+approximations fail for a broad or non-smooth spectrum and for strongly coupled
+modes.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\sigma_q^2$ | Variance of the relative displacement | m² |
+| $\sigma_{aa}^2$ | Variance of the absolute acceleration | `g²` |
+| $f_0$ | Undamped natural frequency, $f_0 = \omega_0/(2\pi)$ | Hz |
 
 ---
 
@@ -245,7 +301,8 @@ H_i(\omega) =
 $$
 
 The term $\boldsymbol\psi_k$ is the residual vector from document 01. It has unit
-transfer because it is multiplied directly by the base acceleration.
+transfer because it is multiplied directly by the base acceleration. The unit of
+$H_i$ is s², as for the single-degree-of-freedom system.
 
 ### 4.2 Multiple directional inputs
 
@@ -289,6 +346,7 @@ where
 |---|---|---|
 | $\gamma_{kl}$ | Coherence, $0 \le \gamma \le 1$ | – |
 | $\varphi_{kl}$ | Phase lag of input $l$ relative to input $k$ | rad |
+| $S_{kk}$, $S_{ll}$ | One-sided auto-spectra of inputs $k$ and $l$ | `g²/Hz` |
 | $S_{kl}$ | Cross-spectral density | `g²/Hz` |
 
 The cross-spectral matrix is Hermitian:
@@ -312,6 +370,9 @@ $$
 \mathbf R(f) =
 \left[\gamma_{kl}(f)e^{i\varphi_{kl}(f)}\right].
 $$
+
+The coherence matrix is a complex $n_{\mathrm{in}}\times n_{\mathrm{in}}$ matrix. Its
+diagonal entries are one by definition.
 
 For the cross-spectral matrix to be physically valid, $\mathbf R(f)$ is Hermitian
 positive semidefinite for every frequency:
@@ -367,6 +428,22 @@ $$
 T_{y,1}(\omega) & \cdots & T_{y,n_{\mathrm{in}}}(\omega)
 \end{bmatrix}.
 $$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $y$ | Scalar response quantity at point $p$ (one component) | quantity-dependent | scalar |
+| $p$ | Output point or node | – | – |
+| $b_{y,i}(p)$ | Response basis value of mode $i$ for quantity $y$ | unit of $y$ per unit modal coordinate | scalar |
+| $b_{y,\psi_k}(p)$ | Residual basis value for input $k$ | unit of $y$ per unit acceleration | scalar |
+| $T_{y,k}(\omega)$ | Transfer from input $k$ to $y$ | unit of $y$ per unit acceleration | scalar |
+| $\mathbf T_y(\omega)$ | Row vector of input transfers | unit of $y$ per unit acceleration | $1\times n_{\mathrm{in}}$ |
+| $\mathbf S_a(\omega)$ | Input cross-spectral matrix | `g²/Hz` | $n_{\mathrm{in}}\times n_{\mathrm{in}}$ |
+| $S_{yy}(f)$ | One-sided PSD of $y$ | unit of $y$ squared per Hz | scalar |
+
+The unit of $T_{y,k}$ follows from the response quantity. For a displacement
+component, $b_{y,i}=\phi_{i,y}$ has unit 1/√kg and $T_{y,k}$ has unit s². For a stress
+component, $b_{y,i}=\sigma_{i,y}$ has unit Pa/√kg and $T_{y,k}$ has unit
+Pa/(m/s²).
 
 Then
 
@@ -468,6 +545,15 @@ $$
 \sqrt{\int_0^f S_{yy}(f')\ df'}.
 $$
 
+Here $f'$ is the integration variable and $\sigma_y(f)$ is the cumulative RMS. At
+$f = 0$ it is zero and it increases monotonically.
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\sigma_y^2$ | Variance of the scalar response $y$ | unit of $y$ squared |
+| $\sigma_y$ | 1σ value of $y$ | unit of $y$ |
+| $\sigma_y(f)$ | Cumulative RMS of $y$ up to frequency $f$ | unit of $y$ |
+
 At the upper limit of the defined spectrum, the cumulative RMS equals the reported 1σ
 value for that component, up to integration error.
 
@@ -492,6 +578,7 @@ $$
 $$
 
 Duplicate or decreasing frequencies are invalid. Negative PSD values are invalid.
+Here $S_i$ is the one-sided PSD value at $f_i$ and $n$ is the number of table points.
 
 ### 7.2 Linear interpolation
 
@@ -514,11 +601,13 @@ For positive $S_i$ and $S_{i+1}$,
 $$
 S(f) =
 S_i
-\left(\frac{f}{f_i}\right)^{m},
+\left(\frac{f}{f_i}\right)^{p},
 \qquad
-m =
+p =
 \frac{\ln(S_{i+1}/S_i)}{\ln(f_{i+1}/f_i)}.
 $$
+
+The exponent $p$ is the local slope of the spectrum in log-log coordinates.
 
 Log-log interpolation is the default for measured acceleration spectra because it
 preserves the power-law shape between breakpoints.
@@ -590,6 +679,12 @@ $$
 Near $f_i$ and $f_j$, the integrand varies rapidly. The refinement must use the
 half-power bandwidth of both modes.
 
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $g_{ij}(f)$ | Integrand of one mode-pair covariance entry | unit of $q_i q_j$ per Hz |
+| $C_{ij}$ | Covariance entry between modal coordinates $i$ and $j$ | unit of $q_i q_j$ |
+| $S_{ij}(f)$ | Input cross-spectral density applied to the mode pair | `g²/Hz` |
+
 ### 8.4 Closed-form fallbacks
 
 For a white PSD and well-separated modes, the CQC correlation formula from document 03
@@ -647,7 +742,7 @@ For a stationary Gaussian process observed over duration $T$, the expected peak 
 is approximately
 
 $$
-\eta =
+\kappa_p =
 \sqrt{2\ln(\nu_0 T)}
 +
 \frac{0.5772}{\sqrt{2\ln(\nu_0 T)}},
@@ -659,8 +754,15 @@ $f_0$, $\nu_0 \approx f_0$.
 The expected peak is
 
 $$
-x_{\mathrm{peak}} \approx \eta\ \sigma_x.
+x_{\mathrm{peak}} \approx \kappa_p\ \sigma_x.
 $$
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\kappa_p$ | Expected peak factor for a stationary Gaussian process | – |
+| $\nu_0$ | Mean zero-crossing rate | 1/s |
+| $T$ | Observation duration | s |
+| $x_{\mathrm{peak}}$ | Expected peak value over the duration $T$ | unit of $x$ |
 
 ### 9.2 Three-sigma convention
 
@@ -682,38 +784,7 @@ value defined in document 04.
 
 ---
 
-## 10. Validation ideas
-
-1. **SDOF white noise.** Compare the numerical integral with the closed-form
-   approximation in Section 3.4.
-2. **SDOF harmonic input.** A narrow-band PSD around $f_0$ reproduces the analytical
-   transfer-function peak.
-3. **Unit conversion.** Doubling $S_a$ in `g²/Hz` doubles the variance, not the RMS.
-4. **PSD integration.** The integral of a constant PSD over a band equals
-   $S$ times the bandwidth.
-5. **Interpolation.** Log-log interpolation reproduces a pure power law exactly.
-6. **Band limit.** Integrating only part of the band produces a cumulative RMS
-   smaller than the full-band value.
-7. **Zero outside band.** A PSD defined on `[20, 2000] Hz` produces zero response
-   from modes outside that band only through the transfer function, not through
-   negative or extrapolated PSD values.
-8. **Parseval check.** For a synthetic time history, the PSD integral matches the
-   time-domain variance within the documented tolerance.
-9. **Peak refinement.** Refining the grid around a resonance converges the covariance
-   entry to the adaptive-quadrature reference.
-10. **Sign of cross terms.** Conjugate symmetry is preserved:
-    $C_{ij} = C_{ji}^{\ast}$ for complex cross-spectra, and the real part is symmetric.
-11. **Single-input reduction.** With one input, the multi-input formula equals the
-    single-input formula.
-12. **Two-input limits.** Two uncorrelated equal inputs double the variance; two fully
-    correlated equal in-phase inputs quadruple it; two fully correlated inputs with
-    phase $\pi$ cancel for a single mode.
-13. **Direction linearity.** A single input along an inclined direction equals the
-    linear combination of the axis influence vectors with the direction cosines.
-
----
-
-## 11. References
+## 10. References
 
 1. S. O. Rice, "Mathematical analysis of random noise", Bell System Technical Journal,
    1944–1945.

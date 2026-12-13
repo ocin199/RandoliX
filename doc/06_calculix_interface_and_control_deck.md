@@ -1,8 +1,8 @@
 # 06 — CalculiX Interface and Control Deck
 
 This document defines the external interfaces of RandoliX: the CalculiX files it reads,
-the subset of the CalculiX model deck it needs, and the grammar and keywords of the
-PSD control deck.
+the subset of the CalculiX model deck it needs, and what the PSD control deck must
+express.
 
 RandoliX reads CalculiX results. It never launches CalculiX, never edits the model
 deck, and never writes into the CalculiX working directory.
@@ -72,11 +72,13 @@ The `.dat` file contains the eigenfrequencies and the participation factors and
 effective modal masses for the six rigid-body directions. The participation factor is
 
 $$
-P_i = \mathbf U_i^T\mathbf M\mathbf R,
+\Gamma_i^{k} = \boldsymbol\phi_i^T\mathbf M\mathbf r_k,
 $$
 
-where $\mathbf R$ is a unit rigid-body translation or rotation. This is the same
-quantity as $\Gamma_i^{k}$ in document 01. The effective modal mass is $P_i^2$.
+where $\mathbf M$ is the $n_{dof}\times n_{dof}$ mass matrix, $\boldsymbol\phi_i$ is the
+mass-normalized mode shape of mode $i$, and $\mathbf r_k$ is the unit rigid-body
+translation or rotation in direction $k$. This is the same quantity as in document 01.
+The effective modal mass is $\left(\Gamma_i^{k}\right)^2$.
 
 RandoliX may read the participation factors directly. If they are missing, it computes
 them from the mode shapes and the mass matrix. If neither the `.dat` data nor the mass
@@ -134,7 +136,7 @@ unit acceleration. An arbitrary direction is a linear combination of the axis fi
 | Analysis step | `*STATIC` |
 | Load | Unit base acceleration in the requested direction. |
 | Stress output | `*EL FILE` with `S`. |
-| Displacement output | Optional; useful for validation. |
+| Displacement output | Optional; useful for verification. |
 | Reference acceleration | 1 g or 1 m/s², declared in the control deck. |
 | Supports | Fixed, matching the modal run. |
 
@@ -209,7 +211,7 @@ binary and ASCII. RandoliX reads the ASCII form.
 
 ASCII values use fixed-width `E12.5` fields, i.e. about six significant digits. Node
 identifiers use the short `I5` or long `I10` format. Higher precision is not available
-in ASCII FRD; it must be carried by CSV, JSON, or a future binary format.
+in ASCII FRD; it must be carried by a higher-precision format.
 
 The file may contain several steps and several result types. RandoliX selects the modal
 step and the requested result blocks.
@@ -247,7 +249,7 @@ file stores local values. The transformation is
 
 $$
 \boldsymbol\sigma_{\mathrm{global}} =
-\mathbf T_\sigma
+\mathbf Q_\sigma
 \boldsymbol\sigma_{\mathrm{local}}.
 $$
 
@@ -389,8 +391,9 @@ $$
 \bigcup_{e \in \mathcal E} \mathcal N(e),
 $$
 
-where $\mathcal N(e)$ is the set of nodes of element $e$. A node that belongs to
-several elements appears once.
+where $\mathcal E$ is the element set, $e$ is one element of the set, $\mathcal N(e)$
+is the set of nodes of element $e$, and $\mathcal N(\mathcal E)$ is the resulting node
+set. A node that belongs to several elements appears once.
 
 ---
 
@@ -477,465 +480,242 @@ requested. Missing nodes are an error.
 
 ---
 
-## 13. CalculiX validation ideas
-
-1. **Mode count.** `.dat`, `.eig`, `.frd` displacement, and `.frd` stress all report the
-   same number of modes.
-2. **Frequency match.** Frequencies from `.dat` and `.eig` agree within tolerance.
-3. **Mode ordering.** The first, middle, and last modes map to the same frequency and
-   shape across files.
-4. **Normalization.** $\boldsymbol\phi_i^{T}\mathbf M\boldsymbol\phi_i = 1$ within
-   tolerance when $\mathbf M$ is available.
-5. **Participation.** Recomputed participation factors match `.dat` within tolerance.
-6. **Stress presence.** Every retained mode has a stress block when stress is requested.
-7. **Coordinate system.** A known local stress field transforms to the expected global
-   values.
-8. **DOF map.** Every active DOF appears once; constrained DOF are absent from the free
-   system.
-9. **Matrix symmetry.** Stored $\mathbf K$ and $\mathbf M$ are symmetric within
-   tolerance.
-10. **Static field sign.** A unit acceleration in $+x$ produces the expected sign in
-    the residual stress.
-11. **Large file.** A synthetic `.frd` larger than available memory streams without
-    loading the whole file.
-12. **Version fixture.** Each supported CalculiX version has a fixture for `.eig`,
-    `.sti`, `.mas`, and `.dof`.
-
----
-
 # Part B — Control Deck
 
-## 14. File model
+## 13. File model
 
-### 14.1 Encoding and line structure
+The deck is a separate text file. It references a CalculiX model deck and CalculiX
+result files; it is not a replacement for the CalculiX model deck.
+
+### 13.1 Encoding and line structure
 
 - The deck is a text file.
 - The default encoding is UTF-8 without a byte-order mark.
 - Lines are terminated by LF or CRLF.
 - Leading and trailing whitespace is ignored.
 - Blank lines are ignored.
-- Keywords start with `*` in the first non-blank column.
+- Keyword lines start with a keyword marker in the first non-blank column.
 - Data lines follow the keyword that consumes them.
-- A keyword line may contain parameters after the keyword, separated by commas.
-- A parameter has the form `NAME=VALUE`.
+- A keyword line may carry parameters after the keyword, separated by commas.
+- A parameter has a name and a value.
 - Parameter and keyword names are case-insensitive.
 - File names, set names, and user-defined names preserve case.
 
-### 14.2 Comments
+The concrete spelling of the keyword marker, the keywords, and the parameter names is
+fixed when the parser exists and is covered by a test. Until then this document
+specifies only what the deck must be able to express.
 
-- A line whose first non-blank characters are `**` is a comment.
-- A `!` character outside a quoted string starts a trailing comment.
+### 13.2 Comments
+
+- Full-line comments are supported and ignored.
+- A trailing comment starts at a documented introducer character outside a quoted
+  string.
 - Comments are not allowed inside a quoted string.
 
-### 14.3 Continuation
+### 13.3 Continuation
 
-A keyword line or data line that ends with a comma continues on the next line. The
-continuation is joined with a single space. A continuation may not start a new keyword.
+A keyword line or a data line that ends with a continuation marker continues on the next
+line. The continuation is joined with a single space. A continuation may not start a new
+keyword.
 
-### 14.4 Includes
+### 13.4 Includes
 
-`*INCLUDE` inserts another file at the current position.
+An include directive inserts another file at the current position.
 
 - The path is resolved relative to the directory of the including file.
-- Absolute paths are allowed only when the control deck enables them.
+- Absolute paths are allowed only when the deck enables them.
 - Include cycles are detected and rejected.
 - The maximum include depth is finite and configurable.
 - Diagnostics report the include stack.
 
-### 14.5 Quoting
+### 13.5 Quoting
 
-Values that contain commas, spaces, or `!` are quoted with double quotes. A double
-quote inside a quoted value is escaped by doubling it. Single quotes are not special.
+Values that contain commas, spaces, or the comment introducer are quoted with double
+quotes. A double quote inside a quoted value is escaped by doubling it. Single quotes
+are not special.
 
-### 14.6 Numeric syntax
+### 13.6 Numeric syntax
 
 - Decimal point: `.`.
 - Exponent: `e` or `E`.
 - No thousands separators.
 - `Inf`, `NaN`, and `-Inf` are invalid.
-- Integer parameters reject fractional values.
+- Integer values reject fractional parts.
 - Boolean values are `YES`/`NO`, `TRUE`/`FALSE`, or `1`/`0`.
 
-### 14.7 Units in values
+### 13.7 Units in values
 
-Most numeric parameters are interpreted in the unit system declared by `*UNITS`.
+Most numeric parameters are interpreted in the unit system declared by the unit section.
 Parameters that carry an explicit unit suffix are documented individually.
 
 ---
 
-## 15. Deck structure
+## 14. What the control deck must express
 
-A valid deck has the following logical order:
+The deck must be able to express everything in this section. A run must be
+reproducible from the deck and the referenced CalculiX files alone.
 
-1. Header and version.
-2. Unit declaration.
-3. Model and modal result references.
-4. Damping and frequency settings.
-5. PSD definitions.
-6. Excitation definitions and correlations.
-7. RESVEC settings.
-8. PSDCOM settings.
-9. Output requests.
-10. End marker.
+### 14.1 Run identity and units
 
-The parser may accept sections in a different order if all references are resolved
-before execution.
+- A format version and a run name.
+- The model unit system: length, mass, time, and optionally force, stress, and the
+  unit of the input acceleration.
+- The declarations form a consistent system. For example, millimetre with tonne and
+  second gives force in newton and stress in megapascal. The parser validates the
+  consistency and reports the derived units.
+- In version 1.0 the input acceleration unit is a multiple of standard gravity,
+  independent of the length unit.
 
----
+An unknown major format version is a fatal error. An unknown minor version produces a
+warning if every used keyword is known.
 
-## 16. Header and units
+### 14.2 Model and result references
 
-### 16.1 `*RANDOLIX`
+- The CalculiX model deck, read-only, with switches for reading sets and boundary
+  conditions and a strict mode for unknown result-affecting keywords.
+- The modal result file with displacements and modal stresses.
+- The participation data file with eigenfrequencies, participation factors, and
+  effective modal masses.
+- Optionally the file with eigenvalues, eigenvectors, and matrices, or the ASCII matrix
+  files with their degree-of-freedom map.
+- A mode selection: maximum number of modes and a lower and upper frequency bound.
 
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `VERSION` | yes | `1.0` | – | Control-deck format version. |
-| `NAME` | no | text | file name | Run name used in summaries. |
+The modal result must contain frequencies and mode shapes, participation factors or
+enough data to compute them, and modal stress fields if stress output is requested. If
+residual correction is requested, the run needs the constrained stiffness and mass
+matrices.
 
-An unknown major version is a fatal error. An unknown minor version produces a warning
-if all used keywords are known.
+### 14.3 Damping
 
-### 16.2 `*UNITS`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `LENGTH` | yes | `M`, `MM`, `CM`, `IN` | – | Model length unit. |
-| `MASS` | yes | `KG`, `T`, `G`, `LB` | – | Model mass unit. |
-| `TIME` | yes | `S` | `S` | Time unit. |
-| `FORCE` | no | `N`, `KN`, `LBF` | derived | Force unit. |
-| `STRESS` | no | `PA`, `KPA`, `MPA`, `GPA`, `PSI` | derived | Stress unit. |
-| `ACCEL` | no | `G` | `G` | Acceleration input unit. |
-
-The declarations form a consistent system. For example, `MM` with `T` and `S` gives
-force in `N` and stress in `MPa`. The parser validates the consistency and reports the
-derived units in the summary.
-
-`ACCEL=G` is the only supported input acceleration unit in version 1.0. The value `G`
-means standard gravity, $9.80665\ \mathrm{m/s^2}$, independent of the length unit.
-
----
-
-## 17. Model and result references
-
-### 17.1 `*MODEL`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `FILE` | yes | path | – | CalculiX model deck. |
-| `READ_SETS` | no | `YES`, `NO` | `YES` | Read node and element sets. |
-| `READ_BC` | no | `YES`, `NO` | `YES` | Read boundary conditions and equations. |
-| `STRICT` | no | `YES`, `NO` | `YES` | Reject unknown result-affecting keywords. |
-
-The model deck is read-only. RandoliX never writes to it.
-
-### 17.2 `*MODAL`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `FRD` | yes | path | – | Modal displacement and stress result file. |
-| `DAT` | yes | path | – | Frequencies, participation factors, effective mass. |
-| `EIG` | no | path | – | Eigenvalues, eigenvectors, and matrices. |
-| `STI` | no | path | – | ASCII stiffness matrix, if used. |
-| `MAS` | no | path | – | ASCII mass matrix, if used. |
-| `DOF` | no | path | – | DOF map for the ASCII matrix route. |
-| `MODES` | no | integer | all | Maximum number of modes to read. |
-| `MIN_FREQ` | no | frequency | 0 | Lower mode frequency bound. |
-| `MAX_FREQ` | no | frequency | ∞ | Upper mode frequency bound. |
-
-The modal result must contain:
-
-- frequencies and mode shapes;
-- participation factors or enough data to compute them;
-- modal stress fields if stress output is requested.
-
-If RESVEC is requested, the run needs the constrained stiffness and mass matrices. The
-preferred source is the `.eig` file written with `STORAGE=YES`. The alternative is the
-ASCII `.sti`/`.mas` pair with its `.dof` map.
-
----
-
-## 18. Damping
-
-### 18.1 `*DAMPING`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `MODEL` | no | `CONSTANT`, `RAYLEIGH`, `TABLE` | `CONSTANT` | Damping model. |
-| `ZETA` | conditional | positive real | – | Constant modal damping ratio. |
-| `ALPHA` | conditional | non-negative real | – | Mass-proportional Rayleigh coefficient. |
-| `BETA` | conditional | non-negative real | – | Stiffness-proportional Rayleigh coefficient. |
-| `TABLE` | conditional | name | – | Per-mode damping table. |
-
-For `MODEL=CONSTANT`, `ZETA` is required and must satisfy `0 < ZETA < 1`.
-
-For `MODEL=RAYLEIGH`, `ALPHA` and `BETA` are required. At least one must be positive.
-The resulting modal damping ratio satisfies $0 < \zeta_i < 1$ for every retained mode.
-A mode outside this range is a fatal error.
-
-For `MODEL=TABLE`, a data block follows with two columns: mode number or frequency, and
-damping ratio. The column type is declared explicitly. Missing modes are an error unless
-a default is declared.
+- A constant modal damping ratio for all modes, a per-mode table, or Rayleigh
+  coefficients.
+- For a constant ratio, the value must satisfy $0 < \zeta < 1$.
+- For Rayleigh damping, both coefficients are given, at least one is positive, and the
+  resulting ratio satisfies $0 < \zeta_i < 1$ for every retained mode. A mode outside
+  this range is a fatal error.
+- A per-mode table declares whether its first column is a mode number or a frequency.
+  Missing modes are an error unless a default is declared.
 
 A missing damping definition is an error, not a default. A run without damping is
 physically invalid at resonance.
 
----
+### 14.4 Frequency grid
 
-## 19. Frequency settings
-
-### 19.1 `*FREQUENCY`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `MIN` | no | frequency | lowest PSD frequency | Lower bound. |
-| `MAX` | no | frequency | highest PSD frequency | Upper bound. |
-| `POINTS` | no | integer ≥ 2 | 1000 | Number of output frequency points. |
-| `SPACING` | no | `LINEAR`, `LOG` | `LOG` | Output grid spacing. |
-| `INTEGRATION_TOL` | no | positive real | `1e-6` | Relative integration tolerance. |
-| `PEAK_REFINEMENT` | no | `YES`, `NO` | `YES` | Refine around resonances. |
-| `PEAK_BANDWIDTH` | no | positive real | `8` | Half-power bandwidths to refine on each side. |
+- A lower and an upper integration bound.
+- A number of output frequency points and a linear or logarithmic spacing.
+- A relative integration tolerance.
+- Whether resonances are refined and how many half-power bandwidths are included on
+  each side.
 
 The integration grid is not the same as the output grid. The integrator may use a
-finer adaptive grid. The output grid is written to CSV and used for PSD curves.
+finer adaptive grid, while the output grid is used for curves and summaries.
 
-`MIN` and `MAX` must lie inside the union of the defined PSD bands, unless the user
-explicitly allows zero PSD outside the band.
+The integration bounds must lie inside the union of the defined PSD bands, unless the
+deck explicitly allows zero PSD outside the band.
 
----
+### 14.5 PSD definitions
 
-## 20. PSD definitions
-
-### 20.1 `*PSD`
-
-Defines a named one-sided PSD.
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `NAME` | yes | text | – | Unique PSD name. |
-| `TYPE` | no | `ACCEL` | `ACCEL` | PSD quantity. |
-| `UNIT` | no | `G2_PER_HZ` | `G2_PER_HZ` | PSD unit. |
-| `INTERPOLATION` | no | `LINEAR`, `LOGLOG`, `CONSTANT` | `LOGLOG` | Interpolation between points. |
-| `OUTSIDE` | no | `ZERO`, `ERROR` | `ZERO` | Behaviour outside the table. |
-
-A data block follows with two columns: frequency and PSD value.
-
-Rules:
-
-- Frequencies are strictly increasing.
-- Frequencies are non-negative.
+- A named one-sided PSD with its quantity type, its unit, its interpolation rule, and
+  its behaviour outside the table.
+- A data block with pairs of frequency and PSD value.
+- Frequencies are strictly increasing and non-negative.
 - PSD values are non-negative and finite.
 - At least two points are required.
-- `LOGLOG` requires positive PSD values.
-- Duplicate names are invalid.
+- A logarithmic interpolation rule requires positive PSD values.
+- Names are unique.
 - A PSD with zero total area is invalid.
 
-`TYPE=ACCEL` and `UNIT=G2_PER_HZ` are the primary supported combination. Other types
-and units are reserved for future versions and are rejected if not implemented.
+In version 1.0 the supported combination is acceleration PSD in `g²/Hz`. Other types
+and units are reserved for later versions and are rejected if not implemented.
 
----
+### 14.6 Excitations and correlations
 
-## 21. Excitation definitions
+- An excitation associates a named PSD with a direction at the common base, with an
+  amplitude scale factor and a phase offset.
+- A direction is a global axis or a unit vector. A zero-length vector is invalid.
+- All excitations act at the same base.
+- A correlation entry defines the cross-spectrum between two excitations through a
+  coherence magnitude in $[0,1]$ and a phase angle, either constant or as a
+  frequency-dependent table.
+- A pair without a correlation entry has zero coherence.
+- The complete coherence matrix must be Hermitian positive semidefinite at every
+  frequency. A violation is a fatal error unless an explicit repair mode is enabled and
+  reported.
 
-### 21.1 `*EXCITATION`
-
-Associates a PSD with a direction at the common base.
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `NAME` | yes | text | – | Unique excitation name. |
-| `PSD` | yes | name | – | Referenced `*PSD`. |
-| `DIRECTION` | yes | `X`, `Y`, `Z`, or vector | – | Global base direction. |
-| `SCALE` | no | real | `1.0` | Amplitude scale factor. |
-| `PHASE` | no | angle | `0` | Phase offset, degrees or radians as declared. |
-| `ANGLE_UNIT` | no | `DEG`, `RAD` | `DEG` | Unit of `PHASE`. |
-
-A direction may be a unit vector $(n_x, n_y, n_z)$; it is normalized and checked for
-zero length. All excitations act at the same base. The excitation name is used by
-`*CORRELATION` and by output summaries.
-
-Multiple `*EXCITATION` entries with different directions are the supported form of
+Multiple excitations with different directions are the supported form of
 multi-directional excitation.
 
-### 21.2 `*CORRELATION`
+### 14.7 Residual correction
 
-Defines the cross-spectrum between two excitations.
+- Whether residual correction is enabled.
+- Which axes are corrected. The default is the set of axes used by the excitations.
+- Whether stress is corrected as well.
+- The reference acceleration of the static stress fields, either 1 g or 1 m/s².
+- The static stress field for every corrected axis.
+- An orthogonality and solve tolerance.
+- Whether residual vectors are cached.
 
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `FIRST` | yes | excitation name | – | First excitation. |
-| `SECOND` | yes | excitation name | – | Second excitation. |
-| `COHERENCE` | no | `0..1` | `0` | Coherence magnitude. |
-| `PHASE` | no | angle | `0` | Phase of second relative to first. |
-| `ANGLE_UNIT` | no | `DEG`, `RAD` | `DEG` | Unit of `PHASE`. |
-| `TABLE` | no | name | – | Frequency-dependent coherence/phase table. |
+Enabling residual correction requires the constrained stiffness matrix and a consistent
+degree-of-freedom map. Stress correction requires a static field for every corrected
+axis; a missing field is a fatal error unless an explicitly declared downgrade is
+reported with a warning. The unit of the static fields must match the declared
+reference acceleration; mixing them is fatal.
 
-If no `*CORRELATION` is given for a pair, the default is zero coherence.
+An arbitrary excitation direction is handled by the linear combination of the axis
+residuals. A separate static field per arbitrary direction is not required.
 
-The complete coherence matrix is Hermitian positive semidefinite at every frequency.
-A violation is a fatal error unless an explicit repair mode is enabled and reported.
+### 14.8 Combination controls
 
----
+- A significance threshold, a mode limit, and a modal force type.
+- The significance threshold applies to the dynamic modal covariance terms and
+  identifies the significant pairs and modes.
+- The mode limit keeps the first $N$ significant modes in ascending frequency order.
+- Residual static terms are retained when residual correction is enabled and are
+  reported separately.
+- The static force type is the supported choice for Path A displacement and stress
+  fields. The total force type is accepted only for quantities for which the inertial
+  force basis is available; otherwise the run fails rather than silently producing a
+  static-only result under a total-force label.
 
-## 22. RESVEC
+The effective-mass, captured-variance, and pair-removal statistics are reported with
+the documented default warning thresholds. Configurable warning and failure thresholds,
+and covariance rank truncation, are reserved for a later version.
 
-### 22.1 `*RESVEC`
+### 14.9 Output requests
 
-Requests residual-vector static correction.
+- An output directory, the output formats, whether existing results are overwritten, a
+  file prefix, whether files are written atomically, and whether a run manifest is
+  written.
+- Displacement output: which components, whether the magnitude is written, and the
+  output scope.
+- Stress output: which components, whether the von Mises RMS value is written, and the
+  output scope. The output coordinate system is global in version 1.0.
+- PSD curves: the element set, the response components, the frequency grid, the curve
+  format, whether the cumulative RMS is written, and whether the peak frequency and
+  value are written.
+- Peak-factor settings, when they are implemented: the method, the number of standard
+  deviations, the duration, and the components.
 
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `ENABLE` | no | `YES`, `NO` | `NO` | Enable residual correction. |
-| `DIRECTIONS` | no | list of `X,Y,Z` | axes used by the excitations | Axes to correct. |
-| `STRESS` | no | `YES`, `NO` | `NO` | Also correct stress. |
-| `STATIC_ACCEL` | no | `G`, `M_S2`, `MM_S2` | `G` | Unit acceleration of the static fields. |
-| `STATIC_FRD_X` | conditional | path | – | Static stress field for X. |
-| `STATIC_FRD_Y` | conditional | path | – | Static stress field for Y. |
-| `STATIC_FRD_Z` | conditional | path | – | Static stress field for Z. |
-| `TOL` | no | positive real | `1e-8` | Orthogonality and solve tolerance. |
-| `CACHE` | no | `YES`, `NO` | `YES` | Cache residual vectors. |
+The von Mises result is the statistically consistent RMS value defined in document 04.
+A naive von Mises request is not accepted.
 
-Rules:
+A curve component named as a von Mises quantity is not accepted. The von Mises stress
+is a quadratic functional of the stress components and its PSD is not a linear
+transfer. The RMS von Mises result is a field, not a PSD curve.
 
-- `ENABLE=YES` requires a constrained stiffness matrix and a consistent DOF map.
-- The preferred matrix source is the `.eig` file; the alternative is `.sti`/`.mas`
-  with `.dof`.
-- `STRESS=YES` requires the static stress fields for every corrected axis.
-- If `STRESS=YES` and a static field is missing, the default is a fatal error.
-- A documented downgrade `STRESS=NO` may be used to continue with a warning.
-- The unit of the static fields must match `STATIC_ACCEL`. Mixing units is fatal.
-- An arbitrary excitation direction is handled by the linear combination of the axis
-  residuals. A separate static field per arbitrary direction is not required.
-
----
-
-## 23. PSDCOM
-
-### 23.1 `*PSDCOM`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `SIGNIF` | no | `0..1` | `1e-4` | Significance threshold. |
-| `COMODE` | no | `ALL` or positive integer | `ALL` | First N significant modes to combine. |
-| `FORCETYPE` | no | `STATIC`, `TOTAL` | `STATIC` | Modal force type. |
-| `REPORT` | no | `YES`, `NO` | `YES` | Write the cut report. |
-
-`SIGNIF` applies to the dynamic modal covariance terms. It identifies the significant
-pairs and modes. `COMODE` then keeps the first N significant modes in ascending
-frequency order. Residual-static terms are retained when RESVEC is enabled and are
-reported separately.
-
-`FORCETYPE=STATIC` is the default and the supported choice for Path A displacement and
-stress fields. `FORCETYPE=TOTAL` is accepted only for quantities for which the inertial
-force basis is available.
-
-The effective-mass, captured-variance, and pair-removal statistics are reported in the
-summary with the documented default warning thresholds. Configurable warning and
-failure thresholds, and covariance rank truncation, are reserved for a later version.
-
----
-
-## 24. Output requests
-
-### 24.1 `*OUTPUT`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `DIRECTORY` | no | path | `results` | Output directory. |
-| `FORMAT` | no | list of `FRD`, `CSV`, `JSON` | `FRD` | Output formats. |
-| `OVERWRITE` | no | `YES`, `NO` | `NO` | Overwrite existing results. |
-| `PREFIX` | no | text | run name | Output file prefix. |
-| `ATOMIC` | no | `YES`, `NO` | `YES` | Write via temporary files. |
-| `MANIFEST` | no | `YES`, `NO` | `YES` | Write a run manifest. |
-
-`FRD` is the primary field format for PrePoMax. `CSV` and `JSON` are used for PSD
-curves and summaries. `VTU` is reserved for a later version.
-
-### 24.2 `*OUTPUT DISPLACEMENT`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `COMPONENTS` | yes | list of `UX`, `UY`, `UZ`, `UMAG`, `NONE` | – | Fields to write. |
-| `SET` | no | node or element set | all nodes | Output scope. |
-| `FORMAT` | no | list of formats | global format | Override global format. |
-
-If `COMPONENTS` is omitted or `NONE`, no displacement field is written.
-
-### 24.3 `*OUTPUT STRESS`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `COMPONENTS` | yes | list of `SXX`, `SYY`, `SZZ`, `SXY`, `SYZ`, `SZX`, `VMISES`, `NONE` | – | Fields to write. |
-| `SET` | no | node or element set | all nodes | Output scope. |
-| `FORMAT` | no | list of formats | global format | Override global format. |
-| `COORDINATE` | no | `GLOBAL` | `GLOBAL` | Output coordinate system. Version 1.0 writes global components only. |
-
-If `COMPONENTS` is omitted or `NONE`, no stress field is written.
-
-`VMISES` is the statistically consistent RMS value defined in document 04. A request
-for `VMISES_NAIVE` is not accepted.
-
-### 24.4 `*PSD CURVE`
-
-Defines PSD response curves on an element set.
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `NAME` | yes | text | – | Unique curve group name. |
-| `ELSET` | yes | element set | – | Element set defining the nodes. |
-| `COMPONENTS` | yes | list | – | Response components. |
-| `FREQUENCY` | no | name | global grid | Referenced frequency definition. |
-| `FORMAT` | no | `CSV`, `JSON` | `CSV` | Curve format. |
-| `CUMULATIVE` | no | `YES`, `NO` | `YES` | Write cumulative RMS. |
-| `PEAK` | no | `YES`, `NO` | `NO` | Write peak frequency and value. |
-
-Components:
-
-| Component | Meaning | PSD unit |
-|---|---|---|
-| `AX`, `AY`, `AZ` | Absolute acceleration | `g²/Hz` |
-| `VX`, `VY`, `VZ` | Relative velocity | `(length/s)²/Hz` |
-| `UX`, `UY`, `UZ` | Relative displacement | `length²/Hz` |
-| `SXX` … `SZX` | Stress component | `stress²/Hz` |
-
-A component named `VM` or `VM2` is not accepted. The von Mises stress is a quadratic
-functional of the stress components, and its PSD is not a linear transfer. The RMS von
-Mises result is a field, not a PSD curve.
-
-The element set is resolved to unique nodes. A node shared by several elements is
+An element set is resolved to unique nodes. A node shared by several elements is
 written once. The curve group's node count is reported before the run.
-
-### 24.5 `*PEAK`
-
-Optional peak-factor settings. This keyword is reserved and may be implemented after
-the core result path.
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `METHOD` | no | `SIGMA`, `RICE`, `NONE` | `NONE` | Peak method. |
-| `SIGMA` | conditional | positive real | `3` | Number of standard deviations. |
-| `DURATION` | conditional | positive real | – | Duration for Rice peak factor. |
-| `APPLY_TO` | no | list of components | – | Components for peak output. |
 
 Peak factors are separate scalar summaries. They do not modify the 1σ fields and are
 not applied to the RMS von Mises or magnitude values.
 
-### 24.6 `*INCLUDE`
-
-| Parameter | Required | Values | Default | Meaning |
-|---|---|---|---|---|
-| `FILE` | yes | path | – | File to include. |
-| `ONCE` | no | `YES`, `NO` | `NO` | Include only once. |
-
-### 24.7 `*END`
-
-Marks the end of the deck. Content after `*END` is ignored with a warning. A missing
-`*END` is a warning, not an error, unless strict mode is enabled.
+An output that is not requested is not produced.
 
 ---
 
-## 25. Validation rules
+## 15. Validation rules
 
-### 25.1 Structural validation
+### 15.1 Structural validation
 
 - Unknown keywords are errors.
 - Unknown parameters on a known keyword are errors unless documented as ignored.
@@ -945,7 +725,7 @@ Marks the end of the deck. Content after `*END` is ignored with a warning. A mis
 - Include cycles are errors.
 - A data block contains the number of columns specified by its keyword.
 
-### 25.2 Physical validation
+### 15.2 Physical validation
 
 - Frequencies are strictly increasing and non-negative.
 - PSD values are finite and non-negative.
@@ -954,7 +734,7 @@ Marks the end of the deck. Content after `*END` is ignored with a warning. A mis
 - Damping is positive and less than critical for every retained mode.
 - Mode shapes are mass-normalized or can be normalized.
 - Modal stress fields exist if stress output is requested.
-- Static fields exist if stress RESVEC is requested.
+- Static fields exist if stress correction is requested.
 - Sets are non-empty when used for output.
 - Requested components are supported.
 - Requested output scope is compatible with the available result data.
@@ -962,56 +742,31 @@ Marks the end of the deck. Content after `*END` is ignored with a warning. A mis
 
 ---
 
-## 26. Defaults
+## 16. Defaults
 
-Defaults are safe and documented. The following defaults are normative:
+Defaults are safe and documented. The following behaviour is normative:
 
-| Setting | Default |
-|---|---|
-| PSD interpolation | `LOGLOG` |
-| PSD outside band | `ZERO` |
-| Coherence between unspecified inputs | `0` |
-| Damping | no default; must be specified |
-| RESVEC | `NO` |
-| PSDCOM `SIGNIF` | `1e-4` |
-| PSDCOM `COMODE` | `ALL` |
-| PSDCOM `ForceType` | `STATIC` |
-| Stress output | none; must be requested |
-| Displacement output | none; must be requested |
-| PSD curves | none; must be requested |
-| Output format | `FRD` if a field is requested, otherwise `JSON` |
-| Overwrite | `NO` |
+- PSD interpolation is logarithmic by default.
+- The PSD is zero outside its table by default.
+- Unspecified input pairs have zero coherence.
+- Damping has no default and must be specified.
+- Residual correction is disabled by default.
+- The significance threshold defaults to $10^{-4}$ and the mode limit keeps all
+  significant modes.
+- The static force type is the default.
+- Stress output, displacement output, and PSD curves must be requested explicitly.
+- A field is written in the primary field format if a field is requested, otherwise
+  only the summary is written.
+- Existing results are not overwritten by default.
+- Files are written atomically by default.
 
 A missing damping definition is an error, not a default.
 
 ---
 
-## 27. Mapping from Ansys and Abaqus concepts
+## 17. Versioning and compatibility
 
-| Ansys or Abaqus concept | RandoliX control |
-|---|---|
-| `PSDUNIT` | `*PSD, TYPE=ACCEL, UNIT=G2_PER_HZ` |
-| PSD table | `*PSD` data block |
-| `DLOAD` base excitation | `*EXCITATION` |
-| Multiple PSDs | Multiple `*EXCITATION` plus `*CORRELATION` |
-| `PSDCOM` | `*PSDCOM` |
-| `SIGNIF` | `*PSDCOM, SIGNIF=` |
-| `COMODE` | `*PSDCOM, COMODE=` |
-| `ForceType` | `*PSDCOM, FORCETYPE=` |
-| RESVEC | `*RESVEC` |
-| `SET` | `*MODEL` sets, referenced by `ELSET` or `SET` |
-| `PSDRES` output selection | `*OUTPUT DISPLACEMENT`, `*OUTPUT STRESS`, `*PSD CURVE` |
-| Abaqus `*STEP`, `*FREQUENCY` | CalculiX model deck, read-only |
-| Abaqus `*EL FILE S` | CalculiX modal stress output, read-only |
-
-The mapping is conceptual, not a syntax compatibility layer. RandoliX does not parse
-Ansys or Abaqus command files.
-
----
-
-## 28. Versioning and compatibility
-
-- The control-deck format has an explicit `VERSION`.
+- The control-deck format has an explicit version.
 - A major version change may remove or rename keywords.
 - A minor version may add optional parameters and keywords.
 - Unknown optional parameters produce a warning only if the keyword documents them as
@@ -1022,36 +777,7 @@ Ansys or Abaqus command files.
 
 ---
 
-## 29. Control-deck validation ideas
-
-1. **Round-trip parse.** A generated deck parses to the same normalized model as the
-   source representation.
-2. **Unknown keyword.** An unknown keyword fails with file and line.
-3. **Duplicate name.** Two PSDs with the same name fail.
-4. **Non-monotonic frequency.** A decreasing frequency fails.
-5. **Negative PSD.** A negative value fails.
-6. **LOGLOG with zero.** A zero value under log-log interpolation fails with a clear
-   message.
-7. **Coherence out of range.** $\gamma > 1$ fails.
-8. **Non-PSD coherence matrix.** A matrix with a negative eigenvalue fails.
-9. **Missing damping.** A run without damping fails.
-10. **Missing modal stress.** A stress request without modal stress fails.
-11. **Missing static stress.** `*RESVEC, STRESS=YES` without static fields fails.
-12. **Empty element set.** A PSD curve on an empty set fails.
-13. **Unsupported component.** An unknown output component fails.
-14. **Unit inconsistency.** `MM` with `KG` and `N` is detected as inconsistent or
-    converted with an explicit report.
-15. **Include cycle.** A cycle fails with the include stack.
-16. **Continuation.** A continued keyword line parses identically to the same line
-    written without continuation.
-17. **Quoting.** A quoted name with a comma survives parsing.
-18. **Direction vector.** A zero-length direction vector fails.
-19. **Arbitrary direction.** An arbitrary direction excitation equals the linear
-    combination of the axis excitations with the same spectra.
-
----
-
-## 30. References
+## 18. References
 
 1. CalculiX CrunchiX User's Manual, `*FREQUENCY`, `*NODE FILE`, `*EL FILE`,
    `STORAGE`, `SOLVER=MATRIXSTORAGE`, `.eig`, `.frd`, `.dat`, `*BOUNDARY`,
