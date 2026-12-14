@@ -14,6 +14,7 @@ options, logging, performance tuning, or software architecture.
 
 | Document | Purpose |
 |---|---|
+| [00_solver_overview.md](00_solver_overview.md) | Readable end-to-end overview: inputs, flow, step-by-step formulas with symbol tables, and outputs. Start here. |
 | [01_modal_basis_and_resvec.md](01_modal_basis_and_resvec.md) | Generalized eigenvalue problem, mass normalization, participation factors, effective mass, damping, truncation, residual vectors, and RESVEC. |
 | [02_random_vibration_and_psd.md](02_random_vibration_and_psd.md) | Stationary random processes, one-sided PSD, base excitation, transfer functions, multi-directional inputs, response PSD, RMS, interpolation, integration, and peak factor. |
 | [03_mode_combination_and_psdcom.md](03_mode_combination_and_psdcom.md) | Modal covariance, direct integration, CQC/SRSS/ABS, PSDCOM, significance, cut analysis, covariance factorization, and block processing. |
@@ -21,9 +22,10 @@ options, logging, performance tuning, or software architecture.
 | [05_units_and_conventions.md](05_units_and_conventions.md) | Notation, generic unit symbols, `g`, one-sided PSD, frequency conversion, real covariance, sign conventions, 1σ versus RMS, and static-field unit bridge. |
 | [06_calculix_interface_and_control_deck.md](06_calculix_interface_and_control_deck.md) | Read-only CalculiX files, `.dat`, `.frd`, `.eig`, `.sti`/`.mas`/`.dof`, the model-deck subset, and what the PSD control deck must express. |
 
-A reader who wants the shortest path to the core result reads documents 01, 02, 03,
-and 04 in that order. Document 05 defines the conventions used by all four. Document 06
-defines the external interfaces.
+A reader who wants a readable end-to-end overview starts with document 00. The shortest
+path to the core mathematics then reads documents 01, 02, 03, and 04 in that order.
+Document 05 defines the conventions used by all four. Document 06 defines the external
+interfaces.
 
 ---
 
