@@ -187,7 +187,8 @@ quadrature and peak refinement, the cost is manageable, but it is not negligible
 
 - Build a frequency grid that contains all PSD breakpoints and resonance regions.
 - Integrate each mode pair with adaptive quadrature.
-- Use closed-form or CQC approximations only as a cross-check.
+- Do not replace the direct integration by a closed-form approximation unless the user
+  selects a comparison method (Section 3).
 - Compute the upper triangle and mirror it.
 - Report the integration error estimate and the number of function evaluations.
 
@@ -207,9 +208,9 @@ compared with the full-field block multiplication.
 
 ## 3. CQC, SRSS, and ABS
 
-These methods are documented for comparison and verification. They are not the default
-combination path. Implementation may follow after the direct covariance path is
-verified.
+These methods are an alternative combination path. They are selected explicitly, they
+are not the default, and they produce the same output quantities as the direct covariance
+path: component covariances, 1σ values, the RMS magnitude, and the RMS von Mises.
 
 ### 3.1 CQC correlation
 
@@ -217,7 +218,7 @@ For proportional damping and a smooth input spectrum, the complete quadratic
 combination uses the correlation coefficient
 
 $$
-\rho_{ij} =
+\rho^{\mathrm{CQC}}_{ij} =
 \frac{
 8\sqrt{\zeta_i\zeta_j}
 \left(\zeta_i+r\zeta_j\right)r^{3/2}
@@ -238,57 +239,116 @@ $$
 \sigma^2 =
 \sum_{i=1}^{n_m}
 \sum_{j=1}^{n_m}
-a_i a_j \rho_{ij}\sigma_i\sigma_j,
+b_i b_j \rho^{\mathrm{CQC}}_{ij}\sigma_i\sigma_j,
 $$
 
-where $a_i$ is the response influence coefficient of mode $i$ and $\sigma_i$ is the
-modal response standard deviation.
+where $b_i$ is the basis value of mode $i$ for the requested response and $\sigma_i$ is
+the standard deviation of the modal coordinate.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $\rho_{ij}$ | CQC correlation coefficient between modes $i$ and $j$ | – |
+| $\rho^{\mathrm{CQC}}_{ij}$ | CQC correlation coefficient between modes $i$ and $j$ | – |
 | $r$ | Frequency ratio, $r = \omega_j/\omega_i$ | – |
 | $\zeta_i,\zeta_j$ | Damping ratios of modes $i$ and $j$ | – |
-| $a_i$ | Response influence coefficient of mode $i$ | `[y]/(√[M]·[L])` |
-| $\sigma_i$ | Standard deviation of the modal response of mode $i$ | `[y]` |
+| $b_i$ | Basis value of mode $i$ for the requested response | `[y]/(√[M]·[L])` |
+| $\sigma_i$ | Standard deviation of the modal coordinate $q_i$, $\sigma_i=\sqrt{C_{q_iq_i}}$ | `√[M]·[L]` |
 | $\sigma^2$ | Combined response variance | `[y]²` |
 
-For $i = j$, $\rho_{ii} = 1$. For well-separated modes, $\rho_{ij} \to 0$.
+For $i = j$, $\rho^{\mathrm{CQC}}_{ii} = 1$. For well-separated modes,
+$\rho^{\mathrm{CQC}}_{ij} \to 0$.
 
 ### 3.2 SRSS
 
 The square-root-of-sum-of-squares combination assumes uncorrelated modal responses:
 
 $$
-\rho_{ij} = \delta_{ij},
+\rho^{\mathrm{SRSS}}_{ij} = \delta_{ij},
 \qquad
-\sigma^2 = \sum_{i=1}^{n_m} a_i^2\sigma_i^2.
+\sigma^2 = \sum_{i=1}^{n_m} b_i^2\sigma_i^2.
 $$
 
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\rho^{\mathrm{SRSS}}_{ij}$ | SRSS correlation coefficient | – |
+| $\delta_{ij}$ | Kronecker delta | – |
+| $\sigma^2$ | Combined response variance | `[y]²` |
+
 SRSS is exact only when the modal responses are uncorrelated. For well-separated modes
-it is a useful verification option; for closely spaced modes it can underpredict the
-response because the correlation is not zero.
+it is a useful alternative; for closely spaced modes it can underpredict the response
+because the correlation is not zero.
 
 ### 3.3 ABS
 
-The absolute-sum combination assumes full correlation:
+The ABS method assumes full correlation:
 
 $$
-\rho_{ij} = 1,
+\rho^{\mathrm{ABS}}_{ij} = 1,
 \qquad
-\sigma = \sum_{i=1}^{n_m} \lvert a_i\rvert\sigma_i.
+\sigma^2 = \left(\sum_{i=1}^{n_m}b_i\sigma_i\right)^2.
 $$
 
-ABS is an upper bound and is not a statistical result. It is provided for comparison
-and for conservative screening, not as the default.
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\rho^{\mathrm{ABS}}_{ij}$ | ABS correlation coefficient, equal to one | – |
+| $\sigma^2$ | Combined response variance | `[y]²` |
 
-### 3.4 Relationship to PSDCOM
+Full correlation is a model: every modal contribution reaches its extreme at the same
+instant with the sign of its mode. The signed sum is what the covariance formulas return
+for $\rho^{\mathrm{ABS}}_{ij}=1$.
+
+The classical absolute sum ignores those signs and adds the magnitudes:
+
+$$
+\sigma_{\mathrm{abs}} = \sum_{i=1}^{n_m}\lvert b_i\rvert\sigma_i.
+$$
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\sigma_{\mathrm{abs}}$ | Absolute sum of the modal contributions | `[y]` |
+
+It is a conservative screening value, it is not a statistical result, and it is reported
+separately in the run summary. It is not the diagonal of the ABS covariance.
+
+### 3.4 Fields from a comparison method
+
+A comparison method does not integrate the mode pairs, so it does not form the full
+covariance matrix. It forms the component covariance at one point directly, using the
+coefficient of the selected method from Sections 3.1 to 3.3:
+
+$$
+C^{\rho}_{uv}(p) =
+\sum_{i=1}^{n_m}\sum_{j=1}^{n_m}
+b_{u,i}(p) b_{v,j}(p) \rho_{ij} \sigma_i \sigma_j.
+$$
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $C^{\rho}_{uv}(p)$ | Component covariance at point $p$ under the selected method | `[y]²` |
+| $b_{u,i}(p)$ | Basis value of mode $i$ for component $u$ at point $p$ | `[y]/(√[M]·[L])` |
+| $\sigma_i$ | Standard deviation of the modal coordinate $q_i$ | `√[M]·[L]` |
+| $u,v$ | Two components at the same point | – |
+
+Here $\rho_{ij}$ is $\rho^{\mathrm{CQC}}_{ij}$, $\rho^{\mathrm{SRSS}}_{ij}$, or
+$\rho^{\mathrm{ABS}}_{ij}$, depending on the selected method.
+
+The correlation coefficient $\rho_{ij}$ is a correlation matrix, so it is positive
+semidefinite and $C^{\rho}_{uv}(p)$ is one too: it is the Gram matrix of the vectors with
+entries $b_{u,i}(p)\sigma_i$ under that correlation. It replaces $\mathbf C_u$ and
+$\mathbf C_\sigma$ whenever a comparison method is selected. The 1σ values, the RMS
+magnitude, and the RMS von Mises are then obtained from it with the formulas of document
+04, so the output is the same as for the direct covariance path.
+
+The comparison methods use the retained mode set and the modal coordinates only. They are
+not combined with residual vectors, because the residual static coordinate has no damping
+and no correlation coefficient. A run that requests both is rejected.
+
+### 3.5 Relationship to PSDCOM
 
 PSDCOM is not a different correlation formula. It computes the covariance terms from
 the actual PSD and then truncates terms whose significance is below a threshold. CQC,
-SRSS, and ABS are approximations to the correlation structure. RandoliX uses the
-direct PSD covariance for PSDCOM and reserves CQC/SRSS/ABS for explicit user requests
-or verification.
+SRSS, and ABS replace the covariance terms by analytic correlation coefficients. RandoliX
+uses the direct PSD covariance for PSDCOM and reserves CQC/SRSS/ABS for explicit user
+requests; the two routes produce the same output format.
 
 ---
 

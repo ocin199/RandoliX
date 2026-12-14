@@ -669,6 +669,9 @@ residuals. A separate static field per arbitrary direction is not required.
 
 ### 14.8 Combination controls
 
+- The combination method: the exact PSD covariance (default), CQC, SRSS, or ABS.
+  A comparison method uses the modal variances only and cannot be combined with residual
+  correction.
 - A significance threshold, a mode limit, and a modal force type.
 - The significance threshold applies to the dynamic modal covariance terms and
   identifies the significant pairs and modes.

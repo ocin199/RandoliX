@@ -116,7 +116,9 @@ $$
 $$
 
 where $\mathbf A_u(p)$ is $3 \times n_z$, $\mathbf C_z$ is the generalized covariance
-matrix from document 03, and $\mathbf C_u(p)$ is $3 \times 3$.
+matrix from document 03, and $\mathbf C_u(p)$ is $3 \times 3$. When a comparison method
+is selected, the entries of $\mathbf C_u(p)$ are assembled with the correlation
+coefficients of document 03, Section 3.4, instead of with $\mathbf C_z$.
 
 The diagonal entries are the component variances:
 
@@ -286,7 +288,8 @@ $$
 $$
 
 Here $\mathbf A_\sigma(p)$ is $6\times n_z$ and $\mathbf C_z$ is the
-$n_z\times n_z$ generalized covariance matrix from document 03.
+$n_z\times n_z$ generalized covariance matrix from document 03. When a comparison method
+is selected, the entries are assembled as in document 03, Section 3.4.
 
 $\mathbf C_\sigma$ is a $6 \times 6$ real symmetric matrix:
 

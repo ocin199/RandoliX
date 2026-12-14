@@ -688,8 +688,8 @@ half-power bandwidth of both modes.
 ### 8.4 Closed-form fallbacks
 
 For a white PSD and well-separated modes, the CQC correlation formula from document 03
-may be used as a cross-check. It is not the primary method when the input spectrum is
-arbitrary.
+may be selected as an alternative combination path. It is not the primary method when
+the input spectrum is arbitrary.
 
 ### 8.5 Integration limits
 

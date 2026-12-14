@@ -88,14 +88,18 @@ the resulting small covariance matrix gives the 1σ components, and its trace gi
 RMS magnitude and the RMS von Mises stress. For selected nodes the same transfer
 functions are evaluated frequency by frequency to write PSD curves.
 
+Instead of integrating every mode pair, the user may select CQC, SRSS, or ABS. The
+covariance entries are then replaced by analytic correlation coefficients and only the
+modal variances are integrated. The fields have the same format and the same meaning.
+
 In one line:
 
 ```text
 control deck + CalculiX files
     -> modes, participation factors, damping
     -> transfer functions
-    -> modal covariance by frequency integration
-    -> covariance at nodes and stress points
+    -> modal covariance: frequency integration, or CQC / SRSS / ABS
+    -> component covariance at nodes and stress points
     -> 1-sigma fields, RMS values, PSD curves
     -> files, curves, summary, manifest
 ```
@@ -132,6 +136,7 @@ The control deck must express, at minimum:
 - which correlation exists between the excitations;
 - the frequency band and the integration tolerance;
 - which modes are retained;
+- the combination method: the exact PSD covariance (default), CQC, SRSS, or ABS;
 - whether residual correction is used;
 - which displacement components, stress components, and curves are written.
 
@@ -170,34 +175,64 @@ flowchart TD
     E["eig file or sti mas dof files<br/>K, M, DOF map"] --> V
     F["static frd file<br/>static stress fields per axis"] --> V
     V["Step 1: validate and read<br/>diagnostics name file and line"] -->|invalid| X["Stop"]
-    V --> S2["Step 2: modal input<br/>read f_i, phi_i, sigma_i"]
+    V --> S2["Step 2: modal input<br/>f_i, phi_i, sigma_i"]
     S2 --> S3["Step 3: participation input<br/>Gamma, effective mass, retained fraction"]
     S3 --> S4["Step 4: damping<br/>zeta_i"]
     A -->|PSD tables| S5["Step 5: input PSD<br/>S_kl of f"]
     S4 --> S6["Step 6: transfer functions<br/>H_i of omega"]
     S5 --> S7
     S6 --> S7["Step 7: modal covariance<br/>C_z by numerical integration"]
-    S7 --> S8["Step 8 optional: residual vectors<br/>psi_k and sigma_res,k"]
-    S7 --> S9B["Step 9.1 optional: CQC / SRSS / ABS<br/>modal variances and correlation"]
-    S8 --> S9["Step 9 optional: PSDCOM<br/>significance, mode limit, cut report"]
-    S9 --> S10["Step 10: factorisation<br/>C = L L^T"]
-    S10 --> S11["Step 11: displacement covariance<br/>C_u = A_u C_z A_u^T"]
-    S10 --> S12["Step 12: stress covariance<br/>C_sigma = A_sigma C_z A_sigma^T"]
+    S2 --> S8
+    S3 --> S8
+    E --> S8
+    F --> S8
+    S8["Step 8 optional: residual vectors<br/>psi_k and sigma_res,k"]
+    S7 --> M{"combination method<br/>selected in the control deck"}
+    M -->|exact covariance, default| S10["Step 10: factorisation<br/>C_z = L L^T"]
+    M -->|exact covariance| S9["Step 9 optional: PSDCOM<br/>significance, mode limit, cut report"]
+    M -->|CQC / SRSS / ABS| S9B["Step 9.1 optional: correlation coefficients<br/>rho_ij replaces C_ij"]
+    S9 -.->|truncated factorisation,<br/>optional| S10
+    S9 --> S14
+    S2 --> S9
+    S10 --> S11["Step 11: displacement covariance<br/>C_u at each node"]
+    S10 --> S12["Step 12: stress covariance<br/>C_sigma at each point"]
+    S9B -->|rho-weighted entries| S11
+    S9B -->|rho-weighted entries| S12
+    S2 --> S11
+    S2 --> S12
+    S2 --> S13
+    S8 --> S11
+    S8 --> S12
+    S8 --> S13
+    S5 --> S13["Step 13: PSD curves<br/>S_yy of f and cumulative RMS"]
+    S6 --> S13
     S11 --> R1["1-sigma displacements and RMS magnitude"]
     S12 --> R2["1-sigma stresses and RMS von Mises"]
-    S10 --> S13["Step 13: PSD curves<br/>S_yy of f and cumulative RMS"]
     R1 --> S14["Step 14: outputs<br/>FRD fields, CSV or JSON curves, summary, manifest"]
     R2 --> S14
     S13 --> S14
-    S9B --> S14
 ```
 
-Three paths use the same modes, the same damping, and the same input PSD. The
-**covariance branch** produces full fields at all requested points. The **frequency
-branch** produces curves at selected nodes. The **comparison branch** (CQC, SRSS, ABS)
-produces an independent combined variance for a requested response. The covariance and
-frequency results must agree; the comparison branch is a cross-check with its own
-assumptions.
+The graph has one modal basis and three routes through it.
+
+- The **exact route** (Steps 7 and 10 to 12) integrates the input spectrum into
+  $\mathbf C_z$ and maps that matrix to the requested points. It is the default.
+- The **comparison route** (Step 9.1) replaces the off-diagonal covariance entries by an
+  analytic correlation coefficient and assembles the same component covariances at the
+  same points. It is selected explicitly with CQC, SRSS, or ABS.
+- The **frequency route** (Step 13) evaluates the transfer functions directly and writes
+  the PSD curves. It is available with either combination method.
+
+Both combination routes end in the same two result nodes, so they produce the same output
+quantities: 1σ components, the RMS magnitude, and the RMS von Mises. The user selects the
+method per run. A comparison method needs only the modal variances, so the solver does not
+build the full covariance matrix in that case.
+
+Step 9 (PSDCOM) belongs to the exact route. It reports the truncation and, only if
+requested, supplies a truncated matrix to Step 10; the default is to factor the full
+matrix. The comparison route uses the retained mode set of Step 3 and does not use the
+PSDCOM cut. The comparison route covers the modal coordinates only, so it cannot be
+combined with residual correction.
 
 ---
 
@@ -867,13 +902,29 @@ where that basis is unavailable.
 
 #### 5.9.1 Comparison methods (optional)
 
-Three classical combinations are available as an explicit alternative to the full
-covariance path. They are optional, and they are not the default.
+Three classical combinations replace the integrated off-diagonal covariance by an
+analytic correlation coefficient. They are not the default, and they are selected
+explicitly. A comparison method produces the same output quantities as the exact route,
+so the result nodes and the output format are identical.
+
+The methods use only the diagonal of the covariance of Step 7, the modal variance:
+
+$$
+\sigma_i = \sqrt{C_{q_iq_i}}.
+$$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\sigma_i$ | Standard deviation of the modal coordinate $q_i$ | `√[M]·[L]` | scalar |
+| $C_{q_iq_i}$ | Diagonal entry of $\mathbf C_z$ | `[q_i q_i]` | scalar |
+
+**Valid when.** Mode $i$ is retained. Only the diagonal entries are integrated when a
+comparison method is selected; the off-diagonal pairs are not.
 
 The CQC correlation coefficient is
 
 $$
-\rho_{ij} =
+\rho^{\mathrm{CQC}}_{ij} =
 \frac{
 8\sqrt{\zeta_i\zeta_j}\left(\zeta_i+r\zeta_j\right)r^{3/2}
 }{
@@ -889,40 +940,76 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\rho_{ij}$ | CQC correlation coefficient between modes $i$ and $j$ | – | scalar |
+| $\rho^{\mathrm{CQC}}_{ij}$ | CQC correlation coefficient between modes $i$ and $j$ | – | scalar |
 | $r$ | Frequency ratio, $r=\omega_j/\omega_i$ | – | scalar |
 
 **Valid when.** Proportional damping and a smooth input spectrum. For $i=j$ the
-coefficient is one; for well-separated modes it tends to zero.
+coefficient $\rho^{\mathrm{CQC}}_{ii}$ is one; for well-separated modes it tends to zero.
 
-The combined variance is
-
-$$
-\sigma^2 = \sum_{i=1}^{n_m}\sum_{j=1}^{n_m}a_ia_j\rho_{ij}\sigma_i\sigma_j.
-$$
-
-| Symbol | Meaning | Unit | Dimension |
-|---|---|---|---|
-| $a_i$ | Response influence coefficient of mode $i$ | `[y]/(√[M]·[L])` | scalar |
-| $\sigma_i$ | Standard deviation of the modal response of mode $i$ | `[y]` | scalar |
-| $\sigma^2$ | Combined response variance | `[y]²` | scalar |
-
-**Valid when.** The modal standard deviations are known for the same response quantity.
-
-SRSS and ABS are the special cases $\rho_{ij}=\delta_{ij}$ and $\rho_{ij}=1$:
+The three methods differ only in the correlation coefficient:
 
 $$
-\sigma^2 = \sum_{i=1}^{n_m}a_i^2\sigma_i^2,
-\qquad
-\sigma = \sum_{i=1}^{n_m}\lvert a_i\rvert\sigma_i.
+\rho_{ij} =
+\begin{cases}
+\rho^{\mathrm{CQC}}_{ij} & \mathrm{CQC}, \\
+\delta_{ij} & \mathrm{SRSS}, \\
+1 & \mathrm{ABS}.
+\end{cases}
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
+| $\rho_{ij}$ | Correlation coefficient of the selected method | – | scalar |
 | $\delta_{ij}$ | Kronecker delta | – | scalar |
 
-**Valid when.** SRSS assumes uncorrelated modes and is exact only then. ABS is a
-conservative upper bound, not a statistical result.
+**Valid when.** SRSS assumes uncorrelated modal responses and is exact only then. ABS
+assumes that every modal contribution reaches its extreme at the same instant with the
+sign of its mode shape; it is a model, not a bound.
+
+The correlation coefficient replaces the frequency integral. The component covariance at
+a point follows from it directly:
+
+$$
+C^{\rho}_{uv}(p) =
+\sum_{i=1}^{n_m}\sum_{j=1}^{n_m}
+b_{u,i}(p) b_{v,j}(p) \rho_{ij} \sigma_i \sigma_j.
+$$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $C^{\rho}_{uv}(p)$ | Component covariance at point $p$ under the selected method | `[y]²` | scalar |
+| $b_{u,i}(p)$ | Basis value of mode $i$ for component $u$ at point $p$ | `[y]/(√[M]·[L])` | scalar |
+| $u,v$ | Two components of the same response quantity at the same point | – | – |
+
+**Valid when.** $b_{u,i}$ is $\phi_{i,u}(p)$ for a displacement component and
+$\sigma_{i,u}(p)$ for a stress component. The diagonal $u=v$ is the variance of one
+component; the matrix is assembled only for the requested components.
+
+The absolute sum of the component envelopes is a separate screening value:
+
+$$
+\sigma_{u,\mathrm{abs}}(p) = \sum_{i=1}^{n_m}\lvert b_{u,i}(p)\rvert\sigma_i.
+$$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\sigma_{u,\mathrm{abs}}(p)$ | Absolute sum of the modal contributions of component $u$ | `[y]` | scalar |
+
+**Valid when.** It is reported in the summary and is not the diagonal of
+$\mathbf C^{\rho}$. It ignores the sign of each modal contribution, so it is a
+conservative screening value but not a statistical result.
+
+The rest of the calculation is unchanged. Steps 11 and 12 assemble $\mathbf C_u$ and
+$\mathbf C_\sigma$ from $\mathbf C^{\rho}$ instead of $\mathbf C_z$, and the 1σ values,
+the RMS magnitude, and the RMS von Mises follow from the same formulas.
+
+The comparison route is restricted:
+
+- it uses the retained mode set of Step 3, not the PSDCOM cut of Step 9;
+- it covers the modal coordinates only, so it cannot be combined with residual
+  correction; that combination is an input error;
+- PSD curves of Step 13 are still produced, but their integral is compared with the
+  variance of the selected method, not with a covariance matrix.
 
 ### 5.10 Step 10 — Factorisation and response covariance
 
@@ -1010,6 +1097,9 @@ $$
 | $\mathbf C_u(p)$ | Displacement covariance at node $p$ | `[L]²` | $3\times 3$ |
 
 **Valid when.** All columns use the same generalized coordinate ordering.
+
+With a comparison method the residual columns are absent and the entries come from
+Section 5.9.1 instead of from $\mathbf C_z$. The extraction below is unchanged.
 
 The 1σ components are the square roots of the diagonal:
 
@@ -1146,6 +1236,9 @@ $$
 | $\mathbf C_\sigma(p)$ | Stress covariance at node $p$ | `[S]²` | $6\times 6$ |
 
 **Valid when.** The same generalized coordinate ordering is used.
+
+With a comparison method the residual columns are absent and the entries come from
+Section 5.9.1 instead of from $\mathbf C_z$. The von Mises result below is unchanged.
 
 The 1σ components are the square roots of its diagonal:
 
@@ -1376,6 +1469,10 @@ $$
 **Valid when.** The same residual treatment is used in both paths. The solver reports the
 deviation together with the integration error.
 
+With a comparison method the reference variance is the one of Section 5.9.1. The
+deviation then measures the approximation error of the correlation coefficient, not an
+integration error, and is reported as such.
+
 A peak factor may be requested as a separate scalar summary:
 
 $$
@@ -1419,7 +1516,7 @@ code. It therefore carries:
 - the component name and whether it is 1σ or RMS;
 - the node or element set scope;
 - the frequency grid for curves;
-- the modal basis identifier and the combination settings;
+- the modal basis identifier and the combination method, including its settings;
 - the residual correction status;
 - the software version.
 
@@ -1448,9 +1545,10 @@ allowed, because downstream tools rely on the identity.
 | Residual vector | $\boldsymbol\psi_k=-\mathbf K^{-1}\mathbf M\mathbf r_k+\sum_i\boldsymbol\phi_i\Gamma_i^k/\omega_i^2$ | `[T]²` |
 | Residual stress | $\boldsymbol\sigma_{\mathrm{res},k}=\boldsymbol\sigma_{\mathrm{st},k}+\sum_i\boldsymbol\sigma_i\Gamma_i^k/\omega_i^2$ | `[S]/[A]` |
 | Significance | $s_{ij}=\lvert C_{ij}\rvert/\max_{k,l}\lvert C_{kl}\rvert$ | – |
-| CQC variance | $\sigma^2=\sum_i\sum_j a_ia_j\rho_{ij}\sigma_i\sigma_j$ | `[y]²` |
-| SRSS variance | $\sigma^2=\sum_i a_i^2\sigma_i^2$ | `[y]²` |
-| ABS sum | $\sigma=\sum_i\lvert a_i\rvert\sigma_i$ | `[y]` |
+| CQC covariance | $\sigma^2=\sum_i\sum_j b_ib_j\rho_{ij}\sigma_i\sigma_j$ | `[y]²` |
+| SRSS covariance | $\sigma^2=\sum_i b_i^2\sigma_i^2$ | `[y]²` |
+| ABS covariance | $\sigma^2=\left(\sum_i b_i\sigma_i\right)^2$ | `[y]²` |
+| Absolute sum, screening only | $\sigma_{\mathrm{abs}}=\sum_i\lvert b_i\rvert\sigma_i$ | `[y]` |
 | Covariance factor | $\mathbf C_z=\mathbf L\mathbf L^T$ | – |
 | Response covariance | $\mathbf C_y=\mathbf A\mathbf C_z\mathbf A^T$ | `[y]²` |
 | Displacement 1σ | $u_{x,1\sigma}=\sqrt{C_{u,xx}}$ | `[L]` |
@@ -1478,6 +1576,8 @@ allowed, because downstream tools rely on the identity.
 - It does not silently average duplicate nodal stress values.
 - It does not support complex modes or non-proportional damping.
 - It does not support multi-support excitation with independent support groups.
+- It does not combine a comparison method with residual correction, because the
+  correlation coefficients cover the modal coordinates only.
 - It does not write a von Mises PSD curve.
 
 ---
