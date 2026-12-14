@@ -28,10 +28,10 @@ An output that is not requested is not computed and not written.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $u_{x,1\sigma}$ | 1σ displacement in global $x$ | model length |
-| $u_{y,1\sigma}$ | 1σ displacement in global $y$ | model length |
-| $u_{z,1\sigma}$ | 1σ displacement in global $z$ | model length |
-| $u_{\mathrm{mag,rms}}$ | RMS displacement magnitude | model length |
+| $u_{x,1\sigma}$ | 1σ displacement in global $x$ | `[L]` |
+| $u_{y,1\sigma}$ | 1σ displacement in global $y$ | `[L]` |
+| $u_{z,1\sigma}$ | 1σ displacement in global $z$ | `[L]` |
+| $u_{\mathrm{mag,rms}}$ | RMS displacement magnitude | `[L]` |
 
 The displacement components are zero-mean Gaussian, so their 1σ value is also their
 RMS value. The magnitude is different: it is the RMS of a non-negative quantity. It is
@@ -52,13 +52,13 @@ must be labelled as an RMS value, not as 1σ.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $\sigma_{xx,1\sigma}$ | 1σ normal stress $\sigma_{xx}$ | model stress |
-| $\sigma_{yy,1\sigma}$ | 1σ normal stress $\sigma_{yy}$ | model stress |
-| $\sigma_{zz,1\sigma}$ | 1σ normal stress $\sigma_{zz}$ | model stress |
-| $\tau_{xy,1\sigma}$ | 1σ shear stress $\tau_{xy}$ | model stress |
-| $\tau_{yz,1\sigma}$ | 1σ shear stress $\tau_{yz}$ | model stress |
-| $\tau_{zx,1\sigma}$ | 1σ shear stress $\tau_{zx}$ | model stress |
-| $\sigma_{\mathrm{vm,RMS}}$ | RMS von Mises stress | model stress |
+| $\sigma_{xx,1\sigma}$ | 1σ normal stress $\sigma_{xx}$ | `[S]` |
+| $\sigma_{yy,1\sigma}$ | 1σ normal stress $\sigma_{yy}$ | `[S]` |
+| $\sigma_{zz,1\sigma}$ | 1σ normal stress $\sigma_{zz}$ | `[S]` |
+| $\tau_{xy,1\sigma}$ | 1σ shear stress $\tau_{xy}$ | `[S]` |
+| $\tau_{yz,1\sigma}$ | 1σ shear stress $\tau_{yz}$ | `[S]` |
+| $\tau_{zx,1\sigma}$ | 1σ shear stress $\tau_{zx}$ | `[S]` |
+| $\sigma_{\mathrm{vm,RMS}}$ | RMS von Mises stress | `[S]` |
 
 All component values are positive standard deviations. A shear component's 1σ value
 does not carry a sign; the sign of a zero-mean Gaussian shear stress is not defined by
@@ -157,9 +157,9 @@ circular frequency.
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf S_{vv}(p,\omega)$ | Velocity cross-spectral matrix at point $p$ | $(\mathrm{m/s})^2/(\mathrm{rad/s})$ | $3\times 3$ |
-| $\mathbf S_{uu,\mathrm{dyn}}(p,\omega)$ | Dynamic displacement cross-spectral matrix | $\mathrm{m}^2/(\mathrm{rad/s})$ | $3\times 3$ |
-| $\omega$ | Excitation circular frequency | rad/s | scalar |
+| $\mathbf S_{vv}(p,\omega)$ | Velocity cross-spectral matrix at point $p$ | `([L]/[T])²/[f]` | $3\times 3$ |
+| $\mathbf S_{uu,\mathrm{dyn}}(p,\omega)$ | Dynamic displacement cross-spectral matrix | `[L]²/[f]` | $3\times 3$ |
+| $\omega$ | Excitation circular frequency | `1/[T]` | scalar |
 
 The velocity covariance is the integral of $\mathbf S_{vv}$ over frequency. It is not
 obtained by multiplying the integrated displacement covariance by a single frequency.
@@ -530,7 +530,7 @@ for a single input, with the sign convention of document 01. For multiple inputs
 the input transfer vector as in document 02. Here $c$ is the selected stress component,
 $\sigma_{i,c}$ is the modal stress of mode $i$ in that component, $\Gamma_i$ is the
 participation factor for the single input, and $\sigma_{\mathrm{res},c}$ is the residual
-stress component. The result has unit stress squared per Hz.
+stress component. The result has unit `[S]²/[f]`.
 
 The cumulative RMS is
 

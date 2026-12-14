@@ -148,18 +148,21 @@ door that lets production code depend on test code.
 
 ## 6. Numerical conventions
 
-- Internal computation uses **SI** unless a conversion boundary is explicitly
-  documented.
+- Internal computation uses one **consistent model unit system**, declared by the input
+  deck and expressed with the generic symbols `[L]`, `[M]`, `[T]`. The solver does not
+  convert to SI; results are written in the declared system.
 - Internal floating-point type is `double` unless a documented memory trade-off
   explicitly allows `float` for cached modal data.
-- Frequencies are stored in **Hz** at user boundaries and converted to angular
+- Frequencies are stored in `[f]` at user boundaries and converted to angular
   frequency with `ω = 2πf` inside the mathematics.
-- Gravity constant: `g = 9.80665 m/s²`.
+- Gravity is the only physical constant. Standard gravity `g` is expressed in the model
+  length and time units: `9.80665` for `(m, s)`, `9806.65` for `(mm, s)`, `386.0886`
+  for `(in, s)`.
 - PSD input is one-sided and defined for `f ≥ 0`.
 - Input acceleration PSD is expressed in **g²/Hz**. Physical acceleration PSD is
-  obtained by multiplying by `g²`.
-- If the model uses millimetres, the corresponding acceleration conversion is
-  `(9806.65 mm/s²)²`, not `9.80665²`.
+  obtained by multiplying by `g²`, with `g` in model units.
+- A model in millimetres therefore uses `(9806.65 mm/s²)²`, not `9.80665²`; the factor
+  follows from the model length unit, not from a fixed SI constant.
 - Displacements, stresses, and accelerations are zero-mean stationary Gaussian
   processes unless a document explicitly states otherwise.
 - Component fields are reported as **1σ** values. Derived non-negative quantities

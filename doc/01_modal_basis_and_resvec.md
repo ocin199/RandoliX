@@ -40,15 +40,15 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf M$ | Constrained global mass matrix | kg | $n_{dof}\times n_{dof}$ |
-| $\mathbf K$ | Constrained global stiffness matrix | N/m | $n_{dof}\times n_{dof}$ |
-| $\mathbf u(t)$ | Displacement vector of the active degrees of freedom | m | $n_{dof}\times 1$ |
-| $\boldsymbol\phi_i$ | Eigenvector (mode shape) of mode $i$ | 1/√kg | $n_{dof}\times 1$ |
-| $\mathbf x$ | Position (spatial coordinate) | m | $3\times 1$ |
-| $\omega_i$ | Undamped circular frequency | rad/s | scalar |
-| $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | Hz | scalar |
-| $\lambda_i$ | Eigenvalue, $\lambda_i = \omega_i^2$ | $(\mathrm{rad/s})^2$ | scalar |
-| $t$ | Time | s | scalar |
+| $\mathbf M$ | Constrained global mass matrix | `[M]` | $n_{dof}\times n_{dof}$ |
+| $\mathbf K$ | Constrained global stiffness matrix | `[M]/[T]²` | $n_{dof}\times n_{dof}$ |
+| $\mathbf u(t)$ | Displacement vector of the active degrees of freedom | `[L]` | $n_{dof}\times 1$ |
+| $\boldsymbol\phi_i$ | Eigenvector (mode shape) of mode $i$ | `1/√[M]` | $n_{dof}\times 1$ |
+| $\mathbf x$ | Position (spatial coordinate) | `[L]` | $3\times 1$ |
+| $\omega_i$ | Undamped circular frequency | `1/[T]` | scalar |
+| $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | `1/[T]` | scalar |
+| $\lambda_i$ | Eigenvalue, $\lambda_i = \omega_i^2$ | `1/[T]²` | scalar |
+| $t$ | Time | `[T]` | scalar |
 | $i$ | Imaginary unit, $i^2 = -1$ | – | scalar |
 | $\delta_{ij}$ | Kronecker delta, one for $i = j$ and zero otherwise | – | scalar |
 | $\mathbf I$ | Identity matrix | – | $n_m\times n_m$ |
@@ -111,10 +111,10 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf D$ | Material (constitutive) matrix | Pa | $6\times 6$ |
-| $\mathbf B$ | Strain-displacement matrix at the stress point | 1/m | $6\times n_{dof}$ |
-| $\boldsymbol\sigma_i$ | Modal stress vector of mode $i$ | Pa | $6\times 1$ |
-| $\mathbf D\mathbf B$ | Stress-displacement operator | Pa/m | $6\times n_{dof}$ |
+| $\mathbf D$ | Material (constitutive) matrix | `[S]` | $6\times 6$ |
+| $\mathbf B$ | Strain-displacement matrix at the stress point | `1/[L]` | $6\times n_{dof}$ |
+| $\boldsymbol\sigma_i$ | Modal stress vector of mode $i$ | `[S]` | $6\times 1$ |
+| $\mathbf D\mathbf B$ | Stress-displacement operator | `[S]/[L]` | $6\times n_{dof}$ |
 
 There is no separate stress normalization. If $\boldsymbol\phi_i$ is scaled by $c$,
 then $\boldsymbol\sigma_i$ is scaled by $c$. The physical product
@@ -176,13 +176,13 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf q(t)$ | Vector of modal coordinates | √kg·m | $n_m\times 1$ |
-| $\mathbf f(t)$ | External force vector on the active DOF | N | $n_{dof}\times 1$ |
-| $\mathbf C$ | Viscous damping matrix | N·s/m | $n_{dof}\times n_{dof}$ |
-| $\boldsymbol\Omega^2$ | Diagonal matrix of squared circular frequencies | $(\mathrm{rad/s})^2$ | $n_m\times n_m$ |
+| $\mathbf q(t)$ | Vector of modal coordinates | `√[M]·[L]` | $n_m\times 1$ |
+| $\mathbf f(t)$ | External force vector on the active DOF | `[F]` | $n_{dof}\times 1$ |
+| $\mathbf C$ | Viscous damping matrix | `[M]/[T]` | $n_{dof}\times n_{dof}$ |
+| $\boldsymbol\Omega^2$ | Diagonal matrix of squared circular frequencies | `1/[T]²` | $n_m\times n_m$ |
 | $\zeta_i$ | Modal damping ratio of mode $i$ | – | scalar |
-| $q_i(t)$ | Modal coordinate of mode $i$ | √kg·m | scalar |
-| $p_i(t)$ | Modal force of mode $i$ | N/√kg | scalar |
+| $q_i(t)$ | Modal coordinate of mode $i$ | `√[M]·[L]` | scalar |
+| $p_i(t)$ | Modal force of mode $i$ | `[F]/√[M]` | scalar |
 
 ---
 
@@ -213,7 +213,7 @@ $$
 |---|---|---|---|
 | $\mathbf n$ | Unit direction vector | – | $3\times 1$ |
 | $n_x,n_y,n_z$ | Direction cosines of $\mathbf n$ | – | scalar |
-| $\mathbf r_n$ | Influence vector for direction $\mathbf n$ | – for translation, m for rotation | $n_{dof}\times 1$ |
+| $\mathbf r_n$ | Influence vector for direction $\mathbf n$ | – for translation, `[L]` for rotation | $n_{dof}\times 1$ |
 
 The same linearity holds for every quantity derived linearly from the influence
 vector, in particular the participation factor, the residual vector, and the residual
@@ -230,10 +230,10 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\Gamma_i^{k}$ | Participation factor of mode $i$ for influence vector $k$ | √kg for translation, √kg·m for rotation | scalar |
-| $\mathbf r_k$ | Influence vector | – for translation, m for rotation | $n_{dof}\times 1$ |
-| $\mathbf M$ | Mass matrix | kg | $n_{dof}\times n_{dof}$ |
-| $\boldsymbol\phi_i$ | Mass-normalized mode shape of mode $i$ | 1/√kg | $n_{dof}\times 1$ |
+| $\Gamma_i^{k}$ | Participation factor of mode $i$ for influence vector $k$ | `√[M]` for translation, `√[M]·[L]` for rotation | scalar |
+| $\mathbf r_k$ | Influence vector | – for translation, `[L]` for rotation | $n_{dof}\times 1$ |
+| $\mathbf M$ | Mass matrix | `[M]` | $n_{dof}\times n_{dof}$ |
+| $\boldsymbol\phi_i$ | Mass-normalized mode shape of mode $i$ | `1/√[M]` | $n_{dof}\times 1$ |
 
 Because $\boldsymbol\phi_i$ is mass-normalized,
 $\boldsymbol\phi_i^{T}\mathbf M\boldsymbol\phi_i = 1$, and $\Gamma_i^{k}$ has units of
@@ -281,8 +281,8 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $m_{\mathrm{eff},i}^k$ | Effective modal mass of mode $i$ for direction $k$ | kg | scalar |
-| $m_{\mathrm{tot}}^k$ | Generalized mass of the influence vector $\mathbf r_k$ | kg | scalar |
+| $m_{\mathrm{eff},i}^k$ | Effective modal mass of mode $i$ for direction $k$ | `[M]` | scalar |
+| $m_{\mathrm{tot}}^k$ | Generalized mass of the influence vector $\mathbf r_k$ | `[M]` | scalar |
 | $\eta^k$ | Retained effective mass fraction for direction $k$ | – | scalar |
 
 For a complete modal basis, the sum over all modes approaches $m_{\mathrm{tot}}$ for
@@ -362,13 +362,13 @@ so the overall sign cancels, but the residual-vector formulas depend on it.
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf u(t)$ | Absolute displacement | m | $n_{dof}\times 1$ |
-| $\mathbf v(t)$ | Displacement relative to the moving base | m | $n_{dof}\times 1$ |
-| $\mathbf r_k$ | Influence vector of direction $k$ | – for translation, m for rotation | $n_{dof}\times 1$ |
-| $d_{g,k}(t)$ | Ground displacement in direction $k$ | m | scalar |
-| $a_{g,k}(t)$ | Ground acceleration in direction $k$ | m/s² | scalar |
-| $\mathbf F_{0,k}$ | Load vector per unit ground acceleration | kg | $n_{dof}\times 1$ |
-| $p_i^k(t)$ | Modal force of mode $i$ from input $k$ | N/√kg | scalar |
+| $\mathbf u(t)$ | Absolute displacement | `[L]` | $n_{dof}\times 1$ |
+| $\mathbf v(t)$ | Displacement relative to the moving base | `[L]` | $n_{dof}\times 1$ |
+| $\mathbf r_k$ | Influence vector of direction $k$ | – for translation, `[L]` for rotation | $n_{dof}\times 1$ |
+| $d_{g,k}(t)$ | Ground displacement in direction $k$ | `[L]` | scalar |
+| $a_{g,k}(t)$ | Ground acceleration in direction $k$ | `[A]` | scalar |
+| $\mathbf F_{0,k}$ | Load vector per unit ground acceleration | `[M]` | $n_{dof}\times 1$ |
+| $p_i^k(t)$ | Modal force of mode $i$ from input $k$ | `[F]/√[M]` | scalar |
 | $n_{\mathrm{in}}$ | Number of simultaneous directional inputs | – | scalar |
 
 ---
@@ -412,10 +412,10 @@ $$
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $\alpha$ | Mass-proportional Rayleigh coefficient | 1/s |
-| $\beta$ | Stiffness-proportional Rayleigh coefficient | s |
+| $\alpha$ | Mass-proportional Rayleigh coefficient | `1/[T]` |
+| $\beta$ | Stiffness-proportional Rayleigh coefficient | `[T]` |
 | $\zeta_i$ | Modal damping ratio of mode $i$ | – |
-| $\omega_i$ | Circular natural frequency of mode $i$ | rad/s |
+| $\omega_i$ | Circular natural frequency of mode $i$ | `1/[T]` |
 
 The 2×2 coefficient matrix is non-singular when $\omega_1 \ne \omega_2$. The
 coefficient vector and the damping-ratio vector are both $2\times 1$.
@@ -498,15 +498,14 @@ $$
 $$
 
 The residual vector is a displacement field per unit ground acceleration. Its unit is
-$\mathrm{m}/(\mathrm{m}/\mathrm{s}^2) = \mathrm{s}^2$ if $\mathbf r_k$ is a unit
-translation and $\mathbf M$ is in kg. Unit handling is defined in
+`[L]/[A] = [T]²` if $\mathbf r_k$ is a unit translation. Unit handling is defined in
 `doc/05_units_and_conventions.md`.
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf u_{\mathrm{stat},k}$ | Full static displacement per unit ground acceleration | s² | $n_{dof}\times 1$ |
-| $\mathbf u_{\mathrm{mod},k}$ | Static displacement represented by the retained modes | s² | $n_{dof}\times 1$ |
-| $\boldsymbol\psi_k$ | Residual vector per unit ground acceleration | s² | $n_{dof}\times 1$ |
+| $\mathbf u_{\mathrm{stat},k}$ | Full static displacement per unit ground acceleration | `[T]²` | $n_{dof}\times 1$ |
+| $\mathbf u_{\mathrm{mod},k}$ | Static displacement represented by the retained modes | `[T]²` | $n_{dof}\times 1$ |
+| $\boldsymbol\psi_k$ | Residual vector per unit ground acceleration | `[T]²` | $n_{dof}\times 1$ |
 
 Because the residual is linear in the influence vector, the residual for an arbitrary
 direction $\mathbf n$ is
@@ -550,7 +549,7 @@ $$
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $H_{\psi,k}(\omega)$ | Transfer function of the residual basis vector | – (dimensionless) |
-| $H_i(\omega)$ | Transfer function of modal coordinate $i$ | s² |
+| $H_i(\omega)$ | Transfer function of modal coordinate $i$ | `[T]²` |
 
 Thus
 
@@ -670,11 +669,11 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\boldsymbol\sigma_{\mathrm{st},k}$ | Static stress field for the load $\mathbf F_{0,k}$ | Pa per unit acceleration | $6\times 1$ per point |
-| $\boldsymbol\sigma_{\mathrm{mod},k}$ | Static stress represented by the retained modes | Pa per unit acceleration | $6\times 1$ per point |
-| $\boldsymbol\sigma_{\mathrm{res},k}$ | Residual stress basis | Pa per unit acceleration | $6\times 1$ per point |
-| $\boldsymbol\sigma_i$ | Modal stress vector of mode $i$ | Pa | $6\times 1$ per point |
-| $a_{\mathrm{ref}}$ | Reference acceleration of the static field | m/s² or g | scalar |
+| $\boldsymbol\sigma_{\mathrm{st},k}$ | Static stress field for the load $\mathbf F_{0,k}$ | `[S]/[A]` | $6\times 1$ per point |
+| $\boldsymbol\sigma_{\mathrm{mod},k}$ | Static stress represented by the retained modes | `[S]/[A]` | $6\times 1$ per point |
+| $\boldsymbol\sigma_{\mathrm{res},k}$ | Residual stress basis | `[S]/[A]` | $6\times 1$ per point |
+| $\boldsymbol\sigma_i$ | Modal stress vector of mode $i$ | `[S]` | $6\times 1$ per point |
+| $a_{\mathrm{ref}}$ | Reference acceleration of the static field | `[A]`, or `g` in model units | scalar |
 
 For an arbitrary direction $\mathbf n$,
 
@@ -693,7 +692,7 @@ $a_{\mathrm{ref}}$. Two conventions are allowed:
 | Convention | Static CalculiX load | Input PSD unit | Residual scale |
 |---|---|---|---|
 | Gravity-based | 1 g in direction $k$ | `g²/Hz` | per 1 g |
-| SI-based | 1 m/s² in direction $k$ | physical `(m/s²)²/Hz` | per 1 m/s² |
+| Model-based | 1 `[A]` in direction $k$ | physical `[A]²/[f]` | per 1 `[A]` |
 
 The control deck declares which convention was used. Mixing them is a fatal input
 error. The recommended convention is gravity-based, because the primary PSD input is
@@ -736,8 +735,8 @@ The downgrade is visible in the result summary and the output manifest.
 11. Report residual norms, solve times, memory, and the residual contribution to the
     response variance.
 
-The static basis vectors are not mass-normalized. They are used directly with their
-physical units, and their generalized coordinate is the base acceleration
+The static basis vectors are not mass-normalized. They are used directly with the
+declared model units, and their generalized coordinate is the base acceleration
 $a_{g,k}(t)$.
 
 Only the three translation axes and, optionally, the three rotations are required.

@@ -18,7 +18,7 @@ options, logging, performance tuning, or software architecture.
 | [02_random_vibration_and_psd.md](02_random_vibration_and_psd.md) | Stationary random processes, one-sided PSD, base excitation, transfer functions, multi-directional inputs, response PSD, RMS, interpolation, integration, and peak factor. |
 | [03_mode_combination_and_psdcom.md](03_mode_combination_and_psdcom.md) | Modal covariance, direct integration, CQC/SRSS/ABS, PSDCOM, significance, cut analysis, covariance factorization, and block processing. |
 | [04_stress_and_displacement_results.md](04_stress_and_displacement_results.md) | Displacement covariance, stress basis, stress covariance, 1σ components, RMS von Mises, principal values, and PSD curve semantics. |
-| [05_units_and_conventions.md](05_units_and_conventions.md) | Notation, SI and model units, `g`, one-sided PSD, frequency conversion, real covariance, sign conventions, 1σ versus RMS, and static-field unit bridge. |
+| [05_units_and_conventions.md](05_units_and_conventions.md) | Notation, generic unit symbols, `g`, one-sided PSD, frequency conversion, real covariance, sign conventions, 1σ versus RMS, and static-field unit bridge. |
 | [06_calculix_interface_and_control_deck.md](06_calculix_interface_and_control_deck.md) | Read-only CalculiX files, `.dat`, `.frd`, `.eig`, `.sti`/`.mas`/`.dof`, the model-deck subset, and what the PSD control deck must express. |
 
 A reader who wants the shortest path to the core result reads documents 01, 02, 03,
@@ -68,7 +68,57 @@ stress correction, static CalculiX stress fields for the three global axes.
   column, and component names become normative only once the feature exists and is
   covered by a test.
 
-### 3.1 Math markup
+### 3.1 Generic unit symbols
+
+RandoliX is unit-agnostic. It reads one consistent model unit system, computes in that
+system, and writes results in the same system. It does not convert to SI. The symbol
+tables therefore express units as dimensions, not as concrete SI units. The base
+symbols are:
+
+| Symbol | Meaning |
+|---|---|
+| `[L]` | length unit |
+| `[M]` | mass unit |
+| `[T]` | time unit |
+
+The derived symbols used in the documentation are:
+
+| Symbol | Meaning | In base symbols |
+|---|---|---|
+| `[F]` | force unit | `[M][L][T]⁻²` |
+| `[S]` | stress unit | `[M][L]⁻¹[T]⁻²` |
+| `[A]` | acceleration unit | `[L][T]⁻²` |
+| `[f]` | frequency unit | `[T]⁻¹` |
+
+The following derived units are used in the tables:
+
+| Quantity | Unit |
+|---|---|
+| Mass-normalized mode shape $\boldsymbol\phi_i$ | `1/√[M]` |
+| Modal coordinate $q_i$ | `√[M]·[L]` |
+| Participation factor $\Gamma_i$ | `√[M]` |
+| Modal force $p_i$ | `[F]/√[M]` |
+| Transfer function $H_i$, residual vector $\boldsymbol\psi_k$ | `[T]²` |
+| Stiffness matrix $\mathbf K$ | `[M]/[T]²` |
+| Damping matrix $\mathbf C$ | `[M]/[T]` |
+| Power spectral density of a quantity $x$ | `[x]²/[f]` |
+| Load vector per unit base acceleration $\mathbf F_{0,k}$ | `[M]` |
+| Residual stress per unit base acceleration | `[S]/[A]` |
+
+Two items remain tied to a concrete physical reference:
+
+- **Standard gravity $g$.** It is the only physical constant in the calculation. Its
+  value depends on the model length and time units: `9.80665` for `(m, s)`, `9806.65`
+  for `(mm, s)`, `386.0886` for `(in, s)`. The bridge is defined in
+  [05_units_and_conventions.md](05_units_and_conventions.md).
+- **The input acceleration PSD unit `g²/Hz`.** It is a user-facing declaration, not a
+  solver-internal unit. `g` is interpreted in the model unit system, and `Hz` denotes
+  `[f]`.
+
+All formulas are valid only when every quantity comes from the same consistent unit
+system. Mixing two systems is an input error, not a unit conversion.
+
+### 3.2 Math markup
 
 The documents target GitHub's Markdown renderer. GitHub passes `$$...$$` blocks to
 MathJax after its own Markdown processing, so a few LaTeX constructs must be avoided:

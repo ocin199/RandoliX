@@ -137,7 +137,7 @@ unit acceleration. An arbitrary direction is a linear combination of the axis fi
 | Load | Unit base acceleration in the requested direction. |
 | Stress output | `*EL FILE` with `S`. |
 | Displacement output | Optional; useful for verification. |
-| Reference acceleration | 1 g or 1 m/s², declared in the control deck. |
+| Reference acceleration | 1 g or 1 `[A]`, declared in the control deck. |
 | Supports | Fixed, matching the modal run. |
 
 The static stress fields must use the same material, section, orientation, and unit
@@ -188,9 +188,9 @@ If the ordering is ambiguous, the run stops. It does not guess by frequency prox
 
 ### 5.3 Units
 
-The `.dat` values are in the model unit system. RandoliX converts to SI at the
-ingestion boundary and records the conversion in the run summary. The conversion rules
-are in document 05.
+The `.dat` values are in the declared model unit system. RandoliX does not convert
+units; it reads and combines the values in that system and records the declared system
+in the run summary. The unit rules are in document 05.
 
 ---
 
@@ -224,8 +224,8 @@ The displacement block contains, per mode:
 - three displacement components;
 - optionally rotations for shell and beam nodes.
 
-The values are in the model length unit. The mode shape is mass-normalized because
-CalculiX normalizes it that way.
+The values are in `[L]`. The mode shape is mass-normalized because CalculiX normalizes
+it that way.
 
 ### 6.3 Modal stress blocks
 
@@ -457,7 +457,7 @@ $$
 
 If the static load direction is reversed, the residual sign reverses. The control deck
 records the direction and the reference acceleration so that the sign is unambiguous.
-The per-g to per-m/s² conversion is defined in document 05.
+The per-g to per-acceleration-unit conversion is defined in document 05.
 
 ### 11.4 Coverage
 
@@ -558,13 +558,13 @@ reproducible from the deck and the referenced CalculiX files alone.
 ### 14.1 Run identity and units
 
 - A format version and a run name.
-- The model unit system: length, mass, time, and optionally force, stress, and the
-  unit of the input acceleration.
-- The declarations form a consistent system. For example, millimetre with tonne and
-  second gives force in newton and stress in megapascal. The parser validates the
-  consistency and reports the derived units.
-- In version 1.0 the input acceleration unit is a multiple of standard gravity,
-  independent of the length unit.
+- The model unit system: length unit, mass unit, time unit, and optionally force unit,
+  stress unit, and the unit of the input acceleration.
+- The declarations form a consistent system. The length, mass, and time units define
+  the derived force and stress units; an optional explicit force or stress unit must
+  match them. The parser validates the consistency and reports the derived units.
+- In version 1.0 the input acceleration unit is a multiple of standard gravity, with
+  `g` expressed in the declared length and time units.
 
 An unknown major format version is a fatal error. An unknown minor version produces a
 warning if every used keyword is known.
@@ -603,7 +603,8 @@ physically invalid at resonance.
 
 - A lower and an upper integration bound.
 - A number of output frequency points and a linear or logarithmic spacing.
-- A relative integration tolerance.
+- The relative integration tolerance. The relative tolerance is dimensionless; an
+  absolute tolerance, if exposed, is expressed in the model unit system.
 - Whether resonances are refined and how many half-power bandwidths are included on
   each side.
 
@@ -625,8 +626,9 @@ deck explicitly allows zero PSD outside the band.
 - Names are unique.
 - A PSD with zero total area is invalid.
 
-In version 1.0 the supported combination is acceleration PSD in `g²/Hz`. Other types
-and units are reserved for later versions and are rejected if not implemented.
+In version 1.0 the supported combination is acceleration PSD in `g²/[f]` (written
+`g²/Hz` when the time unit is seconds), with `g` in model units. Other types and units
+are reserved for later versions and are rejected if not implemented.
 
 ### 14.6 Excitations and correlations
 
@@ -650,9 +652,10 @@ multi-directional excitation.
 - Whether residual correction is enabled.
 - Which axes are corrected. The default is the set of axes used by the excitations.
 - Whether stress is corrected as well.
-- The reference acceleration of the static stress fields, either 1 g or 1 m/s².
+- The reference acceleration of the static stress fields, either 1 g or 1 acceleration
+  unit `[A]`.
 - The static stress field for every corrected axis.
-- An orthogonality and solve tolerance.
+- A dimensionless orthogonality and solve tolerance.
 - Whether residual vectors are cached.
 
 Enabling residual correction requires the constrained stiffness matrix and a consistent

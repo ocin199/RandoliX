@@ -37,10 +37,10 @@ The reported 1σ component field is this standard deviation.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $x(t)$ | Stationary, zero-mean, Gaussian response quantity | unit of $x$ |
-| $\mu_x$ | Mean value of $x$ | unit of $x$ |
-| $\sigma_x$ | Standard deviation of $x$ | unit of $x$ |
-| $x_{\mathrm{rms}}$ | Root-mean-square value of $x$ | unit of $x$ |
+| $x(t)$ | Stationary, zero-mean, Gaussian response quantity | `[x]` |
+| $\mu_x$ | Mean value of $x$ | `[x]` |
+| $\sigma_x$ | Standard deviation of $x$ | `[x]` |
+| $x_{\mathrm{rms}}$ | Root-mean-square value of $x$ | `[x]` |
 | $\mathbb E[\cdot]$ | Expectation operator | – |
 
 ### 1.2 Power spectral density
@@ -75,11 +75,11 @@ the density per angular frequency, $S(\omega) = S(f)/(2\pi)$, is defined in
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $R_{xx}(\tau)$ | Autocorrelation function of $x$ | unit of $x$ squared |
-| $S_{xx}^{\mathrm{two}}(f)$ | Two-sided power spectral density | unit of $x$ squared per Hz |
-| $S_{xx}(f)$ | One-sided power spectral density | unit of $x$ squared per Hz |
-| $\tau$ | Time lag | s |
-| $f$ | Frequency | Hz |
+| $R_{xx}(\tau)$ | Autocorrelation function of $x$ | `[x]²` |
+| $S_{xx}^{\mathrm{two}}(f)$ | Two-sided power spectral density | `[x]²/[f]` |
+| $S_{xx}(f)$ | One-sided power spectral density | `[x]²/[f]` |
+| $\tau$ | Time lag | `[T]` |
+| $f$ | Frequency | `1/[T]` |
 
 ---
 
@@ -96,23 +96,19 @@ $$
 The physical acceleration PSD is
 
 $$
-S_a^{\mathrm{SI}}(f) = g^2 S_a(f),
-\qquad g = 9.80665\ \mathrm{m/s^2}.
+S_a^{\mathrm{phys}}(f) = g^2 S_a(f),
 $$
 
-For a model in millimetres,
+with $g$ in `[A]`.
 
-$$
-S_a^{\mathrm{mm}}(f) = (9806.65)^2 S_a(f)
-\quad [\mathrm{mm^2/s^4/Hz}].
-$$
+For a model whose length unit is millimetres, $g = 9806.65$, so the factor is
+$(9806.65)^2$.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $S_a(f)$ | One-sided acceleration PSD in multiples of standard gravity | `g²/Hz` |
-| $S_a^{\mathrm{SI}}(f)$ | Physical acceleration PSD | $(\mathrm{m/s^2})^2/\mathrm{Hz}$ |
-| $S_a^{\mathrm{mm}}(f)$ | Acceleration PSD for a model in millimetres | $(\mathrm{mm/s^2})^2/\mathrm{Hz}$ |
-| $g$ | Standard gravity, $9.80665\ \mathrm{m/s^2}$ | m/s² |
+| $S_a(f)$ | One-sided acceleration PSD in multiples of standard gravity | `g²/[f]` |
+| $S_a^{\mathrm{phys}}(f)$ | Physical acceleration PSD | `[A]²/[f]` |
+| $g$ | Standard gravity, in model length and time units | `[A]` |
 
 ### 2.2 Band-limited input
 
@@ -139,7 +135,7 @@ This is the RMS of the base acceleration, not of the structural response.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $a_{\mathrm{rms}}$ | RMS value of the base acceleration | g |
+| $a_{\mathrm{rms}}$ | RMS value of the base acceleration | `g`, with `g` in model units |
 
 ---
 
@@ -169,18 +165,18 @@ $$
 The response PSD is quadratic in the transfer, so the sign cancels:
 
 $$
-S_q(f) = \left|H_d(2\pi f)\right|^2 S_a^{\mathrm{SI}}(f).
+S_q(f) = \left|H_d(2\pi f)\right|^2 S_a^{\mathrm{phys}}(f).
 $$
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $\omega_0$ | Undamped circular natural frequency of the single-degree-of-freedom system | rad/s |
-| $\omega$ | Excitation circular frequency | rad/s |
+| $\omega_0$ | Undamped circular natural frequency of the single-degree-of-freedom system | `1/[T]` |
+| $\omega$ | Excitation circular frequency | `1/[T]` |
 | $\zeta$ | Damping ratio | – |
-| $q(t)$ | Relative displacement of the single-degree-of-freedom system | m |
-| $a_g(t)$ | Base acceleration | m/s² |
-| $H_d(\omega)$ | Displacement transfer function | s² |
-| $S_q(f)$ | One-sided PSD of the relative displacement | $\mathrm{m^2/Hz}$ |
+| $q(t)$ | Relative displacement of the single-degree-of-freedom system | `[L]` |
+| $a_g(t)$ | Base acceleration | `[A]` |
+| $H_d(\omega)$ | Displacement transfer function | `[T]²` |
+| $S_q(f)$ | One-sided PSD of the relative displacement | `[L]²/[f]` |
 
 ### 3.2 Relative velocity
 
@@ -192,7 +188,7 @@ H_v(\omega) = -i\omega H_d(\omega) =
 $$
 
 The sign is irrelevant for an auto-spectrum but must be kept for a cross-spectrum.
-The unit of $H_v$ is s, that is, velocity per unit acceleration.
+The unit of $H_v$ is `[T]`, that is, velocity per unit acceleration.
 
 ### 3.3 Absolute acceleration
 
@@ -222,7 +218,7 @@ $$
 \quad \text{for small } \zeta.
 $$
 
-The absolute acceleration PSD in `g²/Hz` is
+The absolute acceleration PSD is
 
 $$
 S_{aa}(f) =
@@ -234,9 +230,9 @@ dimensionless and the `g²` factor cancels.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $a_{\mathrm{abs}}(t)$ | Absolute acceleration of the system | m/s² |
+| $a_{\mathrm{abs}}(t)$ | Absolute acceleration of the system | `[A]` |
 | $H_{aa}(\omega)$ | Absolute-acceleration transfer function | – |
-| $S_{aa}(f)$ | One-sided PSD of the absolute acceleration | `g²/Hz` |
+| $S_{aa}(f)$ | One-sided PSD of the absolute acceleration | `g²/[f]` |
 
 ### 3.4 White-noise approximations
 
@@ -246,7 +242,7 @@ the relative displacement variance is approximately
 $$
 \sigma_q^2
 \approx
-\frac{S_a^{\mathrm{SI}}(f_0)}{8\zeta\omega_0^3}.
+\frac{S_a^{\mathrm{phys}}(f_0)}{8\zeta\omega_0^3}.
 $$
 
 The absolute acceleration variance is approximately
@@ -269,9 +265,9 @@ modes.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $\sigma_q^2$ | Variance of the relative displacement | m² |
+| $\sigma_q^2$ | Variance of the relative displacement | `[L]²` |
 | $\sigma_{aa}^2$ | Variance of the absolute acceleration | `g²` |
-| $f_0$ | Undamped natural frequency, $f_0 = \omega_0/(2\pi)$ | Hz |
+| $f_0$ | Undamped natural frequency, $f_0 = \omega_0/(2\pi)$ | `1/[T]` |
 
 ---
 
@@ -302,7 +298,7 @@ $$
 
 The term $\boldsymbol\psi_k$ is the residual vector from document 01. It has unit
 transfer because it is multiplied directly by the base acceleration. The unit of
-$H_i$ is s², as for the single-degree-of-freedom system.
+$H_i$ is `[T]²`, as for the single-degree-of-freedom system.
 
 ### 4.2 Multiple directional inputs
 
@@ -345,9 +341,9 @@ where
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $\gamma_{kl}$ | Coherence, $0 \le \gamma \le 1$ | – |
-| $\varphi_{kl}$ | Phase lag of input $l$ relative to input $k$ | rad |
-| $S_{kk}$, $S_{ll}$ | One-sided auto-spectra of inputs $k$ and $l$ | `g²/Hz` |
-| $S_{kl}$ | Cross-spectral density | `g²/Hz` |
+| $\varphi_{kl}$ | Phase lag of input $l$ relative to input $k$ | – (angle) |
+| $S_{kk}$, $S_{ll}$ | One-sided auto-spectra of inputs $k$ and $l$ | `g²/[f]` |
+| $S_{kl}$ | Cross-spectral density | `g²/[f]` |
 
 The cross-spectral matrix is Hermitian:
 
@@ -431,19 +427,19 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $y$ | Scalar response quantity at point $p$ (one component) | quantity-dependent | scalar |
+| $y$ | Scalar response quantity at point $p$ (one component) | `[y]` | scalar |
 | $p$ | Output point or node | – | – |
-| $b_{y,i}(p)$ | Response basis value of mode $i$ for quantity $y$ | unit of $y$ per unit modal coordinate | scalar |
-| $b_{y,\psi_k}(p)$ | Residual basis value for input $k$ | unit of $y$ per unit acceleration | scalar |
-| $T_{y,k}(\omega)$ | Transfer from input $k$ to $y$ | unit of $y$ per unit acceleration | scalar |
-| $\mathbf T_y(\omega)$ | Row vector of input transfers | unit of $y$ per unit acceleration | $1\times n_{\mathrm{in}}$ |
-| $\mathbf S_a(\omega)$ | Input cross-spectral matrix | `g²/Hz` | $n_{\mathrm{in}}\times n_{\mathrm{in}}$ |
-| $S_{yy}(f)$ | One-sided PSD of $y$ | unit of $y$ squared per Hz | scalar |
+| $b_{y,i}(p)$ | Response basis value of mode $i$ for quantity $y$ | `[y]/(√[M]·[L])` | scalar |
+| $b_{y,\psi_k}(p)$ | Residual basis value for input $k$ | `[y]/[A]` | scalar |
+| $T_{y,k}(\omega)$ | Transfer from input $k$ to $y$ | `[y]/[A]` | scalar |
+| $\mathbf T_y(\omega)$ | Row vector of input transfers | `[y]/[A]` | $1\times n_{\mathrm{in}}$ |
+| $\mathbf S_a(\omega)$ | Input cross-spectral matrix | `g²/[f]` | $n_{\mathrm{in}}\times n_{\mathrm{in}}$ |
+| $S_{yy}(f)$ | One-sided PSD of $y$ | `[y]²/[f]` | scalar |
 
 The unit of $T_{y,k}$ follows from the response quantity. For a displacement
-component, $b_{y,i}=\phi_{i,y}$ has unit 1/√kg and $T_{y,k}$ has unit s². For a stress
-component, $b_{y,i}=\sigma_{i,y}$ has unit Pa/√kg and $T_{y,k}$ has unit
-Pa/(m/s²).
+component, $b_{y,i}=\phi_{i,y}$ has unit `1/√[M]` and $T_{y,k}$ has unit `[T]²`. For a
+stress component, $b_{y,i}=\sigma_{i,y}$ has unit `[S]/√[M]` and $T_{y,k}$ has unit
+`[S]/[A]`.
 
 Then
 
@@ -550,9 +546,9 @@ $f = 0$ it is zero and it increases monotonically.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $\sigma_y^2$ | Variance of the scalar response $y$ | unit of $y$ squared |
-| $\sigma_y$ | 1σ value of $y$ | unit of $y$ |
-| $\sigma_y(f)$ | Cumulative RMS of $y$ up to frequency $f$ | unit of $y$ |
+| $\sigma_y^2$ | Variance of the scalar response $y$ | `[y]²` |
+| $\sigma_y$ | 1σ value of $y$ | `[y]` |
+| $\sigma_y(f)$ | Cumulative RMS of $y$ up to frequency $f$ | `[y]` |
 
 At the upper limit of the defined spectrum, the cumulative RMS equals the reported 1σ
 value for that component, up to integration error.
@@ -638,9 +634,10 @@ $$
 \Delta f_{\mathrm{3dB}} \approx 2\zeta f_i.
 $$
 
-For $\zeta = 0.01$ and $f_i = 1000\ \mathrm{Hz}$, the bandwidth is about `20 Hz`. A
-uniform grid with a 10 Hz step barely resolves it; a 1 Hz step resolves it but is
-expensive over a wide band. The integrator must refine around the peaks.
+For $\zeta = 0.01$ and a natural frequency of 1000 frequency units, the bandwidth is
+about 20 frequency units. A uniform grid with a 10-unit step barely resolves it; a
+1-unit step resolves it but is expensive over a wide band. The integrator must refine
+around the peaks.
 
 ### 8.2 Integration grid
 
@@ -657,8 +654,11 @@ The grid is not required to be uniform.
 ### 8.3 Quadrature
 
 The default is adaptive Gauss–Kronrod quadrature on each interval, with a relative and
-absolute tolerance. The integrand for the modal covariance is complex; the real part
-is the covariance contribution.
+an absolute tolerance. The relative tolerance is unit-independent. The absolute
+tolerance is interpreted in the model unit system of the integrand and must be derived
+from a reference value such as the integral maximum, so that it scales with the
+declared system. The integrand for the modal covariance is complex; the real part is
+the covariance contribution.
 
 For a mode pair $i,j$, the integrand is
 
@@ -681,9 +681,9 @@ half-power bandwidth of both modes.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $g_{ij}(f)$ | Integrand of one mode-pair covariance entry | unit of $q_i q_j$ per Hz |
-| $C_{ij}$ | Covariance entry between modal coordinates $i$ and $j$ | unit of $q_i q_j$ |
-| $S_{ij}(f)$ | Input cross-spectral density applied to the mode pair | `g²/Hz` |
+| $g_{ij}(f)$ | Integrand of one mode-pair covariance entry | `[q_i q_j]/[f]` |
+| $C_{ij}$ | Covariance entry between modal coordinates $i$ and $j$ | `[q_i q_j]` |
+| $S_{ij}(f)$ | Input cross-spectral density applied to the mode pair | `g²/[f]` |
 
 ### 8.4 Closed-form fallbacks
 
@@ -760,9 +760,9 @@ $$
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $\kappa_p$ | Expected peak factor for a stationary Gaussian process | – |
-| $\nu_0$ | Mean zero-crossing rate | 1/s |
-| $T$ | Observation duration | s |
-| $x_{\mathrm{peak}}$ | Expected peak value over the duration $T$ | unit of $x$ |
+| $\nu_0$ | Mean zero-crossing rate | `1/[T]` |
+| $T$ | Observation duration | `[T]` |
+| $x_{\mathrm{peak}}$ | Expected peak value over the duration $T$ | `[x]` |
 
 ### 9.2 Three-sigma convention
 

@@ -62,7 +62,7 @@ The residual stress basis is used in the same way.
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
 | $\mathbf z(\omega)$ | Generalized coordinate vector | mixed | $n_z\times 1$ |
-| $s_k(\omega)$ | Residual static coordinate of input $k$, equal to $a_{g,k}$ | m/s² | scalar |
+| $s_k(\omega)$ | Residual static coordinate of input $k$, equal to $a_{g,k}$ | `[A]` | scalar |
 | $n_{\mathrm{res}}$ | Number of residual static coordinates | – | scalar |
 | $n_z$ | $n_m+n_{\mathrm{res}}$ | – | scalar |
 
@@ -249,9 +249,9 @@ modal response standard deviation.
 | $\rho_{ij}$ | CQC correlation coefficient between modes $i$ and $j$ | – |
 | $r$ | Frequency ratio, $r = \omega_j/\omega_i$ | – |
 | $\zeta_i,\zeta_j$ | Damping ratios of modes $i$ and $j$ | – |
-| $a_i$ | Response influence coefficient of mode $i$ | unit of response per unit modal coordinate |
-| $\sigma_i$ | Standard deviation of the modal response of mode $i$ | unit of response |
-| $\sigma^2$ | Combined response variance | unit of response squared |
+| $a_i$ | Response influence coefficient of mode $i$ | `[y]/(√[M]·[L])` |
+| $\sigma_i$ | Standard deviation of the modal response of mode $i$ | `[y]` |
+| $\sigma^2$ | Combined response variance | `[y]²` |
 
 For $i = j$, $\rho_{ii} = 1$. For well-separated modes, $\rho_{ij} \to 0$.
 
@@ -519,12 +519,13 @@ where $\mathbf L$ is lower triangular.
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf C$ | Generalized covariance matrix | unit of generalized coordinates squared | $n_z\times n_z$ |
-| $\mathbf L$ | Lower-triangular Cholesky factor of $\mathbf C$ | unit of generalized coordinates | $n_z\times n_z$ |
+| $\mathbf C$ | Generalized covariance matrix | `[z]²` | $n_z\times n_z$ |
+| $\mathbf L$ | Lower-triangular Cholesky factor of $\mathbf C$ | `[z]` | $n_z\times n_z$ |
 
 If $\mathbf C$ is positive semidefinite but singular, use an eigendecomposition with a
-documented eigenvalue floor, or add a small diagonal jitter and report it. Do not add
-an undocumented jitter.
+documented eigenvalue floor, or add a small diagonal jitter and report it. Both the
+floor and the jitter are dimensionless relative to the largest diagonal entry of
+$\mathbf C$. Do not add an undocumented jitter.
 
 ### 6.2 Truncation and positive semidefiniteness
 
@@ -544,9 +545,9 @@ check. Two supported strategies are:
    report and the captured-variance fraction. This preserves the physical result and
    keeps the factor positive semidefinite.
 2. **Optional: factor the truncated covariance.** Eigendecompose
-   $\mathbf C_{\mathrm{cut}}$, clip negative eigenvalues below a documented tolerance
-   to zero, and report the clipped eigenvalues and their effect. This is only allowed
-   when the user explicitly requests the truncated factor.
+   $\mathbf C_{\mathrm{cut}}$, clip negative eigenvalues below a documented relative
+   tolerance to zero, and report the clipped eigenvalues and their effect. This is only
+   allowed when the user explicitly requests the truncated factor.
 
 In both cases the report states which strategy was used, the smallest eigenvalue of
 $\mathbf C_{\mathrm{cut}}$, and whether the truncation changed the result.
@@ -618,8 +619,8 @@ $$
 |---|---|---|---|
 | $r$ | Number of retained covariance eigenpairs | – | scalar |
 | $\mathbf V_r$ | Matrix of the first $r$ eigenvectors of $\mathbf C$ | – | $n_z\times r$ |
-| $\boldsymbol\Lambda_r$ | Diagonal matrix of the first $r$ eigenvalues | unit of covariance | $r\times r$ |
-| $\lambda_k$ | Eigenvalue of covariance eigenpair $k$ | unit of covariance | scalar |
+| $\boldsymbol\Lambda_r$ | Diagonal matrix of the first $r$ eigenvalues | `[C]` | $r\times r$ |
+| $\lambda_k$ | Eigenvalue of covariance eigenpair $k$ | `[C]` | scalar |
 
 Then
 
