@@ -5,7 +5,7 @@ questions:
 
 - What does the user have to supply?
 - What does the solver do with it, step by step?
-- Which formulas are evaluated, and in which unit?
+- Which formulas are evaluated, and in which units?
 - What comes out at the end?
 
 It is a summary. The normative definitions, derivations, and full validity conditions
@@ -113,7 +113,7 @@ references the files; it does not replace the CalculiX model deck.
 
 | Input | Content | Needed for |
 |---|---|---|
-| Control deck | Units, damping, PSD tables, excitation directions, correlation, mode selection, residual settings, combination settings, output requests. | Every run. |
+| Control deck | Units, damping, PSD table, excitation direction, mode selection, residual settings, combination settings, output requests. | Every run. |
 | CalculiX model deck | Nodes, elements, node sets, element sets, supports, equations, orientations. Read-only. | Set resolution, output scope, residual correction, local-to-global stress transform. |
 | `.dat` | Eigenfrequencies, participation factors, effective modal masses. | Participation data. |
 | `.frd` | Modal displacements and modal stresses. | All fields and all curves. |
@@ -132,8 +132,7 @@ The control deck must express, at minimum:
 
 - the model unit system;
 - the modal damping, either as one ratio, a per-mode table, or Rayleigh coefficients;
-- the PSD tables and the excitation directions at the common base;
-- which correlation exists between the excitations;
+- the PSD table and the excitation direction at the common base;
 - the frequency band and the integration tolerance;
 - which modes are retained;
 - the combination method: the exact PSD covariance (default), CQC, SRSS, or ABS;
@@ -178,7 +177,7 @@ flowchart TD
     V --> S2["Step 2: modal input<br/>f_i, phi_i, sigma_i"]
     S2 --> S3["Step 3: participation input<br/>Gamma, effective mass, retained fraction"]
     S3 --> S4["Step 4: damping<br/>zeta_i"]
-    A -->|PSD tables| S5["Step 5: input PSD<br/>S_kl of f"]
+    A -->|PSD table| S5["Step 5: input PSD<br/>S_a of f"]
     S4 --> S6["Step 6: transfer functions<br/>H_i of omega"]
     S5 --> S7
     S6 --> S7["Step 7: modal covariance<br/>C_z by numerical integration"]
@@ -192,7 +191,7 @@ flowchart TD
     M -->|exact covariance| S9["Step 9 optional: PSDCOM<br/>significance, mode limit, cut report"]
     M -->|CQC / SRSS / ABS| S9B["Step 9.1 optional: correlation coefficients<br/>rho_ij replaces C_ij"]
     S9 -.->|truncated factorisation,<br/>optional| S10
-    S9 --> S14
+    S9 -->|cut report| S14
     S2 --> S9
     S10 --> S11["Step 11: displacement covariance<br/>C_u at each node"]
     S10 --> S12["Step 12: stress covariance<br/>C_sigma at each point"]
@@ -238,6 +237,17 @@ combined with residual correction.
 
 ## 5. Step-by-step calculation
 
+The steps are grouped by the space in which they operate. Steps 2 to 9 work in
+generalized coordinates: modal amplitudes and the residual static coordinate. Node and
+element quantities appear only from Step 10 on.
+
+| Steps | Space | Quantities |
+|---|---|---|
+| 2 to 6 | modal data and transfer functions | $f_i$, $\Gamma_i$, $\zeta_i$, $H_i$ |
+| 7 to 9 | generalized coordinates | $C_{q_iq_j}$, $\mathbf C_z$, retained pairs |
+| 10 to 12 | node and stress points | $\mathbf C_u(p)$, $\mathbf C_\sigma(p)$ |
+| 13 to 14 | node and curve grid | $S_{yy}(f)$, files |
+
 ### 5.1 Step 1 — Read and validate
 
 The solver reads the control deck first, then the CalculiX files it references. Every
@@ -248,7 +258,6 @@ The checks include:
 - the declared units form one consistent system;
 - PSD frequencies are strictly increasing and non-negative;
 - PSD values are finite and non-negative;
-- coherence values lie in $[0,1]$ and the coherence matrix is positive semidefinite;
 - damping is positive and below critical for every retained mode;
 - mode shapes are mass-normalized and their generalized mass is positive;
 - modal stress fields exist if stress output is requested;
@@ -366,21 +375,28 @@ $$
 $\eta^k$ means that the retained modes do not represent the rigid-body inertia well; the
 summary reports it as a warning sign for modal truncation.
 
-The influence vector $\mathbf r_k$ is the unit rigid-body field of direction $k$. The
-solver assembles it from the DOF map. It enters the residual correction in Step 8 and the
-rigid-body ground term of the absolute acceleration in Step 11. It is not an output, and
-it is not combined for arbitrary directions; the axis residuals are combined instead.
-
-| Symbol | Meaning | Unit | Dimension |
-|---|---|---|---|
-| $\mathbf r_k$ | Unit rigid-body influence vector of direction $k$ | – for translation, `[L]` for rotation | $n_{dof}\times 1$ |
-
-**Valid when.** The DOF map and the constraints match the modal analysis.
+The influence vector $\mathbf r_k$ is the unit rigid-body field of direction $k$ for
+translation and the corresponding unit rotation field for a rotational direction. It is
+a model quantity, not a result: the solver assembles it from the DOF map and uses it in
+the participation factors of Step 3, in the residual correction of Step 8, and in the
+rigid-body term of the absolute acceleration of Step 11. It is never written. An
+arbitrary direction uses the linear combination of the axis fields, exactly as for the
+participation factors above.
 
 ### 5.4 Step 4 — Damping
 
-Damping is the only dissipative quantity and must be given explicitly. The simplest form
-is one constant modal ratio for all modes. A per-mode table is also allowed.
+Damping is the only dissipative quantity and must be given explicitly. The user supplies
+it for every retained mode. There is no default and no estimate from the model.
+
+| Form | Input | Result |
+|---|---|---|
+| Constant ratio | One value $\zeta_0$ | $\zeta_i = \zeta_0$ for every mode |
+| Per-mode table | One value per retained mode | $\zeta_i$ read directly |
+| Rayleigh | $\alpha$ and $\beta$ | computed with the formula below |
+| Rayleigh pair | Two frequencies and two ratios | $\alpha,\beta$ solved first |
+
+The constant ratio is the normal case. It needs no formula: the solver assigns the same
+value to every retained mode and checks it.
 
 For Rayleigh damping the modal damping ratio is
 
@@ -423,37 +439,50 @@ $$
 
 **Valid when.** $\omega_1 \ne \omega_2$, so the coefficient matrix is non-singular.
 
+The coefficients only define the ratios. The solver never assembles the damping matrix
+$\mathbf C=\alpha\mathbf M+\beta\mathbf K$, and it does not read $\mathbf M$ or
+$\mathbf K$ to determine damping. The ratios are evaluated once from the frequencies and
+stored for the transfer functions.
+
 Non-proportional damping produces complex modes and a non-diagonal modal damping matrix.
 That is outside the current scope. The solver fails clearly instead of dropping
 off-diagonal terms.
 
-### 5.5 Step 5 — Input PSD and cross-spectra
+### 5.5 Step 5 — Input PSD
 
-The input is a one-sided acceleration PSD in `g²/Hz`. The solver converts it once to a
-physical acceleration PSD:
+The input is a one-sided acceleration PSD in `g²/Hz`. The user supplies one PSD table
+and one excitation direction. The solver converts the table once to a physical
+acceleration PSD:
 
 $$
-S_a^{\mathrm{phys}}(f) = g^2S_a^{g}(f).
+S_a^{\mathrm{phys}}(f) = g^2S_a(f).
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $S_a^{g}(f)$ | Input acceleration PSD in multiples of standard gravity | `g²/[f]` | scalar |
-| $S_a^{\mathrm{phys}}(f)$ | Physical acceleration PSD | `[A]²/[f]` | scalar |
+| $S_a(f)$ | Input acceleration PSD as written in the control deck | `g²/[f]` | scalar |
+| $S_a^{\mathrm{phys}}(f)$ | Physical acceleration PSD, used in every later step | `[A]²/[f]` | scalar |
 | $g$ | Standard gravity in model units | `[A]` | scalar |
 
 **Valid when.** `g` and the model length and time units belong to the same system. For a
 model in millimetres the factor is $(9806.65)^2$.
 
+The physical symbol $S_a^{\mathrm{phys}}$ is used in all later steps. The plain $S_a$
+appears only in this conversion, in the RMS of the input, and in the interpolation of
+the deck table.
+
 The RMS of the base acceleration is the square root of the area under the input PSD:
 
 $$
-a_{\mathrm{rms}} = \sqrt{\int_0^\infty S_a(f)\ df}.
+a_{\mathrm{rms}} = \sqrt{\int_0^\infty S_a(f)\ df},
+\qquad
+a_{\mathrm{rms}}^{[A]} = g\ a_{\mathrm{rms}}.
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $a_{\mathrm{rms}}$ | RMS value of the base acceleration | `g` | scalar |
+| $a_{\mathrm{rms}}$ | RMS value of the base acceleration in multiples of standard gravity | `g` | scalar |
+| $a_{\mathrm{rms}}^{[A]}$ | Same value in physical acceleration units | `[A]` | scalar |
 
 **Valid when.** The process is zero-mean and stationary. This is the RMS of the input,
 not of the structural response.
@@ -470,7 +499,8 @@ $$
 | $S_i$ | PSD value at table point $i$ | `g²/[f]` | scalar |
 | $f_i$ | Frequency of table point $i$ | `1/[T]` | scalar |
 
-**Valid when.** $f_i \le f \le f_{i+1}$ and the table is strictly increasing.
+**Valid when.** $f_i \le f \le f_{i+1}$ and the table is strictly increasing. Here $S$
+is the tabulated quantity; in this step it is $S_a$.
 
 The default log-log interpolation is
 
@@ -484,35 +514,20 @@ $$
 |---|---|---|---|
 | $p$ | Local log-log slope of the spectrum | – | scalar |
 
-**Valid when.** $S_i > 0$ and $S_{i+1} > 0$. A zero value is rejected when log-log
-interpolation is requested.
+**Valid when.** $S_i > 0$, $S_{i+1} > 0$ and $f_i > 0$. A zero value or a lower frequency
+of zero cannot be interpolated in log-log; the solver uses the linear rule for that
+segment and records the switch.
+
+Log-log is the default because a specification is written as segments of constant
+dB per octave. Such a segment is exactly a power law, and only log-log interpolation
+reproduces it between breakpoints. A linear rule in $(f,S)$ would distort the slope over
+a wide band.
 
 Outside the table the PSD is zero by default. Extrapolation is never implicit.
 
-Several excitations at the same base are described by their auto-spectra and
-cross-spectra. The cross-spectrum between input $k$ and input $l$ is
-
-$$
-S_{kl}(f) = \gamma_{kl}(f)\sqrt{S_{kk}(f)S_{ll}(f)}\ e^{i\varphi_{kl}(f)}.
-$$
-
-| Symbol | Meaning | Unit | Dimension |
-|---|---|---|---|
-| $S_{kk},S_{ll}$ | One-sided auto-spectra of inputs $k$ and $l$ | `g²/[f]` | scalar |
-| $S_{kl}$ | Cross-spectral density between inputs $k$ and $l$ | `g²/[f]` | scalar |
-| $\gamma_{kl}$ | Coherence, $0 \le \gamma_{kl} \le 1$ | – | scalar |
-| $\varphi_{kl}$ | Phase of input $l$ relative to input $k$ | – | angle |
-
-**Valid when.** The cross-spectral matrix is Hermitian, $S_{lk}=S_{kl}^{\ast}$, and
-positive semidefinite at every frequency. A violation is a fatal input error unless an
-explicit, reported repair mode is enabled.
-
-The three limiting cases explain the physics:
-
-- **uncorrelated**, $\gamma_{kl}=0$: response variances add;
-- **fully correlated, zero phase**, $\gamma_{kl}=1$ and $\varphi_{kl}=0$: amplitudes add
-  coherently;
-- **fully correlated, phase $\pi$**: the inputs act in antiphase and can cancel.
+One excitation is used per run. Multiple simultaneous excitations at the same base, with
+cross-spectra, coherence, and phase, are outside the current scope. No cross-spectrum
+therefore appears in the calculation.
 
 ### 5.6 Step 6 — Transfer functions
 
@@ -531,7 +546,30 @@ $$
 
 **Valid when.** The mode is mass-normalized and proportional damping is assumed.
 
-The squared magnitude is the quantity that enters every auto-spectrum:
+The function is the frequency-domain solution of the modal equation with a unit modal
+force. It answers for the modal coordinate alone: it contains no participation factor,
+no direction, and no input spectrum. Participation and input enter in Step 7, with the
+sign convention $q_i=-\Gamma_iH_ia_g$.
+
+$H_i$ is complex. In polar form $H_i=\lvert H_i\rvert e^{-i\theta_i}$, with
+
+$$
+\theta_i = \arctan\left(\frac{2\zeta_i\omega_i\omega}{\omega_i^2-\omega^2}\right).
+$$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $\theta_i$ | Phase lag of mode $i$ relative to the excitation | – (angle) | scalar |
+
+**Valid when.** $\omega_i > 0$ and $0 < \zeta_i < 1$. At $\omega=\omega_i$ the phase is
+$-90^\circ$; far below and far above resonance it tends to $0$ and $-180^\circ$.
+
+Two modes therefore answer the same excitation with different phases. That is why their
+cross term is not the product of their magnitudes. At $\omega=0$ the transfer is
+$1/\omega_i^2$, and at resonance its magnitude is $1/(2\zeta_i\omega_i^2)$; the peak is
+amplified by $1/(2\zeta_i)$ relative to the static value.
+
+The squared magnitude is the quantity that enters the variance of a single mode:
 
 $$
 \left|H_i(\omega)\right|^2 =
@@ -544,13 +582,17 @@ $$
 
 **Valid when.** Same as above; this is the real, non-negative factor used for variances.
 
+It is not enough for a mode pair. The covariance of two different modes needs
+$H_iH_j^{\ast}$, whose real part is given in document 02, Section 3.5. The squared
+magnitude is only the diagonal case $i=j$.
+
 Small damping produces a tall, narrow resonance peak. This is why the frequency
 integration needs refinement: for $\zeta=0.01$ the peak is 50 times higher than the
 static value, and its half-power bandwidth is only about $2\zeta f_i$.
 
 The minus sign of the inertial load is already contained in the covariance formulas of
-Step 7. It cancels in auto-spectra but matters for cross-spectra and residual cross
-terms.
+Step 7. It cancels in the variance of one mode but matters for the mode-to-mode and the
+mode-to-residual covariance entries.
 
 The static residual basis has unit transfer, because it is multiplied directly by the
 base acceleration:
@@ -574,92 +616,80 @@ is an integral over all frequencies:
 
 $$
 C_{q_iq_j} =
-\sum_{k=1}^{n_{\mathrm{in}}}
-\sum_{l=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\Gamma_j^l
+\Gamma_i\Gamma_j
 \int_0^\infty
-\mathrm{Re}\left[H_i(\omega)H_j^{\ast}(\omega)S_{kl}(\omega)\right]\ d\omega.
+\mathrm{Re}\left[H_i(\omega)H_j^{\ast}(\omega)S_a^{\mathrm{phys}}(\omega)\right]\ d\omega.
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $C_{q_iq_j}$ | Covariance between modal coordinates $i$ and $j$ | `[q_i q_j]` | scalar |
+| $C_{q_iq_j}$ | Covariance between modal coordinates $i$ and $j$ | `[M][L]²` | scalar |
 | $q_i,q_j$ | Modal coordinates of modes $i$ and $j$ | `√[M]·[L]` | scalar |
-| $n_{\mathrm{in}}$ | Number of simultaneous directional inputs | – | scalar |
-| $S_{kl}(\omega)$ | Cross-spectral density, $S_{kl}(f)/(2\pi)$ | `g²/[f]` | scalar |
+| $\Gamma_i,\Gamma_j$ | Participation factors for the excitation direction | `√[M]` for translation | scalar |
+| $S_a^{\mathrm{phys}}(\omega)$ | Physical input PSD, $S_a^{\mathrm{phys}}(f)/(2\pi)$ | `[A]²/[f]` | scalar |
 | $H_j^{\ast}$ | Complex conjugate of the transfer of mode $j$ | `[T]²` | scalar |
 
-**Valid when.** Modes are real (proportional damping) and the input cross-spectral
-matrix is positive semidefinite. The imaginary part of the integral is discarded; the
-covariance of two real modal coordinates is real.
+**Valid when.** Modes are real (proportional damping) and the input is one stationary
+one-sided process. The real part is taken before integrating, because on the one-sided
+axis the imaginary part does not cancel by symmetry.
+
+Each factor answers one question:
+
+- $\Gamma_i\Gamma_j$: how strongly the excitation drives mode $i$ and mode $j$;
+- $H_iH_j^{\ast}$: how the two modes answer at this frequency, including their relative
+  phase;
+- $S_a^{\mathrm{phys}}$: how much excitation energy is present at this frequency.
+
+The integral sums over all frequencies because the frequency components of a stationary
+process are uncorrelated: variances add, amplitudes do not. The modes themselves are
+independent. Their correlation comes only from the shared excitation and from the
+overlap of their transfer functions in frequency. This integral is exactly what CQC
+replaces by an analytic coefficient in Section 5.9.1.
 
 The diagonal entry $C_{q_iq_i}$ is the variance of mode $i$. The off-diagonal entry
-$C_{q_iq_j}$ is the correlation between two modes. This is the exact, spectrum-based
-form of the complete quadratic combination.
+$C_{q_iq_j}$ is the correlation between two modes, and it is non-zero whenever the two
+transfer functions overlap.
 
 Because the residual basis is multiplied directly by the base acceleration, it needs its
 own covariance entries:
 
 $$
-C_{q_is_l} =
--\sum_{k=1}^{n_{\mathrm{in}}}\Gamma_i^k
-\int_0^\infty
-\mathrm{Re}\left[H_i(\omega)S_{kl}(\omega)\right]\ d\omega,
+C_{q_is} = -\Gamma_i\int_0^\infty\mathrm{Re}\left[H_i(\omega)S_a^{\mathrm{phys}}(\omega)\right]\ d\omega,
+\qquad
+C_{ss} = \int_0^\infty S_a^{\mathrm{phys}}(\omega)\ d\omega.
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $C_{q_is_l}$ | Cross-covariance between mode $i$ and residual coordinate $l$ | `[q_i s_l]` | scalar |
-| $s_l$ | Residual static coordinate of input $l$, equal to $a_{g,l}$ | `[A]` | scalar |
+| $C_{q_is}$ | Cross-covariance between mode $i$ and the residual coordinate | `√[M]·[L]·[A]` | scalar |
+| $C_{ss}$ | Variance of the residual coordinate | `[A]²` | scalar |
+| $s$ | Residual static coordinate, equal to the base acceleration $a_g$ | `[A]` | scalar |
 
-**Valid when.** Residual correction is enabled. Otherwise this block is absent.
+**Valid when.** Residual correction is enabled. Otherwise these entries are absent.
 
-and
-
-$$
-C_{s_ks_l} = \int_0^\infty\mathrm{Re}\left[S_{kl}(\omega)\right]\ d\omega.
-$$
-
-| Symbol | Meaning | Unit | Dimension |
-|---|---|---|---|
-| $C_{s_ks_l}$ | Covariance between residual coordinates $k$ and $l$ | `[A]²` | scalar |
-
-**Valid when.** Residual correction is enabled.
-
-All blocks are collected in one symmetric matrix:
+All entries are collected in one symmetric matrix:
 
 $$
 \mathbf C_z =
 \begin{bmatrix}
 \mathbf C_{qq} & \mathbf C_{qs} \\
-\mathbf C_{sq} & \mathbf C_{ss}
+\mathbf C_{sq} & C_{ss}
 \end{bmatrix}.
 $$
 
-| Symbol | Meaning | Unit | Dimension |
+| Block | Pairs | Content | Dimension |
 |---|---|---|---|
-| $\mathbf C_z$ | Generalized covariance matrix | mixed | $n_z\times n_z$ |
-| $\mathbf C_{qq}$ | Modal block | `[q_i q_j]` | $n_m\times n_m$ |
-| $\mathbf C_{qs}$ | Mode-to-residual block | mixed | $n_m\times n_{\mathrm{res}}$ |
-| $\mathbf C_{ss}$ | Residual block | `[A]²` | $n_{\mathrm{res}}\times n_{\mathrm{res}}$ |
-| $n_{\mathrm{res}}$ | Number of residual static coordinates | – | scalar |
-| $n_z$ | $n_m+n_{\mathrm{res}}$ | – | scalar |
+| $\mathbf C_{qq}$ | mode to mode | dynamic response | $n_m\times n_m$ |
+| $\mathbf C_{qs}$, $\mathbf C_{sq}$ | mode to residual | common motion of the dynamic and quasi-static parts | $n_m\times 1$, $1\times n_m$ |
+| $C_{ss}$ | residual to residual | area under the input PSD | $1\times 1$ |
 
-**Valid when.** The block ordering is modes first, residual coordinates second, and the
+**Valid when.** The block ordering is modes first, the residual coordinate last, and the
 same ordering is used for every response basis matrix.
 
-For a single input and no residual correction this reduces to the familiar form
-
-$$
-C_{ij} = \Gamma_i\Gamma_j\int_0^\infty
-\left|H_i(2\pi f)\right|^2S_a(f)\ df.
-$$
-
-| Symbol | Meaning | Unit | Dimension |
-|---|---|---|---|
-| $C_{ij}$ | Covariance between modes $i$ and $j$ | `[q_i q_j]` | scalar |
-
-**Valid when.** One input, one auto-spectrum, no residual terms.
+$\mathbf C_z$ is the covariance of everything that will be added to form the physical
+response. Its blocks carry different units, so $\mathbf C_z$ itself is not a physical
+covariance. It becomes physical only after multiplication by a response basis, in
+Steps 11 and 12. Without residual correction, $\mathbf C_z=\mathbf C_{qq}$.
 
 #### 5.7.1 How the integral is evaluated
 
@@ -828,7 +858,7 @@ $$
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
 | $s_{ij}$ | Significance of the covariance term $(i,j)$ | – | scalar |
-| $C_{ij}$ | Modal covariance entry | `[q_i q_j]` | scalar |
+| $C_{ij}$ | Modal covariance entry $C_{q_iq_j}$ | `[M][L]²` | scalar |
 
 **Valid when.** The maximum runs over all retained mode pairs and is not zero.
 
@@ -916,7 +946,7 @@ $$
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
 | $\sigma_i$ | Standard deviation of the modal coordinate $q_i$ | `√[M]·[L]` | scalar |
-| $C_{q_iq_i}$ | Diagonal entry of $\mathbf C_z$ | `[q_i q_i]` | scalar |
+| $C_{q_iq_i}$ | Diagonal entry of $\mathbf C_z$ | `[M][L]²` | scalar |
 
 **Valid when.** Mode $i$ is retained. Only the diagonal entries are integrated when a
 comparison method is selected; the off-diagonal pairs are not.
@@ -1075,7 +1105,7 @@ $$
 \mathbf A_u(p) =
 \begin{bmatrix}
 \boldsymbol\phi_1(p) & \cdots & \boldsymbol\phi_{n_m}(p) &
-\boldsymbol\psi_1(p) & \cdots
+\boldsymbol\psi(p)
 \end{bmatrix}.
 $$
 
@@ -1083,6 +1113,7 @@ $$
 |---|---|---|---|
 | $\mathbf A_u(p)$ | Displacement basis matrix at node $p$ | basis-dependent | $3\times n_z$ |
 | $\boldsymbol\phi_i(p)$ | Three displacement components of mode $i$ at node $p$ | `1/√[M]` | $3\times 1$ |
+| $\boldsymbol\psi(p)$ | Residual displacement basis for the excitation direction | `[T]²` | $3\times 1$ |
 
 **Valid when.** Displacement is requested in global coordinates.
 
@@ -1098,7 +1129,7 @@ $$
 
 **Valid when.** All columns use the same generalized coordinate ordering.
 
-With a comparison method the residual columns are absent and the entries come from
+With a comparison method the residual column is absent and the entries come from
 Section 5.9.1 instead of from $\mathbf C_z$. The extraction below is unchanged.
 
 The 1σ components are the square roots of the diagonal:
@@ -1169,6 +1200,7 @@ $$
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
 | $\mathbf a_{\mathrm{abs}}(p,\omega)$ | Absolute acceleration at node $p$ | `[A]` | $3\times 1$ |
+| $\mathbf r_k(p)$ | Unit rigid-body displacement of direction $k$ at node $p$ | – | $3\times 1$ |
 | $a_{g,k}(\omega)$ | Ground acceleration in direction $k$ | `[A]` | scalar |
 
 **Valid when.** The sign convention of the covariance formulas in Step 7 is used and the
@@ -1215,7 +1247,7 @@ $$
 \mathbf A_\sigma(p) =
 \begin{bmatrix}
 \boldsymbol\sigma_1(p) & \cdots & \boldsymbol\sigma_{n_m}(p) &
-\boldsymbol\sigma_{\mathrm{res},1}(p) & \cdots
+\boldsymbol\sigma_{\mathrm{res}}(p)
 \end{bmatrix},
 $$
 
@@ -1237,7 +1269,7 @@ $$
 
 **Valid when.** The same generalized coordinate ordering is used.
 
-With a comparison method the residual columns are absent and the entries come from
+With a comparison method the residual column is absent and the entries come from
 Section 5.9.1 instead of from $\mathbf C_z$. The von Mises result below is unchanged.
 
 The 1σ components are the square roots of its diagonal:
@@ -1267,7 +1299,7 @@ $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $C_{ij}$ | Modal covariance entry | `[q_i q_j]` | scalar |
+| $C_{ij}$ | Modal covariance entry $C_{q_iq_j}$ | `[M][L]²` | scalar |
 
 **Valid when.** Single input and no residual terms. The production path evaluates this
 through the factorisation, not as a naive double loop at every node.
@@ -1382,53 +1414,38 @@ $$
 **Valid when.** The set is non-empty and the node ordering is deterministic. A node that
 belongs to several elements appears once.
 
-For a scalar response $y$ at point $p$, the transfer from input $k$ is
+For a scalar response $y$ at point $p$, the transfer from the excitation is
 
 $$
-T_{y,k}(\omega) =
-\sum_{i=1}^{n_m}b_{y,i}(p)\Gamma_i^kH_i(\omega) + b_{y,\psi_k}(p).
+T_y(\omega) =
+\sum_{i=1}^{n_m}b_{y,i}(p)\Gamma_iH_i(\omega) + b_{y,\psi}(p).
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $T_{y,k}(\omega)$ | Transfer from input $k$ to response $y$ | `[y]/[A]` | scalar |
+| $T_y(\omega)$ | Transfer from the excitation to response $y$ | `[y]/[A]` | scalar |
 | $b_{y,i}(p)$ | Response basis value of mode $i$ for $y$ | `[y]/(√[M]·[L])` | scalar |
-| $b_{y,\psi_k}(p)$ | Residual basis value for input $k$ | `[y]/[A]` | scalar |
+| $b_{y,\psi}(p)$ | Residual basis value for the excitation direction | `[y]/[A]` | scalar |
 
 **Valid when.** $b_{y,i}$ is $\phi_{i,y}$ for a displacement component and
 $\sigma_{i,y}$ for a stress component. The matching residual value is used for the last
 term.
 
-The response PSD follows from the input cross-spectral matrix:
+The response PSD follows from the input PSD:
 
 $$
-S_{yy}(f) =
-\mathbf T_y(2\pi f)\
-\mathbf S_a(f)\
-\mathbf T_y^H(2\pi f),
+S_{yy}(f) = \left|T_y(2\pi f)\right|^2S_a^{\mathrm{phys}}(f).
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\mathbf T_y(\omega)$ | Row vector of input transfers | `[y]/[A]` | $1\times n_{\mathrm{in}}$ |
-| $\mathbf S_a(f)$ | Input cross-spectral matrix | `g²/[f]` | $n_{\mathrm{in}}\times n_{\mathrm{in}}$ |
+| $T_y(\omega)$ | Transfer from the excitation to $y$ | `[y]/[A]` | scalar |
+| $S_a^{\mathrm{phys}}(f)$ | Physical input PSD | `[A]²/[f]` | scalar |
 | $S_{yy}(f)$ | One-sided PSD of the response | `[y]²/[f]` | scalar |
 
 **Valid when.** The one-sided convention is used for both input and output. The transfer
 is evaluated at $\omega=2\pi f$ and the input stays in $f$; converting both would
 double-count the factor.
-
-For a single input this reduces to
-
-$$
-S_{yy}(f) = \left|T_{y,1}(2\pi f)\right|^2S_a(f).
-$$
-
-| Symbol | Meaning | Unit | Dimension |
-|---|---|---|---|
-| $T_{y,1}$ | Transfer from the single input | `[y]/[A]` | scalar |
-
-**Valid when.** One input and one auto-spectrum.
 
 The variance is the area under the curve, and the cumulative RMS shows how the variance
 builds up with frequency:
@@ -1539,9 +1556,9 @@ allowed, because downstream tools rely on the identity.
 | Retained mass fraction | $\eta^k=\sum_i m_{\mathrm{eff},i}^k/m_{\mathrm{tot}}^k$ | – |
 | Missing mass | $\eta_{\mathrm{miss}}^k=1-\eta^k$ | – |
 | Rayleigh damping | $\zeta_i=\alpha/(2\omega_i)+\beta\omega_i/2$ | – |
-| Physical input PSD | $S_a^{\mathrm{phys}}=g^2S_a^{g}$ | `[A]²/[f]` |
+| Physical input PSD | $S_a^{\mathrm{phys}}=g^2S_a$ | `[A]²/[f]` |
 | Modal transfer | $H_i=1/(\omega_i^2-\omega^2+2i\zeta_i\omega_i\omega)$ | `[T]²` |
-| Modal covariance | $C_{q_iq_j}=\sum_k\sum_l\Gamma_i^k\Gamma_j^l\int\mathrm{Re}[H_iH_j^{\ast}S_{kl}]d\omega$ | `[q_i q_j]` |
+| Modal covariance | $C_{q_iq_j}=\Gamma_i\Gamma_j\int\mathrm{Re}[H_iH_j^{\ast}S_a^{\mathrm{phys}}]d\omega$ | `[M][L]²` |
 | Residual vector | $\boldsymbol\psi_k=-\mathbf K^{-1}\mathbf M\mathbf r_k+\sum_i\boldsymbol\phi_i\Gamma_i^k/\omega_i^2$ | `[T]²` |
 | Residual stress | $\boldsymbol\sigma_{\mathrm{res},k}=\boldsymbol\sigma_{\mathrm{st},k}+\sum_i\boldsymbol\sigma_i\Gamma_i^k/\omega_i^2$ | `[S]/[A]` |
 | Significance | $s_{ij}=\lvert C_{ij}\rvert/\max_{k,l}\lvert C_{kl}\rvert$ | – |
@@ -1555,7 +1572,7 @@ allowed, because downstream tools rely on the identity.
 | Magnitude RMS | $u_{\mathrm{mag,rms}}=\sqrt{\mathrm{tr}(\mathbf C_u)}$ | `[L]` |
 | Stress 1σ | $\sigma_{xx,1\sigma}=\sqrt{C_{11}}$ | `[S]` |
 | von Mises RMS | $\sigma_{\mathrm{vm,RMS}}=\sqrt{\mathrm{tr}(\mathbf G\mathbf C_\sigma)}$ | `[S]` |
-| Response PSD | $S_{yy}=\mathbf T_y\mathbf S_a\mathbf T_y^H$ | `[y]²/[f]` |
+| Response PSD | $S_{yy}=\lvert T_y\rvert^2S_a^{\mathrm{phys}}$ | `[y]²/[f]` |
 | Cumulative RMS | $\sigma_y(f)=\sqrt{\int_0^fS_{yy}(f')df'}$ | `[y]` |
 | Peak value | $x_{\mathrm{peak}}\approx\kappa_p\sigma_x$ | `[x]` |
 
@@ -1575,6 +1592,8 @@ allowed, because downstream tools rely on the identity.
 - It does not convert between unit systems.
 - It does not silently average duplicate nodal stress values.
 - It does not support complex modes or non-proportional damping.
+- It does not support more than one simultaneous excitation at the same base;
+  cross-spectra, coherence, and phase are reserved for a later version.
 - It does not support multi-support excitation with independent support groups.
 - It does not combine a comparison method with residual correction, because the
   correlation coefficients cover the modal coordinates only.

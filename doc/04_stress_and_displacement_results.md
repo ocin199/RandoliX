@@ -526,14 +526,14 @@ S_{\sigma_c\sigma_c}(f) =
 +
 \sigma_{\mathrm{res},c}
 \right|^2
-S_a(f)
+S_a^{\mathrm{phys}}(f)
 $$
 
-for a single input, with the sign convention of document 01. For multiple inputs, use
-the input transfer vector as in document 02. Here $c$ is the selected stress component,
-$\sigma_{i,c}$ is the modal stress of mode $i$ in that component, $\Gamma_i$ is the
-participation factor for the single input, and $\sigma_{\mathrm{res},c}$ is the residual
-stress component. The result has unit `[S]²/[f]`.
+for a single input, with the sign convention of document 01. Here $c$ is the selected
+stress component, $\sigma_{i,c}$ is the modal stress of mode $i$ in that component,
+$\Gamma_i$ is the participation factor for the excitation direction, and
+$\sigma_{\mathrm{res},c}$ is the residual stress component. The result has unit
+`[S]²/[f]`.
 
 The cumulative RMS is
 
@@ -584,13 +584,13 @@ For completeness, the stress cross-spectral matrix at frequency $f$ is
 $$
 \mathbf S_\sigma(f) =
 \mathbf T_\sigma(f)\
-\mathbf S_a(f)\
+S_a^{\mathrm{phys}}(f)\
 \mathbf T_\sigma^H(f),
 $$
 
-where $\mathbf T_\sigma$ is the $6 \times n_{\mathrm{in}}$ transfer matrix from input
-acceleration to stress components. This matrix is used for component PSDs and for
-diagnostic cross-correlations. It is not sufficient to construct a von Mises PSD curve.
+where $\mathbf T_\sigma$ is the $6 \times 1$ transfer matrix from input acceleration to
+the stress components. This matrix is used for component PSDs and for diagnostic
+cross-correlations. It is not sufficient to construct a von Mises PSD curve.
 
 ---
 

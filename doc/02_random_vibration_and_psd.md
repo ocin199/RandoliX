@@ -236,7 +236,7 @@ dimensionless and the `g²` factor cancels.
 
 ### 3.4 White-noise approximations
 
-For a white one-sided PSD $S_a$ (constant over the relevant band) and light damping,
+For a white input PSD (constant over the relevant band) and light damping,
 the relative displacement variance is approximately
 
 $$
@@ -257,11 +257,12 @@ $$
 These approximations are useful for verification. They are not used as the production
 integration method, because real spectra are not white and modes are not isolated.
 
-Here $f_0 = \omega_0/(2\pi)$ and $S_a(f_0)$ is the one-sided PSD at that frequency.
-The assumptions are a PSD that is constant over the half-power bandwidth of the mode
-and a damping ratio small enough that the peak dominates the integral. Both
-approximations fail for a broad or non-smooth spectrum and for strongly coupled
-modes.
+Here $f_0 = \omega_0/(2\pi)$. The variance of the relative displacement uses the
+physical PSD $S_a^{\mathrm{phys}}(f_0)$ and has unit `[L]²`; the variance of the
+absolute acceleration uses the deck PSD $S_a(f_0)$ and has unit `g²`. The assumptions
+are a PSD that is constant over the half-power bandwidth of the mode and a damping
+ratio small enough that the peak dominates the integral. Both approximations fail for a
+broad or non-smooth spectrum and for strongly coupled modes.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -269,24 +270,52 @@ modes.
 | $\sigma_{aa}^2$ | Variance of the absolute acceleration | `g²` |
 | $f_0$ | Undamped natural frequency, $f_0 = \omega_0/(2\pi)$ | `1/[T]` |
 
+### 3.5 Product of two modal transfers
+
+The covariance of two modal coordinates contains the product of two different transfer
+functions. With $A_i = \omega_i^2-\omega^2$ and $B_i = 2\zeta_i\omega_i\omega$,
+
+$$
+\mathrm{Re}\left[H_i(\omega)H_j^{\ast}(\omega)\right] =
+\frac{
+\left(\omega_i^2-\omega^2\right)\left(\omega_j^2-\omega^2\right)
++
+4\zeta_i\zeta_j\omega_i\omega_j\omega^2
+}{
+\left[\left(\omega_i^2-\omega^2\right)^2+\left(2\zeta_i\omega_i\omega\right)^2\right]
+\left[\left(\omega_j^2-\omega^2\right)^2+\left(2\zeta_j\omega_j\omega\right)^2\right]
+}.
+$$
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| $\mathrm{Re}\left[H_iH_j^{\ast}\right]$ | Real part of the product of two modal transfers | `[T]⁴` |
+| $\zeta_i,\zeta_j$ | Damping ratios of modes $i$ and $j$ | – |
+| $\omega_i,\omega_j$ | Circular natural frequencies of modes $i$ and $j$ | `1/[T]` |
+
+Both modes are retained and proportional damping is assumed. For $i = j$ the expression
+reduces to $\lvert H_i\rvert^2$. The imaginary part of the product is odd in $\omega$, so
+it vanishes only over a two-sided integral; on the one-sided axis the real part is taken
+before integrating, as the covariance formulas below do.
+
 ---
 
 ## 4. Modal superposition
 
 ### 4.1 Single input
 
-For a single base input in direction $k$, the relative displacement in the frequency
+The base excitation is one direction $k$. The relative displacement in the frequency
 domain is
 
 $$
 \mathbf v(\mathbf x,\omega) =
 \left[
 -\sum_{i=1}^{n_m}
-\boldsymbol\phi_i(\mathbf x)\Gamma_i^k H_i(\omega)
+\boldsymbol\phi_i(\mathbf x)\Gamma_i H_i(\omega)
 +
-\boldsymbol\psi_k(\mathbf x)
+\boldsymbol\psi(\mathbf x)
 \right]
-a_{g,k}(\omega),
+a_g(\omega),
 $$
 
 where
@@ -296,195 +325,96 @@ H_i(\omega) =
 \frac{1}{\omega_i^2-\omega^2+2i\zeta_i\omega_i\omega}.
 $$
 
-The term $\boldsymbol\psi_k$ is the residual vector from document 01. It has unit
-transfer because it is multiplied directly by the base acceleration. The unit of
-$H_i$ is `[T]²`, as for the single-degree-of-freedom system.
+The term $\boldsymbol\psi$ is the residual vector from document 01 for the chosen
+direction. It has unit transfer because it is multiplied directly by the base
+acceleration. The unit of $H_i$ is `[T]²`, as for the single-degree-of-freedom system.
+The symbols $\Gamma_i$ and $\boldsymbol\psi$ below always refer to the chosen excitation
+direction.
 
-### 4.2 Multiple directional inputs
+### 4.2 Arbitrary excitation direction
 
-For inputs $k = 1,\ldots,n_{\mathrm{in}}$ at the same base,
-
-$$
-\mathbf v(\mathbf x,\omega) =
-\sum_{k=1}^{n_{\mathrm{in}}}
-\left[
--\sum_{i=1}^{n_m}
-\boldsymbol\phi_i(\mathbf x)\Gamma_i^k H_i(\omega)
-+
-\boldsymbol\psi_k(\mathbf x)
-\right]
-a_{g,k}(\omega).
-$$
-
-Each input $k$ is a direction at the base. Typical cases are the three global axes
-with correlated spectra, or a single input along an arbitrary unit direction
-$\mathbf n$.
-
-For an arbitrary direction $\mathbf n$, the influence vector, participation factor,
-residual vector, and residual stress are the linear combinations defined in
-document 01. The result is equivalent to a single input with the combined influence
-vector.
-
-### 4.3 Input cross-spectra
-
-For inputs $k$ and $l$, the one-sided cross-spectral density is
+The excitation direction is a global axis or a unit vector $\mathbf n$. For an
+arbitrary direction, the influence vector, the participation factor, the residual
+vector, and the residual stress are the linear combinations defined in document 01.
+The result is equivalent to a single input with the combined influence vector, so the
+solver needs no separate case.
 
 $$
-S_{kl}(f) =
-\gamma_{kl}(f)
-\sqrt{S_{kk}(f)S_{ll}(f)}
-\ e^{i\varphi_{kl}(f)},
+\Gamma_i^n = n_x\Gamma_i^x + n_y\Gamma_i^y + n_z\Gamma_i^z.
 $$
-
-where
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $\gamma_{kl}$ | Coherence, $0 \le \gamma \le 1$ | – |
-| $\varphi_{kl}$ | Phase lag of input $l$ relative to input $k$ | – (angle) |
-| $S_{kk}$, $S_{ll}$ | One-sided auto-spectra of inputs $k$ and $l$ | `g²/[f]` |
-| $S_{kl}$ | Cross-spectral density | `g²/[f]` |
+| $\mathbf n$ | Unit direction of the excitation | – |
+| $n_x,n_y,n_z$ | Direction cosines of $\mathbf n$ | – |
+| $\Gamma_i^n$ | Participation factor of mode $i$ for direction $\mathbf n$ | `√[M]` for translation |
 
-The cross-spectral matrix is Hermitian:
-
-$$
-S_{lk}(f) = S_{kl}^{\ast}(f).
-$$
-
-For real processes, the auto-spectra are real and non-negative, the coherence is
-symmetric, and the phase is antisymmetric:
-
-$$
-\gamma_{lk} = \gamma_{kl},
-\qquad
-\varphi_{lk} = -\varphi_{kl}.
-$$
-
-Define the coherence matrix
-
-$$
-\mathbf R(f) =
-\left[\gamma_{kl}(f)e^{i\varphi_{kl}(f)}\right].
-$$
-
-The coherence matrix is a complex $n_{\mathrm{in}}\times n_{\mathrm{in}}$ matrix. Its
-diagonal entries are one by definition.
-
-For the cross-spectral matrix to be physically valid, $\mathbf R(f)$ is Hermitian
-positive semidefinite for every frequency:
-
-$$
-\mathbf x^H\mathbf R(f)\mathbf x \ge 0
-\quad
-\forall \mathbf x.
-$$
-
-Equivalently, all eigenvalues of $\mathbf R(f)$ are non-negative. A user-specified
-coherence matrix that violates this condition is invalid. The default is to stop with
-a diagnostic. An optional repair mode may project the matrix onto the positive
-semidefinite cone by clipping negative eigenvalues and renormalizing the diagonal, but
-the repair is logged and reported in the output manifest.
-
-The limiting cases are:
-
-- **Uncorrelated:** $\gamma_{kl} = 0$ for $k \ne l$. The cross-spectra vanish and the
-  response variances add.
-- **Fully correlated, zero phase:** $\gamma_{kl} = 1$ and $\varphi_{kl} = 0$. The input
-  amplitudes add coherently.
-- **Fully correlated, phase $\pi$:** the inputs are in antiphase; the cross term is
-  negative and cancellation is possible.
+One excitation is used per run. Multiple simultaneous excitations at the same base,
+with cross-spectra, coherence, and phase, are outside the current scope. Every formula
+below therefore contains a single real auto-spectrum $S_a^{\mathrm{phys}}$.
 
 ---
 
 ## 5. Response PSD at a point
 
-### 5.1 Input transfer vector
+### 5.1 Input transfer
 
-For a scalar response component $y$ at a point, define the transfer from input $k$ to
-$y$:
+For a scalar response component $y$ at a point, the transfer from the base excitation
+to $y$ is
 
 $$
-T_{y,k}(\omega) =
+T_y(\omega) =
 \sum_{i=1}^{n_m}
-b_{y,i}(p)\Gamma_i^k H_i(\omega)
+b_{y,i}(p)\Gamma_i H_i(\omega)
 +
-b_{y,\psi_k}(p),
-\qquad k = 1,\ldots,n_{\mathrm{in}}.
+b_{y,\psi}(p).
 $$
 
 Here $b_{y,i}(p)$ is the response basis value of mode $i$ at the point for the
-requested quantity: $\phi_{i,y}(p)$ for a displacement component, $\sigma_{i,y}(p)$
-for a stress component, and the corresponding residual value for $b_{y,\psi_k}(p)$.
-
-The row vector is
-
-$$
-\mathbf T_y(\omega) =
-\begin{bmatrix}
-T_{y,1}(\omega) & \cdots & T_{y,n_{\mathrm{in}}}(\omega)
-\end{bmatrix}.
-$$
+requested quantity: $\phi_{i,y}(p)$ for a displacement component and $\sigma_{i,y}(p)$
+for a stress component. The last term is the matching residual basis value.
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
 | $y$ | Scalar response quantity at point $p$ (one component) | `[y]` | scalar |
 | $p$ | Output point or node | – | – |
 | $b_{y,i}(p)$ | Response basis value of mode $i$ for quantity $y$ | `[y]/(√[M]·[L])` | scalar |
-| $b_{y,\psi_k}(p)$ | Residual basis value for input $k$ | `[y]/[A]` | scalar |
-| $T_{y,k}(\omega)$ | Transfer from input $k$ to $y$ | `[y]/[A]` | scalar |
-| $\mathbf T_y(\omega)$ | Row vector of input transfers | `[y]/[A]` | $1\times n_{\mathrm{in}}$ |
-| $\mathbf S_a(\omega)$ | Input cross-spectral matrix | `g²/[f]` | $n_{\mathrm{in}}\times n_{\mathrm{in}}$ |
+| $b_{y,\psi}(p)$ | Residual basis value for the excitation direction | `[y]/[A]` | scalar |
+| $\Gamma_i$ | Participation factor of mode $i$ for the excitation direction | `√[M]` for translation | scalar |
+| $T_y(\omega)$ | Transfer from the base excitation to $y$ | `[y]/[A]` | scalar |
+| $S_a^{\mathrm{phys}}(f)$ | Physical one-sided input PSD | `[A]²/[f]` | scalar |
 | $S_{yy}(f)$ | One-sided PSD of $y$ | `[y]²/[f]` | scalar |
 
-The unit of $T_{y,k}$ follows from the response quantity. For a displacement
-component, $b_{y,i}=\phi_{i,y}$ has unit `1/√[M]` and $T_{y,k}$ has unit `[T]²`. For a
-stress component, $b_{y,i}=\sigma_{i,y}$ has unit `[S]/√[M]` and $T_{y,k}$ has unit
-`[S]/[A]`.
+The unit of $T_y$ follows from the response quantity. For a displacement component,
+$b_{y,i}=\phi_{i,y}$ has unit `1/√[M]` and $T_y$ has unit `[T]²`. For a stress
+component, $b_{y,i}=\sigma_{i,y}$ has unit `[S]/√[M]` and $T_y$ has unit `[S]/[A]`.
 
-Then
-
-$$
-S_{yy}(\omega) =
-\mathbf T_y(\omega)\
-\mathbf S_a(\omega)\
-\mathbf T_y^H(\omega),
-$$
-
-where $\mathbf S_a$ is the $n_{\mathrm{in}} \times n_{\mathrm{in}}$ input
-cross-spectral matrix. For a single input this reduces to
-
-$$
-S_{yy}(\omega) =
-\left|T_{y,1}(\omega)\right|^2 S_a(\omega).
-$$
-
-If the transfer is parameterized by $\omega$ and the input PSD is tabulated in $f$,
-write
+The response PSD is
 
 $$
 S_{yy}(f) =
-\mathbf T_y(2\pi f)\
-\mathbf S_a(f)\
-\mathbf T_y^H(2\pi f).
+\left|T_y(2\pi f)\right|^2 S_a^{\mathrm{phys}}(f).
 $$
 
-Do not additionally convert the input density to per-radian units in this form. If the
-calculation is carried out in $\omega$, convert the input density once,
-$S_a(\omega) = S_a(f)/(2\pi)$, and integrate over $\omega$. Applying both conversions
-double-counts the $2\pi$ factor.
+If the transfer is parameterized by $\omega$ and the input PSD is tabulated in $f$,
+evaluate $T_y$ at $2\pi f$ and use $S_a^{\mathrm{phys}}(f)$ as tabulated. Do not
+additionally convert the input density to per-radian units in this form. If the
+calculation is carried out in $\omega$, convert the physical input density once,
+$S_a^{\mathrm{phys}}(\omega) = S_a^{\mathrm{phys}}(f)/(2\pi)$, and integrate over
+$\omega$. Applying both conversions double-counts the $2\pi$ factor.
 
 ### 5.2 Displacement, velocity, acceleration
 
-For a displacement component, $T_{y,k}$ contains the modal displacement and residual
+For a displacement component, $T_y$ contains the modal displacement and residual
 displacement.
 
 For relative velocity, multiply each dynamic modal term by $i\omega$:
 
 $$
-T_{y,k}^{(v)}(\omega) =
+T_y^{(v)}(\omega) =
 -i\omega
 \sum_{i=1}^{n_m}
-b_{y,i}(p)\Gamma_i^k H_i(\omega).
+b_{y,i}(p)\Gamma_i H_i(\omega).
 $$
 
 The residual vector is a quasi-static displacement correction. Its time derivative is
@@ -501,13 +431,13 @@ input is
 $$
 \mathbf a_{\mathrm{abs}}(\mathbf x,\omega) =
 \left[
-\mathbf r_k(\mathbf x)
+\mathbf r(\mathbf x)
 +
 \omega^2
 \sum_{i=1}^{n_m}
-\boldsymbol\phi_i(\mathbf x)\Gamma_i^k H_i(\omega)
+\boldsymbol\phi_i(\mathbf x)\Gamma_i H_i(\omega)
 \right]
-a_{g,k}(\omega).
+a_g(\omega).
 $$
 
 The first term is the ground acceleration; the second is the relative acceleration of
@@ -612,6 +542,11 @@ If a value is zero, log-log interpolation is undefined. The solver either reject
 table with a clear message or switches to linear interpolation for that segment and
 records the switch. The default is to reject zero values when log-log is requested.
 
+Log-log interpolation also requires $f_i > 0$, because $p$ contains
+$\ln(f_{i+1}/f_i)$. A segment whose lower frequency is zero is therefore interpolated
+linearly or held constant, and the choice is recorded in the summary. This is the only
+exception to the log-log default.
+
 ### 7.4 Piecewise constant
 
 A piecewise-constant option may be provided for compatibility with legacy test
@@ -664,7 +599,7 @@ For a mode pair $i,j$, the integrand is
 
 $$
 g_{ij}(f) =
-H_i(2\pi f)H_j^{\ast}(2\pi f)S_{ij}(f).
+H_i(2\pi f)H_j^{\ast}(2\pi f)S_a^{\mathrm{phys}}(f).
 $$
 
 The covariance entry is the real part of the integral:
@@ -681,9 +616,9 @@ half-power bandwidth of both modes.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $g_{ij}(f)$ | Integrand of one mode-pair covariance entry | `[q_i q_j]/[f]` |
-| $C_{ij}$ | Covariance entry between modal coordinates $i$ and $j$ | `[q_i q_j]` |
-| $S_{ij}(f)$ | Input cross-spectral density applied to the mode pair | `g²/[f]` |
+| $g_{ij}(f)$ | Integrand of one mode-pair covariance entry | `[M][L]²/[f]` |
+| $C_{ij}$ | Covariance entry between modal coordinates $i$ and $j$ | `[M][L]²` |
+| $S_a^{\mathrm{phys}}(f)$ | Physical one-sided input PSD | `[A]²/[f]` |
 
 ### 8.4 Closed-form fallbacks
 
@@ -700,29 +635,25 @@ and is not the full-band RMS.
 
 ### 8.6 Generalised covariance
 
-For multiple inputs, the modal covariance is
+With one excitation, the modal covariance is
 
 $$
 C_{ij} =
-\sum_{k=1}^{n_{\mathrm{in}}}
-\sum_{l=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\Gamma_j^l
+\Gamma_i\Gamma_j
 \int_0^\infty
 \mathrm{Re}\left[
-H_i(\omega)H_j^{\ast}(\omega)S_{kl}(\omega)
+H_i(\omega)H_j^{\ast}(\omega)S_a^{\mathrm{phys}}(\omega)
 \right]\ d\omega,
 $$
 
-with $S_{kl}(\omega) = S_{kl}(f)/(2\pi)$. Equivalently, in $f$,
+with $S_a^{\mathrm{phys}}(\omega) = S_a^{\mathrm{phys}}(f)/(2\pi)$. Equivalently, in $f$,
 
 $$
 C_{ij} =
-\sum_{k=1}^{n_{\mathrm{in}}}
-\sum_{l=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\Gamma_j^l
+\Gamma_i\Gamma_j
 \int_0^\infty
 \mathrm{Re}\left[
-H_i(2\pi f)H_j^{\ast}(2\pi f)S_{kl}(f)
+H_i(2\pi f)H_j^{\ast}(2\pi f)S_a^{\mathrm{phys}}(f)
 \right]\ df.
 $$
 

@@ -21,7 +21,7 @@ local symbols, but it must define them where they are introduced.
 | $\boldsymbol\Phi$ | Matrix whose columns are the retained mode shapes | `1/√[M]` | $n_{dof}\times n_m$ |
 | $q_i$ | Modal coordinate of mode $i$ | `√[M]·[L]` | scalar |
 | $\mathbf q$ | Vector of modal coordinates | `√[M]·[L]` | $n_m\times 1$ |
-| $s_k$ | Residual static coordinate, equal to base acceleration $a_{g,k}$ | `[A]` | scalar |
+| $s$ | Residual static coordinate, equal to base acceleration $a_{g,k}$ | `[A]` | scalar |
 | $\mathbf z$ | Generalized coordinate vector, dynamic modes plus residual coordinates | mixed | $n_z\times 1$ |
 | $\omega_i$ | Undamped circular natural frequency | `1/[T]` | scalar |
 | $f_i$ | Undamped natural frequency, $f_i = \omega_i/(2\pi)$ | `1/[T]` | scalar |
@@ -35,9 +35,8 @@ local symbols, but it must define them where they are introduced.
 | $p_i$ | Modal force of mode $i$ | `[F]/√[M]` | scalar |
 | $\Gamma_i^{k}$ | Modal participation factor of mode $i$ for influence vector $\mathbf r_k$ | `√[M]` for translation, `√[M]·[L]` for rotation | scalar |
 | $H_i(\omega)$ | Complex frequency-response function of mode $i$ | `[T]²` | scalar |
-| $S_a(f)$ | One-sided acceleration PSD | `g²/[f]`, with $g$ in model units | scalar |
-| $S_{kl}(f)$ | Cross-spectral density between inputs $k$ and $l$ | `g²/[f]` | scalar |
-| $\mathbf R(f)$ | Coherence matrix of the inputs | – | $n_{\mathrm{in}}\times n_{\mathrm{in}}$ |
+| $S_a(f)$ | One-sided acceleration PSD as written in the control deck | `g²/[f]`, with $g$ in model units | scalar |
+| $S_a^{\mathrm{phys}}(f)$ | Physical acceleration PSD, $S_a^{\mathrm{phys}} = g^2S_a$ | `[A]²/[f]` | scalar |
 | $C_{ij}$ | Modal covariance matrix entry | varies with response | scalar |
 | $\mathbf C_z$ | Generalized covariance matrix | varies with response | $n_z\times n_z$ |
 | $\mathbf C_u$ | Displacement covariance matrix at a node or point | `[L]²` | $3\times 3$ |
@@ -50,13 +49,12 @@ local symbols, but it must define them where they are introduced.
 | $\boldsymbol\psi_k$ | Residual vector for direction $k$ | `[T]²` | $n_{dof}\times 1$ |
 | $\boldsymbol\sigma_{\mathrm{res},k}$ | Residual stress basis for direction $k$ | `[S]/[A]` | $6\times 1$ |
 | $\mathbf Q_\sigma$ | Local-to-global stress transformation matrix | – | $6\times 6$ |
-| $\mathbf T_\sigma(f)$ | Transfer matrix from input acceleration to stress components | `[S]/[A]` | $6\times n_{\mathrm{in}}$ |
+| $\mathbf T_\sigma(f)$ | Transfer matrix from input acceleration to stress components | `[S]/[A]` | $6\times 1$ |
 | $\delta_{ij}$ | Kronecker delta | – | scalar |
 | $\mathbf I$ | Identity matrix | – | $n_m\times n_m$ |
 | $g$ | Standard gravity, expressed in model units | `[A]` | scalar |
 | $n_m$ | Number of retained modes | – | scalar |
 | $n_{dof}$ | Number of active degrees of freedom | – | scalar |
-| $n_{\mathrm{in}}$ | Number of simultaneous directional inputs | – | scalar |
 | $n_{\mathrm{res}}$ | Number of residual static coordinates | – | scalar |
 | $n_z$ | $n_m + n_{\mathrm{res}}$ | – | scalar |
 
@@ -107,13 +105,15 @@ the model length and time units and `Hz` denotes `[f]`. The conversion to physic
 acceleration PSD is
 
 $$
-S_a^{\mathrm{phys}}(f) = S_a^{g}(f)\ g^2,
+S_a^{\mathrm{phys}}(f) = S_a(f)\ g^2,
 $$
 
-with $g$ in `[A]`. Here $S_a^{g}$ is the input value in `g²/Hz`.
+with $g$ in `[A]`. Here $S_a$ is the input value in `g²/Hz` exactly as written in the
+control deck, and $S_a^{\mathrm{phys}}$ is the value used in every transfer and
+covariance formula.
 
 For a model whose length unit is millimetres, the same formula uses $g = 9806.65$, so
-the physical acceleration PSD is $S_a^{g}(f)$ multiplied by $(9806.65)^2$.
+the physical acceleration PSD is $S_a(f)$ multiplied by $(9806.65)^2$.
 
 The factor is `9806.65`, not `9.80665`, because the model length unit is millimetres.
 The same factor applies to every acceleration-derived quantity, including the residual
@@ -156,9 +156,9 @@ The covariance integral may be written in either variable:
 $$
 C_{ij} =
 \int_0^\infty
-\mathrm{Re}\left[H_i(2\pi f)H_j^{\ast}(2\pi f)S_{ij}(f)\right]\ df =
+\mathrm{Re}\left[H_i(2\pi f)H_j^{\ast}(2\pi f)S_a^{\mathrm{phys}}(f)\right]\ df =
 \int_0^\infty
-\mathrm{Re}\left[H_i(\omega)H_j^{\ast}(\omega)S_{ij}(\omega)\right]\ d\omega.
+\mathrm{Re}\left[H_i(\omega)H_j^{\ast}(\omega)S_a^{\mathrm{phys}}(\omega)\right]\ d\omega.
 $$
 
 Apply the conversion exactly once. A common error is to use $S(f)$ together with a
@@ -169,24 +169,23 @@ double-counts the factor.
 
 ## 6. Real covariance
 
-For real mode shapes, real stress bases, and real physical processes, the covariance
-matrix is **real and symmetric**. The complex input cross-spectra enter only through
-the integral, and the real part is taken:
+For real mode shapes, real stress bases, and a real physical process, the covariance
+matrix is **real and symmetric**. The transfer product is complex, and the real part is
+taken before integrating:
 
 $$
 C_{ij} =
-\sum_{k=1}^{n_{\mathrm{in}}}
-\sum_{l=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\Gamma_j^l
+\Gamma_i\Gamma_j
 \int_0^\infty
 \mathrm{Re}\left[
-H_i(\omega)H_j^{\ast}(\omega)S_{kl}(\omega)
+H_i(\omega)H_j^{\ast}(\omega)S_a^{\mathrm{phys}}(\omega)
 \right]\ d\omega.
 $$
 
-The transfer products are complex, but the covariance of two real modal coordinates is
-real. The imaginary part of the one-sided integral is discarded by the real-part
-operator.
+The covariance of two real modal coordinates is real. The imaginary part of the
+one-sided integral is not ignored by symmetry; the real-part operator is applied to the
+integrand, because the imaginary part of $H_iH_j^{\ast}$ is odd in $\omega$ and vanishes
+only over the two-sided axis.
 
 Consequently, the covariance factor is a real Cholesky factor $\mathbf L$ with
 $\mathbf C = \mathbf L\mathbf L^T$, and the block response is

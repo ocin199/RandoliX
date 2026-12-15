@@ -14,7 +14,7 @@ modal basis and the same PSD data.
 
 ### 1.1 Dynamic modal coordinates
 
-For a single base input in direction $k$, the modal coordinate of mode $i$ in the
+The base excitation is one direction $k$. The modal coordinate of mode $i$ in the
 frequency domain is
 
 $$
@@ -22,39 +22,31 @@ q_i(\omega) =
 -\Gamma_i^k H_i(\omega)\ a_{g,k}(\omega).
 $$
 
-For multiple directional inputs $k = 1,\ldots,n_{\mathrm{in}}$,
-
-$$
-q_i(\omega) =
--\sum_{k=1}^{n_{\mathrm{in}}}
-\Gamma_i^k H_i(\omega)\ a_{g,k}(\omega).
-$$
-
 The negative sign comes from $\mathbf F_{0,k} = -\mathbf M\mathbf r_k$. It cancels in
-auto-spectra but matters for cross-spectra and for residual cross terms.
+the auto-spectrum of a single mode but matters for the residual cross terms.
 
 ### 1.2 Generalized coordinate vector
 
-Collect the dynamic modal coordinates and the residual static coordinates:
+Collect the dynamic modal coordinates and, when residual correction is enabled, the
+single residual static coordinate:
 
 $$
 \mathbf z(\omega) =
 \begin{bmatrix}
-q_1(\omega) & \cdots & q_{n_m}(\omega) &
-s_1(\omega) & \cdots & s_{n_{\mathrm{res}}}(\omega)
+q_1(\omega) & \cdots & q_{n_m}(\omega) & s(\omega)
 \end{bmatrix}^T,
 $$
 
-where $s_k(\omega) = a_{g,k}(\omega)$ is the base acceleration of input $k$. The
-residual displacement basis is $\boldsymbol\psi_k$, so the physical displacement is
+where $s(\omega) = a_{g,k}(\omega)$ is the base acceleration of the excitation
+direction $k$. The residual displacement basis is $\boldsymbol\psi_k$, so the physical
+displacement is
 
 $$
 \mathbf v(\mathbf x,\omega) =
 \sum_{i=1}^{n_m}
 \boldsymbol\phi_i(\mathbf x)q_i(\omega)
 +
-\sum_{k=1}^{n_{\mathrm{res}}}
-\boldsymbol\psi_k(\mathbf x)s_k(\omega).
+\boldsymbol\psi_k(\mathbf x)s(\omega).
 $$
 
 The residual stress basis is used in the same way.
@@ -62,43 +54,42 @@ The residual stress basis is used in the same way.
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
 | $\mathbf z(\omega)$ | Generalized coordinate vector | mixed | $n_z\times 1$ |
-| $s_k(\omega)$ | Residual static coordinate of input $k$, equal to $a_{g,k}$ | `[A]` | scalar |
+| $s(\omega)$ | Residual static coordinate, equal to $a_{g,k}$ | `[A]` | scalar |
 | $n_{\mathrm{res}}$ | Number of residual static coordinates | – | scalar |
 | $n_z$ | $n_m+n_{\mathrm{res}}$ | – | scalar |
 
-The number of residual static coordinates $n_{\mathrm{res}}$ equals the number of
-corrected input directions. It is zero when residual correction is disabled.
+The number of residual static coordinates $n_{\mathrm{res}}$ is one when residual
+correction is enabled and zero otherwise.
 
 ### 1.3 Covariance of the generalized coordinates
 
-Let $S_{kl}(\omega)$ be the cross-spectral density between inputs $k$ and $l$, with
-$S_{kl}(\omega) = S_{kl}(f)/(2\pi)$. Then
+The input is one excitation with the physical one-sided PSD
+$S_a^{\mathrm{phys}}$. Let $S_a^{\mathrm{phys}}(\omega) = S_a^{\mathrm{phys}}(f)/(2\pi)$.
+The direction is fixed for the run, so the superscript $k$ is dropped from the
+participation factors below. The entries are
 
 $$
 C_{q_i q_j} =
-\sum_{k=1}^{n_{\mathrm{in}}}
-\sum_{l=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\Gamma_j^l
+\Gamma_i\Gamma_j
 \int_0^\infty
 \mathrm{Re}\left[
-H_i(\omega)H_j^{\ast}(\omega)S_{kl}(\omega)
+H_i(\omega)H_j^{\ast}(\omega)S_a^{\mathrm{phys}}(\omega)
 \right]\ d\omega,
 $$
 
 $$
-C_{q_i s_l} =
--\sum_{k=1}^{n_{\mathrm{in}}}
-\Gamma_i^k
+C_{q_i s} =
+-\Gamma_i
 \int_0^\infty
 \mathrm{Re}\left[
-H_i(\omega)S_{kl}(\omega)
+H_i(\omega)S_a^{\mathrm{phys}}(\omega)
 \right]\ d\omega,
 $$
 
 $$
-C_{s_k s_l} =
+C_{ss} =
 \int_0^\infty
-\mathrm{Re}\left[S_{kl}(\omega)\right]\ d\omega.
+S_a^{\mathrm{phys}}(\omega)\ d\omega.
 $$
 
 The full generalized covariance matrix is
@@ -107,42 +98,42 @@ $$
 \mathbf C_z =
 \begin{bmatrix}
 \mathbf C_{qq} & \mathbf C_{qs} \\
-\mathbf C_{sq} & \mathbf C_{ss}
+\mathbf C_{sq} & C_{ss}
 \end{bmatrix}.
 $$
 
-$\mathbf C_{qq}$ is $n_m\times n_m$, $\mathbf C_{qs}$ is
-$n_m\times n_{\mathrm{res}}$, $\mathbf C_{sq}$ is
-$n_{\mathrm{res}}\times n_m$, $\mathbf C_{ss}$ is
-$n_{\mathrm{res}}\times n_{\mathrm{res}}$, and $\mathbf C_z$ is $n_z\times n_z$.
+The blocks have different meanings and different units:
 
-For real mode shapes, real stress bases, and real physical processes, $\mathbf C_z$ is
-real and symmetric. The complex input cross-spectra enter only through the integral;
-the real part is taken in each entry. Equivalently, the calculation is carried out in
-$f$:
+| Block | Pairs | Physical meaning | Unit | Dimension |
+|---|---|---|---|---|
+| $\mathbf C_{qq}$ | mode to mode | dynamic response; the diagonal is the variance of one modal coordinate | `[M][L]²` | $n_m\times n_m$ |
+| $\mathbf C_{qs}$, $\mathbf C_{sq}$ | mode to residual | common motion of the dynamic response and the quasi-static residual part, driven by the same base acceleration | `√[M]·[L]·[A]` | $n_m\times 1$, $1\times n_m$ |
+| $C_{ss}$ | residual to residual | variance of the base acceleration, equal to the area under the input PSD | `[A]²` | $1\times 1$ |
+
+Without residual correction $C_{qs}$, $C_{sq}$, and $C_{ss}$ are absent and
+$\mathbf C_z = \mathbf C_{qq}$.
+
+For real mode shapes, real stress bases, and a real physical process, $\mathbf C_z$ is
+real and symmetric. The transfer product is complex, but the covariance of two real
+coordinates is real. The real part is taken before integrating, because on the one-sided
+axis the imaginary part of $H_iH_j^{\ast}$ does not vanish by symmetry. Equivalently,
+the calculation is carried out in $f$:
 
 $$
 C_{q_i q_j} =
-\sum_{k=1}^{n_{\mathrm{in}}}
-\sum_{l=1}^{n_{\mathrm{in}}}
-\Gamma_i^k\Gamma_j^l
+\Gamma_i\Gamma_j
 \int_0^\infty
 \mathrm{Re}\left[
-H_i(2\pi f)H_j^{\ast}(2\pi f)S_{kl}(f)
+H_i(2\pi f)H_j^{\ast}(2\pi f)S_a^{\mathrm{phys}}(f)
 \right]\ df.
 $$
 
-$\mathbf C_z$ is positive semidefinite if the input cross-spectral matrix is positive
-semidefinite.
+$\mathbf C_z$ is positive semidefinite because it is the covariance matrix of the
+generalized coordinate vector $\mathbf z$.
 
-For a single input and no residual vector, the usual modal covariance is
-
-$$
-C_{ij} =
-\Gamma_i\Gamma_j
-\int_0^\infty
-\left|H_i(2\pi f)\right|^2 S_a(f)\ df.
-$$
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $S_a^{\mathrm{phys}}(f)$ | Physical one-sided input PSD, $S_a^{\mathrm{phys}} = g^2S_a$ | `[A]²/[f]` | scalar |
 
 ### 1.4 Response covariance
 
@@ -381,8 +372,9 @@ s_{ij} =
 {\max_{k,l}\left|C_{kl}\right|}.
 $$
 
-Here $C_{ij}$ is the modal covariance entry from Section 1.3 and the maximum runs over
-all retained mode pairs. The significance is dimensionless and lies in $[0,1]$.
+Here $C_{ij}$ is the modal covariance entry $C_{q_iq_j}$ from Section 1.3 and the
+maximum runs over all retained mode pairs. The significance is dimensionless and lies
+in $[0,1]$.
 
 A term is retained if
 
@@ -741,13 +733,12 @@ The covariance matrix contains the integrated variance, not the frequency distri
 It cannot reconstruct the response PSD by itself.
 
 For a selected node and component, the response PSD is computed from the input transfer
-vector as described in document 02:
+as described in document 02:
 
 $$
 S_{yy}(f) =
-\mathbf T_y(f)\
-\mathbf S_a(f)\
-\mathbf T_y^H(f).
+\left|T_y(2\pi f)\right|^2
+S_a^{\mathrm{phys}}(f).
 $$
 
 The covariance and the PSD curve must agree:

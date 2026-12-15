@@ -345,17 +345,8 @@ $$
 -\Gamma_i^k\ a_{g,k}(t).
 $$
 
-For multiple simultaneous directional inputs $k = 1,\ldots,n_{\mathrm{in}}$ at the
-same base,
-
-$$
-\ddot q_i + 2\zeta_i\omega_i\dot q_i + \omega_i^2 q_i =
--\sum_{k=1}^{n_{\mathrm{in}}}\Gamma_i^k\ a_{g,k}(t).
-$$
-
-The directional inputs $k$ are the global axes or an arbitrary set of unit
-directions. The influence vectors are the corresponding rigid-body fields; no static
-support solve is involved.
+The direction $k$ is a global axis or an arbitrary unit direction. The influence vector
+is the corresponding rigid-body field; no static support solve is involved.
 
 This sign convention is used throughout. PSD quantities are quadratic in the response,
 so the overall sign cancels, but the residual-vector formulas depend on it.
@@ -369,7 +360,6 @@ so the overall sign cancels, but the residual-vector formulas depend on it.
 | $a_{g,k}(t)$ | Ground acceleration in direction $k$ | `[A]` | scalar |
 | $\mathbf F_{0,k}$ | Load vector per unit ground acceleration | `[M]` | $n_{dof}\times 1$ |
 | $p_i^k(t)$ | Modal force of mode $i$ from input $k$ | `[F]/√[M]` | scalar |
-| $n_{\mathrm{in}}$ | Number of simultaneous directional inputs | – | scalar |
 
 ---
 
@@ -419,6 +409,10 @@ $$
 
 The 2×2 coefficient matrix is non-singular when $\omega_1 \ne \omega_2$. The
 coefficient vector and the damping-ratio vector are both $2\times 1$.
+
+The solver evaluates $\zeta_i$ for every retained mode from $\omega_i$ and the given
+coefficients. It never assembles the damping matrix $\mathbf C$, and it does not need
+$\mathbf M$ or $\mathbf K$ to determine the modal damping ratios.
 
 ### 6.3 Non-proportional damping
 
@@ -526,11 +520,10 @@ $$
 \sum_{i=1}^{n_m}
 \boldsymbol\phi_i(\mathbf x)\ q_i(t)
 +
-\sum_{k=1}^{n_{\mathrm{in}}}
 \boldsymbol\psi_k(\mathbf x)\ a_{g,k}(t).
 $$
 
-For a single input, this is the modal dynamic part plus a quasi-static residual part.
+This is the modal dynamic part plus a quasi-static residual part.
 
 In the frequency domain, the residual has the transfer function
 
@@ -663,7 +656,6 @@ $$
 \sum_{i=1}^{n_m}
 \boldsymbol\sigma_i(\mathbf x)\ q_i(t)
 +
-\sum_{k=1}^{n_{\mathrm{in}}}
 \boldsymbol\sigma_{\mathrm{res},k}(\mathbf x)\ a_{g,k}(t).
 $$
 

@@ -475,8 +475,8 @@ requested. Missing nodes are an error.
 - No automatic rerun of CalculiX when data are missing.
 - No support for a result file whose mode ordering cannot be established.
 - No silent unit conversion between inconsistent systems.
-- No multi-support excitation with independent support groups. All inputs are
-  directions at one common base.
+- No multi-support excitation with independent support groups. The excitation is a
+  direction at one common base.
 
 ---
 
@@ -630,27 +630,23 @@ In version 1.0 the supported combination is acceleration PSD in `g²/[f]` (writt
 `g²/Hz` when the time unit is seconds), with `g` in model units. Other types and units
 are reserved for later versions and are rejected if not implemented.
 
-### 14.6 Excitations and correlations
+### 14.6 Excitation
 
-- An excitation associates a named PSD with a direction at the common base, with an
-  amplitude scale factor and a phase offset.
+- One excitation is defined per run. It associates a named PSD with one direction at the
+  common base.
 - A direction is a global axis or a unit vector. A zero-length vector is invalid.
-- All excitations act at the same base.
-- A correlation entry defines the cross-spectrum between two excitations through a
-  coherence magnitude in $[0,1]$ and a phase angle, either constant or as a
-  frequency-dependent table.
-- A pair without a correlation entry has zero coherence.
-- The complete coherence matrix must be Hermitian positive semidefinite at every
-  frequency. A violation is a fatal error unless an explicit repair mode is enabled and
-  reported.
+- The excitation acts at the common base.
+- An amplitude scale factor on the PSD is allowed. A phase offset has no effect on a
+  single stationary excitation and is not accepted.
 
-Multiple excitations with different directions are the supported form of
-multi-directional excitation.
+Multiple simultaneous excitations at the same base, with cross-spectra, coherence, and
+phase, are reserved for a later version. A deck that defines more than one excitation is
+rejected.
 
 ### 14.7 Residual correction
 
 - Whether residual correction is enabled.
-- Which axes are corrected. The default is the set of axes used by the excitations.
+- Which axes are corrected. The default is the excitation direction.
 - Whether stress is corrected as well.
 - The reference acceleration of the static stress fields, either 1 g or 1 acceleration
   unit `[A]`.
@@ -735,8 +731,6 @@ An output that is not requested is not produced.
 
 - Frequencies are strictly increasing and non-negative.
 - PSD values are finite and non-negative.
-- Coherence is in `[0,1]`.
-- The coherence matrix is positive semidefinite.
 - Damping is positive and less than critical for every retained mode.
 - Mode shapes are mass-normalized or can be normalized.
 - Modal stress fields exist if stress output is requested.
@@ -754,7 +748,7 @@ Defaults are safe and documented. The following behaviour is normative:
 
 - PSD interpolation is logarithmic by default.
 - The PSD is zero outside its table by default.
-- Unspecified input pairs have zero coherence.
+- Exactly one excitation is defined per run.
 - Damping has no default and must be specified.
 - Residual correction is disabled by default.
 - The significance threshold defaults to $10^{-4}$ and the mode limit keeps all
