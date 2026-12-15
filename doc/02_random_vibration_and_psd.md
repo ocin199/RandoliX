@@ -518,7 +518,8 @@ S_i
 (f-f_i).
 $$
 
-Linear interpolation is robust and accepts zero values.
+Linear interpolation is robust and accepts zero values. It is used when the user
+selects it explicitly, or for a segment where log-log is undefined.
 
 ### 7.3 Log-log interpolation
 
@@ -535,17 +536,20 @@ $$
 
 The exponent $p$ is the local slope of the spectrum in log-log coordinates.
 
-Log-log interpolation is the default for measured acceleration spectra because it
-preserves the power-law shape between breakpoints.
+Log-log interpolation is the default for vibration-spectrum specifications because it
+preserves the power-law shape between breakpoints. Interpolation is applied per segment:
 
-If a value is zero, log-log interpolation is undefined. The solver either rejects the
-table with a clear message or switches to linear interpolation for that segment and
-records the switch. The default is to reject zero values when log-log is requested.
+- log-log on every segment with $f_i > 0$ and $S_i > 0$, $S_{i+1} > 0$;
+- linear on a segment with $f_i = 0$ or with a zero PSD endpoint, with the switch
+  recorded in the summary;
+- linear on every segment when the user selects linear explicitly;
+- a table that cannot be evaluated in log-log everywhere is not rejected; only the
+  affected segments switch to linear and are reported in the summary.
 
-Log-log interpolation also requires $f_i > 0$, because $p$ contains
-$\ln(f_{i+1}/f_i)$. A segment whose lower frequency is zero is therefore interpolated
-linearly or held constant, and the choice is recorded in the summary. This is the only
-exception to the log-log default.
+Log-log interpolation requires $f_i > 0$ because $p$ contains
+$\ln(f_{i+1}/f_i)$, and it requires positive values because $p$ contains
+$\ln(S_{i+1}/S_i)$. The per-segment linear fallback covers both cases and is a
+documented edge rule, not a silent substitution.
 
 ### 7.4 Piecewise constant
 

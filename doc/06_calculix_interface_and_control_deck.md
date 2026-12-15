@@ -622,7 +622,10 @@ deck explicitly allows zero PSD outside the band.
 - Frequencies are strictly increasing and non-negative.
 - PSD values are non-negative and finite.
 - At least two points are required.
-- A logarithmic interpolation rule requires positive PSD values.
+- Interpolation is per segment. Log-log is the default on segments with $f_i > 0$ and
+  positive endpoint values. A segment with $f_i = 0$ or a zero endpoint is interpolated
+  linearly and the switch is recorded in the summary. Selecting linear explicitly applies
+  linear interpolation to every segment.
 - Names are unique.
 - A PSD with zero total area is invalid.
 
@@ -746,7 +749,9 @@ An output that is not requested is not produced.
 
 Defaults are safe and documented. The following behaviour is normative:
 
-- PSD interpolation is logarithmic by default.
+- PSD interpolation is logarithmic by default on segments with positive endpoints and
+  $f_i > 0$. Segments with $f_i = 0$ or a zero endpoint are interpolated linearly and
+  the switch is recorded in the summary.
 - The PSD is zero outside its table by default.
 - Exactly one excitation is defined per run.
 - Damping has no default and must be specified.

@@ -488,7 +488,27 @@ $$
 not of the structural response.
 
 A PSD table is given by points $(f_1,S_1),\ldots,(f_n,S_n)$. Between two points the
-solver interpolates. Linear interpolation is
+solver interpolates per segment. The default interpolation is log-log:
+
+$$
+S(f) = S_i\left(\frac{f}{f_i}\right)^{p},
+\qquad
+p = \frac{\ln(S_{i+1}/S_i)}{\ln(f_{i+1}/f_i)}.
+$$
+
+| Symbol | Meaning | Unit | Dimension |
+|---|---|---|---|
+| $p$ | Local log-log slope of the spectrum | – | scalar |
+
+**Valid when.** $S_i > 0$, $S_{i+1} > 0$ and $f_i > 0$.
+
+Log-log is the default because a specification is written as segments of constant
+dB per octave. Such a segment is exactly a power law, and only log-log interpolation
+reproduces it between breakpoints. A linear rule in $(f,S)$ would distort the slope over
+a wide band.
+
+Linear interpolation is used when the user selects it explicitly, or for a single
+segment where log-log is undefined:
 
 $$
 S(f) = S_i + \frac{S_{i+1}-S_i}{f_{i+1}-f_i}(f-f_i),
@@ -502,26 +522,16 @@ $$
 **Valid when.** $f_i \le f \le f_{i+1}$ and the table is strictly increasing. Here $S$
 is the tabulated quantity; in this step it is $S_a$.
 
-The default log-log interpolation is
+The precedence is:
 
-$$
-S(f) = S_i\left(\frac{f}{f_i}\right)^{p},
-\qquad
-p = \frac{\ln(S_{i+1}/S_i)}{\ln(f_{i+1}/f_i)}.
-$$
-
-| Symbol | Meaning | Unit | Dimension |
-|---|---|---|---|
-| $p$ | Local log-log slope of the spectrum | – | scalar |
-
-**Valid when.** $S_i > 0$, $S_{i+1} > 0$ and $f_i > 0$. A zero value or a lower frequency
-of zero cannot be interpolated in log-log; the solver uses the linear rule for that
-segment and records the switch.
-
-Log-log is the default because a specification is written as segments of constant
-dB per octave. Such a segment is exactly a power law, and only log-log interpolation
-reproduces it between breakpoints. A linear rule in $(f,S)$ would distort the slope over
-a wide band.
+- With the default rule, log-log is used on every segment with $f_i > 0$ and
+  $S_i > 0$, $S_{i+1} > 0$.
+- A segment with $f_i = 0$ or with a zero PSD endpoint is interpolated linearly, and the
+  switch is recorded in the summary. This is a documented edge rule, not a silent
+  fallback.
+- If the user selects linear explicitly, every segment is interpolated linearly.
+- A table that cannot be evaluated in log-log everywhere is not rejected. Only the
+  affected segments switch to linear and are reported in the summary.
 
 Outside the table the PSD is zero by default. Extrapolation is never implicit.
 
