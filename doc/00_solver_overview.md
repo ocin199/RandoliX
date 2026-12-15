@@ -561,18 +561,20 @@ force. It answers for the modal coordinate alone: it contains no participation f
 no direction, and no input spectrum. Participation and input enter in Step 7, with the
 sign convention $q_i=-\Gamma_iH_ia_g$.
 
-$H_i$ is complex. In polar form $H_i=\lvert H_i\rvert e^{-i\theta_i}$, with
+$H_i$ is complex. In polar form $H_i=\lvert H_i\rvert e^{-i\theta_i(\omega)}$, with
 
 $$
-\theta_i = \arctan\left(\frac{2\zeta_i\omega_i\omega}{\omega_i^2-\omega^2}\right).
+\theta_i(\omega) = \mathrm{atan2}\left(2\zeta_i\omega_i\omega,\ \omega_i^2-\omega^2\right).
 $$
 
 | Symbol | Meaning | Unit | Dimension |
 |---|---|---|---|
-| $\theta_i$ | Phase lag of mode $i$ relative to the excitation | – (angle) | scalar |
+| $\theta_i(\omega)$ | Phase lag of mode $i$ relative to the excitation | – (angle) | scalar |
 
-**Valid when.** $\omega_i > 0$ and $0 < \zeta_i < 1$. At $\omega=\omega_i$ the phase is
-$-90^\circ$; far below and far above resonance it tends to $0$ and $-180^\circ$.
+**Valid when.** $\omega_i > 0$ and $0 < \zeta_i < 1$. The phase lag $\theta_i(\omega)$ is
+$90^\circ$ at $\omega=\omega_i$ and tends to $0^\circ$ far below and $180^\circ$ far above
+resonance. The phase of $H_i$ itself is $-\theta_i(\omega)$; it is $-90^\circ$ at
+resonance and tends to $0^\circ$ and $-180^\circ$ far below and far above resonance.
 
 Two modes therefore answer the same excitation with different phases. That is why their
 cross term is not the product of their magnitudes. At $\omega=0$ the transfer is
