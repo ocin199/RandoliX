@@ -63,9 +63,17 @@ local symbols, but it must define them where they are introduced.
 ## 2. Unit system
 
 RandoliX is unit-agnostic. It computes in one consistent model unit system, declared by
-the input deck, and writes results in the same system. It does not convert to SI. The
+the control deck, and writes results in the same system. It does not convert to SI. The
 generic unit symbols `[L]`, `[M]`, `[T]`, `[F]`, `[S]`, `[A]`, and `[f]` are defined
 once in `doc/README.md`.
+
+The unit system has no keyword of its own. It is implied by the model deck and by one
+declaration in the control deck:
+
+- Length, mass, and time units are the units of the CalculiX model. RandoliX reads
+  coordinates, mode shapes, and stresses in those units and never rescales them.
+- The physical scale of the input acceleration is fixed by the `*GRAVITY` keyword, which
+  declares standard gravity in model length and time units.
 
 A consistent system is fixed by the length, mass, and time units. Force and stress are
 derived:
@@ -81,12 +89,13 @@ derived:
 | Frequency | `[f] = [T]⁻¹` at boundaries and inside the transfer functions |
 | PSD | physical unit squared per frequency unit, `[x]²/[f]` |
 
-If the deck also declares a force unit or a stress unit, it must match the derived
-value. Converting a single quantity while leaving the others unchanged is an input
-error, not a unit conversion.
+There is no separate force or stress unit declaration, and no consistency check between
+declared units. Mixing quantities from two unit systems is an input error that RandoliX
+cannot detect from the numbers alone; it is the user's responsibility to keep one
+system.
 
 The only physical constant in the calculation is standard gravity `g`. It is expressed
-in the model length and time units:
+in the model length and time units and declared with `*GRAVITY`:
 
 | Length unit | Time unit | `g` |
 |---|---|---|
@@ -94,7 +103,9 @@ in the model length and time units:
 | `mm` | `s` | 9806.65 |
 | `in` | `s` | 386.0886 |
 
-The value of `g` is independent of the mass unit.
+The value of `g` is independent of the mass unit. A model in millimetres that declares
+`9.80665` instead of `9806.65` is off by a factor of `1000` in every acceleration
+quantity.
 
 ---
 

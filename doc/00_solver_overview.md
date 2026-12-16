@@ -64,7 +64,7 @@ formula is only valid when every quantity in it comes from the same system. Mixi
 systems is an input error.
 
 The only physical constant is standard gravity $g$. It depends on the model length and
-time units:
+time units and is declared once in the control deck with `*GRAVITY`:
 
 | Length unit | Time unit | $g$ in `[A]` |
 |---|---|---|
@@ -72,7 +72,9 @@ time units:
 | `mm` | `s` | 9806.65 |
 | `in` | `s` | 386.0886 |
 
-A model in millimetres therefore uses $g = 9806.65$, not $9.80665$.
+A model in millimetres therefore uses $g = 9806.65$, not $9.80665$. The declaration is
+required, because without $g$ the input PSD in `g²/Hz` cannot be converted to model
+units.
 
 ---
 
@@ -113,7 +115,7 @@ references the files; it does not replace the CalculiX model deck.
 
 | Input | Content | Needed for |
 |---|---|---|
-| Control deck | Units, damping, PSD table, excitation direction, mode selection, residual settings, combination settings, output requests. | Every run. |
+| Control deck | Job name, standard gravity, damping, PSD tables, steps with excitation directions, residual settings, combination settings, output requests. | Every run. |
 | CalculiX model deck | Nodes, elements, node sets, element sets, supports, equations, orientations. Read-only. | Set resolution, output scope, residual correction, local-to-global stress transform. |
 | `.dat` | Eigenfrequencies, participation factors, effective modal masses. | Participation data. |
 | `.frd` | Modal displacements and modal stresses. | All fields and all curves. |
@@ -128,19 +130,40 @@ additionally needs the static stress fields.
 
 ### 3.1 What the user must decide
 
-The control deck must express, at minimum:
+The control deck expresses, at minimum:
 
-- the model unit system;
-- the modal damping, either as one ratio, a per-mode table, or Rayleigh coefficients;
-- the PSD table and the excitation direction at the common base;
-- the frequency band and the integration tolerance;
-- which modes are retained;
+- the job name, which selects the CalculiX files `<job>.inp`, `<job>.frd`, `<job>.dat`,
+  and optionally `<job>.eig` or `<job>.sti`/`<job>.mas`/`<job>.dof`;
+- standard gravity in model length and time units, which fixes the physical scale of the
+  input acceleration;
+- the modal damping, either one ratio for all modes or Rayleigh coefficients;
+- one or more PSD tables, each with at least two points;
+- one or more steps, each with exactly one excitation direction at the common base;
 - the combination method: the exact PSD covariance (default), CQC, SRSS, or ABS;
-- whether residual correction is used;
-- which displacement components, stress components, and curves are written.
+- whether residual correction is used, and the static stress field for every axis it
+  corrects;
+- which displacement components, stress components, and curves are written;
+- optionally a global output directory and a per-step override.
 
 Every one of these choices changes a result. The solver never guesses a
 result-affecting value. A missing damping definition is an error, not a default.
+
+The deck deliberately contains no other result-affecting setting:
+
+- There is no format version keyword. Version control of the deck is the user's concern.
+- There is no unit section. The unit system is the one of the CalculiX model; only $g$
+  is declared, and it must match that system.
+- There is no mode selection. Every mode present in the modal result is used, and the
+  retained-mass report shows whether that is enough.
+- There is no frequency-grid keyword. The integration grid and the curve grid use the
+  documented defaults.
+- There is no working-directory keyword. Relative paths resolve against the control deck
+  file, and the output directory is resolved from the deck.
+- There is no boundary-condition keyword. Constraints are read from the CalculiX model
+  deck and the DOF map.
+
+Each step is a separate load case. Two horizontal and one vertical excitation are three
+steps with the same modal basis, not one step with three inputs.
 
 ### 3.2 Modal data read from CalculiX
 
@@ -167,7 +190,7 @@ diagnostic. The solver never guesses a value and never interpolates modal data.
 
 ```mermaid
 flowchart TD
-    A["Control deck<br/>units, damping, PSD, output requests"] --> V
+    A["Control deck<br/>gravity, damping, PSD, steps, output requests"] --> V
     B["CalculiX model deck<br/>nodes, elements, sets, supports, orientations"] --> V
     C["dat file<br/>frequencies, participation factors, effective mass"] --> V
     D["frd file<br/>modal displacements and modal stresses"] --> V
@@ -255,10 +278,17 @@ value that can change a result is validated before large buffers are allocated.
 
 The checks include:
 
-- the declared units form one consistent system;
+- the deck is syntactically valid and every keyword and parameter is known;
+- `*GRAVITY` is present and positive;
+- the job name is valid and the referenced files exist;
+- step names are unique and every step has exactly one excitation;
+- every excitation references a declared spectrum and is not the zero vector;
 - PSD frequencies are strictly increasing and non-negative;
 - PSD values are finite and non-negative;
+- every spectrum has at least two points and at least one positive value;
 - damping is positive and below critical for every retained mode;
+- residual correction is consistent with the combination method and with the declared
+  static fields;
 - mode shapes are mass-normalized and their generalized mass is positive;
 - modal stress fields exist if stress output is requested;
 - static stress fields exist if stress residual correction is requested;
@@ -385,15 +415,19 @@ participation factors above.
 
 ### 5.4 Step 4 — Damping
 
-Damping is the only dissipative quantity and must be given explicitly. The user supplies
-it for every retained mode. There is no default and no estimate from the model.
+Damping is the only dissipative quantity and must be given explicitly. Exactly one
+definition applies to the whole run. There is no default and no estimate from the model.
 
-| Form | Input | Result |
+The control deck offers two forms:
+
+| Form | Deck input | Result |
 |---|---|---|
-| Constant ratio | One value $\zeta_0$ | $\zeta_i = \zeta_0$ for every mode |
-| Per-mode table | One value per retained mode | $\zeta_i$ read directly |
-| Rayleigh | $\alpha$ and $\beta$ | computed with the formula below |
-| Rayleigh pair | Two frequencies and two ratios | $\alpha,\beta$ solved first |
+| Constant ratio | `*DAMPINGCONSTANT, <zeta>` | $\zeta_i = \zeta_0$ for every mode |
+| Rayleigh coefficients | `*DAMPINGRAYLEIGH, <alpha>, <beta>` | computed with the formula below |
+
+A per-mode damping table and a Rayleigh pair given as two target frequencies and two
+target ratios are not part of the deck. They are reserved for a later version and are not
+accepted as input.
 
 The constant ratio is the normal case. It needs no formula: the solver assigns the same
 value to every retained mode and checks it.
@@ -414,8 +448,8 @@ $$
 **Valid when.** Proportional damping is assumed and $0 < \zeta_i < 1$ for every retained
 mode; a mode outside this range is a fatal input error.
 
-If two target frequencies and two target ratios are given instead, the coefficients
-follow from the $2\times 2$ system
+If a specification gives two target frequencies and two target ratios instead of the
+coefficients, the user solves the $2\times 2$ system
 
 $$
 \begin{bmatrix}
@@ -439,6 +473,9 @@ $$
 
 **Valid when.** $\omega_1 \ne \omega_2$, so the coefficient matrix is non-singular.
 
+This conversion is performed by the user, not by the solver. The deck carries $\alpha$ and
+$\beta$ directly and does not accept target frequencies and ratios.
+
 The coefficients only define the ratios. The solver never assembles the damping matrix
 $\mathbf C=\alpha\mathbf M+\beta\mathbf K$, and it does not read $\mathbf M$ or
 $\mathbf K$ to determine damping. The ratios are evaluated once from the frequencies and
@@ -450,9 +487,9 @@ off-diagonal terms.
 
 ### 5.5 Step 5 — Input PSD
 
-The input is a one-sided acceleration PSD in `g²/Hz`. The user supplies one PSD table
-and one excitation direction. The solver converts the table once to a physical
-acceleration PSD:
+The input is a one-sided acceleration PSD in `g²/Hz`. The deck declares any number of
+named PSD tables, and each step selects one of them together with one excitation
+direction. The solver converts the table once to a physical acceleration PSD:
 
 $$
 S_a^{\mathrm{phys}}(f) = g^2S_a(f).
@@ -535,9 +572,10 @@ The precedence is:
 
 Outside the table the PSD is zero by default. Extrapolation is never implicit.
 
-One excitation is used per run. Multiple simultaneous excitations at the same base, with
-cross-spectra, coherence, and phase, are outside the current scope. No cross-spectrum
-therefore appears in the calculation.
+One excitation is used per step. Several steps share the modal basis but are separate
+load cases, each with its own excitation direction and its own results. Multiple
+simultaneous excitations at the same base, with cross-spectra, coherence, and phase, are
+outside the current scope. No cross-spectrum therefore appears in the calculation.
 
 ### 5.6 Step 6 — Transfer functions
 
@@ -712,6 +750,12 @@ an integration grid from:
 - the lower and upper integration bounds;
 - for each retained mode, points around $f_i$ covering several half-power bandwidths;
 - adaptive refinement points chosen by the quadrature error estimate.
+
+The integration bounds are not an input. They are the lowest and highest breakpoint of
+the spectrum that the step uses. When a step combines several spectra, the bounds are the
+union of their breakpoints. Outside its table a PSD is zero, so an integral beyond the
+bounds adds nothing to the covariance. The resolved bounds and the number of quadrature
+intervals are reported in the summary.
 
 The half-power bandwidth of mode $i$ is
 
@@ -1409,8 +1453,8 @@ functions of the components.
 
 ### 5.13 Step 13 — PSD curves
 
-A curve request names an element set, one or more components, and an output frequency
-grid. The set resolves to unique nodes:
+A curve request names either a single node or an element set, plus a curve name. An
+element set resolves to unique nodes:
 
 $$
 \mathcal N(E) = \bigcup_{e\in E}\mathcal N(e).
@@ -1425,6 +1469,11 @@ $$
 
 **Valid when.** The set is non-empty and the node ordering is deterministic. A node that
 belongs to several elements appears once.
+
+The request itself carries no component list and no frequency list. Which response
+components a curve contains follows from the displacement and stress output requests of
+Steps 11 and 12, and the curve grid is the documented default. The resolved grid is
+written with the curve.
 
 For a scalar response $y$ at point $p$, the transfer from the excitation is
 
@@ -1541,7 +1590,7 @@ Every written field, curve, and summary must be interpretable without reading th
 code. It therefore carries:
 
 - the run identifier and the input deck name;
-- the declared unit system;
+- the declared gravity and the model unit system;
 - the component name and whether it is 1σ or RMS;
 - the node or element set scope;
 - the frequency grid for curves;

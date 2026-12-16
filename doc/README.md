@@ -21,6 +21,7 @@ options, logging, performance tuning, or software architecture.
 | [04_stress_and_displacement_results.md](04_stress_and_displacement_results.md) | Displacement covariance, stress basis, stress covariance, 1σ components, RMS von Mises, principal values, and PSD curve semantics. |
 | [05_units_and_conventions.md](05_units_and_conventions.md) | Notation, generic unit symbols, `g`, one-sided PSD, frequency conversion, real covariance, sign conventions, 1σ versus RMS, and static-field unit bridge. |
 | [06_calculix_interface_and_control_deck.md](06_calculix_interface_and_control_deck.md) | Read-only CalculiX files, `.dat`, `.frd`, `.eig`, `.sti`/`.mas`/`.dof`, the model-deck subset, and what the PSD control deck must express. |
+| [07_input_reference.md](07_input_reference.md) | Condensed control-deck reference: every keyword, every parameter, and a short description. |
 
 A reader who wants a readable end-to-end overview starts with document 00. The shortest
 path to the core mathematics then reads documents 01, 02, 03, and 04 in that order.
