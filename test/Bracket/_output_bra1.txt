@@ -1,0 +1,678 @@
+Running command: C:\Prepomax\Meshers\Netgen\NetGenMesher.exe STL_EDGE_MESH "C:\Prepomax\Temp\geometry.stl" "C:\Prepomax\Temp\geometry.vol" "C:\Prepomax\Temp\meshParameters" "C:\Prepomax\Temp\localMeshSizes" "C:\Prepomax\Temp\edgeNodes"
+ 440 triangles loaded
+ number of triangles = 440
+ boundingbox: [0, 0, -22] - [37, 26, 0]
+ point tolerance = 5.02892e-05
+ identify points ... done
+ build topology ...
+ topology built, checking
+ topology_ok = 1
+ orientation_ok = 1
+ open boundary edges = 0
+ topology found
+ point -> trig table generated
+ NO points= 214
+ calc edge data angles ... done
+ Check overlapping geometry ... 0 triangles overlap
+Successfully loaded STL File: C:\Prepomax\Temp\geometry.stl
+Adding user edges....
+Initialise the STL Geometry structure....
+ number of triangles = 440
+ boundingbox: [0, 0, -22] - [37, 26, 0]
+ point tolerance = 5.02892e-05
+ identify points ... done
+ build topology ...
+ topology built, checking
+ topology_ok = 1
+ orientation_ok = 1
+ open boundary edges = 0
+ topology found
+ point -> trig table generated
+ NO points= 214
+ calc edge data angles ... done
+ Check overlapping geometry ... 0 triangles overlap
+Start Edge Meshing....
+ Load local mesh-size file: C:\Prepomax\Temp\localMeshSizes
+ built 236 edges with yellow angle = 30 degree
+ atlasminh = 0.251446
+ one dot per 5000 triangles: 
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ 
+ NO charts=82
+ NO outer chart trias=850
+ have now 236 edges with yellow angle = 30 degree
+ found 0 spiral like structures
+ added 0 edges due to spiral like structures
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ found 0 critical points!
+ added 0 edges due to critical points!
+ have now 236 edges with yellow angle = 30 degree
+ Make Atlas finished
+ Geometry has 1 separated bodys
+ generated 26 faces
+ have now 236 edges with yellow angle = 30 degree
+ added 0 mesh_points due to edge corner angle (60 degree)
+ number of lines generated = 70
+Number of edges = 0
+ Load local mesh-size file: C:\Prepomax\Temp\localMeshSizes
+ built 236 edges with yellow angle = 30 degree
+ atlasminh = 0.251446
+ one dot per 5000 triangles: 
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ 
+ NO charts=82
+ NO outer chart trias=850
+ have now 236 edges with yellow angle = 30 degree
+ found 0 spiral like structures
+ added 0 edges due to spiral like structures
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ SYSTEM ERROR: Get neighbourpoints failed!
+ found 0 critical points!
+ added 0 edges due to critical points!
+ have now 236 edges with yellow angle = 30 degree
+ Make Atlas finished
+ Geometry has 1 separated bodys
+ generated 26 faces
+ have now 236 edges with yellow angle = 30 degree
+ added 0 mesh_points due to edge corner angle (60 degree)
+ number of lines generated = 70
+ done
+ Restricted h in 0 points due to near edges!
+ minh due to line length=3.2
+ Mesh Lines
+Edge Mesh successfully created.....
+Number of points = 2010
+Number of edges = 4064
+
+Elapsed time [s]: 0.0806101

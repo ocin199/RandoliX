@@ -1,0 +1,39 @@
+** RandoliX PSD test: Bracket, 20-2000 Hz, ~20 g RMS
+** Model units: mm, tonne, s, C (PrePoMax MM_TON_S_C)
+**
+** Spectrum: 3 dB/octave ramp up (20-80 Hz), plateau (80-500 Hz),
+** 3 dB/octave ramp down (500-2000 Hz), 20.07 g RMS overall.
+**
+*JOB, Analysis-1
+*GRAVITY, 9806.65
+*OUTDIR, results
+**
+*DAMPINGCONSTANT, 0.02
+**
+*PSD, BRACKET_20G, "Bracket 20-2000 Hz, 3 dB/oct, 20 g RMS"
+*PSDPOINT, BRACKET_20G, 20, 0.0875
+*PSDPOINT, BRACKET_20G, 80, 0.35
+*PSDPOINT, BRACKET_20G, 500, 0.35
+*PSDPOINT, BRACKET_20G, 2000, 0.0875
+**
+*COMBINATION, FULL
+*RESVEC, YES
+**
+*OUTPUTDISP, ux, uy, uz, usum
+*OUTPUTSTRESS, sx, sy, sz, txy, txz, tyz, smises
+*OUTCURVE, NODE, 1, "node_1"
+**
+*STEP, Base_X
+  *EXCITATION, BRACKET_20G, 1, 0, 0
+  *RESVECSTATICRESULT, X, Analysis-1.frd
+*END STEP
+**
+*STEP, Base_Y
+  *EXCITATION, BRACKET_20G, 0, 1, 0
+  *RESVECSTATICRESULT, Y, Analysis-1.frd
+*END STEP
+**
+*STEP, Base_Z
+  *EXCITATION, BRACKET_20G, 0, 0, 1
+  *RESVECSTATICRESULT, Z, Analysis-1.frd
+*END STEP

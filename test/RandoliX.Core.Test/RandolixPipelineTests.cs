@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using RandoliX.Core.Abstractions.Diagnostics;
 using RandoliX.Core.Test.TestInfrastructure;
 
@@ -24,7 +25,7 @@ public sealed class RandolixPipelineTests
         var fileSystem = new InMemoryDeckFileSystem();
         var path = fileSystem.Add("case/deck.inp", ValidDeck);
 
-        var result = RandolixPipeline.Run(path, fileSystem);
+        var result = RandolixPipeline.Run(path, fileSystem, NullLogger.Instance);
 
         Assert.True(result.IsSuccess, string.Join(Environment.NewLine, result.Diagnostics));
         Assert.NotNull(result.Input);
@@ -39,7 +40,7 @@ public sealed class RandolixPipelineTests
         var fileSystem = new InMemoryDeckFileSystem();
         var path = Path.Combine(fileSystem.Root, "missing.inp");
 
-        var result = RandolixPipeline.Run(path, fileSystem);
+        var result = RandolixPipeline.Run(path, fileSystem, NullLogger.Instance);
 
         Assert.False(result.IsSuccess);
         Assert.Null(result.Input);
@@ -52,7 +53,7 @@ public sealed class RandolixPipelineTests
         var fileSystem = new InMemoryDeckFileSystem();
         var path = fileSystem.Add("case/deck.inp", "1.0, 2.0\n");
 
-        var result = RandolixPipeline.Run(path, fileSystem);
+        var result = RandolixPipeline.Run(path, fileSystem, NullLogger.Instance);
 
         Assert.False(result.IsSuccess);
         Assert.Contains(result.Diagnostics, d => d.Code == "RX0011");
@@ -64,7 +65,7 @@ public sealed class RandolixPipelineTests
         var fileSystem = new InMemoryDeckFileSystem();
         var path = fileSystem.Add("case/deck.inp", ValidDeck.Replace("*GRAVITY, 9806.65\n", string.Empty));
 
-        var result = RandolixPipeline.Run(path, fileSystem);
+        var result = RandolixPipeline.Run(path, fileSystem, NullLogger.Instance);
 
         Assert.False(result.IsSuccess);
         Assert.Null(result.Input);
@@ -77,7 +78,7 @@ public sealed class RandolixPipelineTests
         var fileSystem = new InMemoryDeckFileSystem();
         var path = fileSystem.Add("case/deck.inp", ValidDeck.Replace("*GRAVITY, 9806.65", "*GRAVITY, -1"));
 
-        var result = RandolixPipeline.Run(path, fileSystem);
+        var result = RandolixPipeline.Run(path, fileSystem, NullLogger.Instance);
 
         Assert.False(result.IsSuccess);
         var diagnostic = Assert.Single(result.Diagnostics, d => d.Code == "RX0112");
@@ -94,6 +95,11 @@ public sealed class RandolixPipelineTests
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => RandolixPipeline.Run(path, fileSystem, cts.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            RandolixPipeline.Run(
+                path,
+                fileSystem,
+                NullLogger.Instance,
+                cancellationToken: cts.Token));
     }
 }

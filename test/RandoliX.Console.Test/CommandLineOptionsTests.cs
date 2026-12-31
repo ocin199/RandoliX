@@ -66,5 +66,70 @@ public sealed class CommandLineOptionsTests
     public void HelpTextDocumentsUsage()
     {
         Assert.Contains("<control-deck>", CommandLineOptions.HelpText);
+        Assert.Contains("-core", CommandLineOptions.HelpText);
+        Assert.Contains("-mem", CommandLineOptions.HelpText);
+    }
+
+    [Fact]
+    public void ParsesCoreCountAndMemoryLimit()
+    {
+        var options = CommandLineOptions.Parse(["-core", "4", "-mem", "8.5", "case.inp"]);
+
+        Assert.Null(options.Error);
+        Assert.Equal("case.inp", options.ControlDeckPath);
+        Assert.Equal(4, options.CoreCount);
+        Assert.Equal(8.5, options.MemoryLimitGb);
+    }
+
+    [Fact]
+    public void ParsesOptionsAfterControlDeckPath()
+    {
+        var options = CommandLineOptions.Parse(["case.inp", "-mem", "16", "-core", "2"]);
+
+        Assert.Null(options.Error);
+        Assert.Equal("case.inp", options.ControlDeckPath);
+        Assert.Equal(2, options.CoreCount);
+        Assert.Equal(16.0, options.MemoryLimitGb);
+    }
+
+    [Theory]
+    [InlineData("-core")]
+    [InlineData("-mem")]
+    public void RejectsMissingOptionValue(string option)
+    {
+        var options = CommandLineOptions.Parse([option]);
+
+        Assert.NotNull(options.Error);
+        Assert.Null(options.ControlDeckPath);
+    }
+
+    [Theory]
+    [InlineData("-core", "0")]
+    [InlineData("-core", "-1")]
+    [InlineData("-core", "1.5")]
+    [InlineData("-core", "abc")]
+    [InlineData("-mem", "0")]
+    [InlineData("-mem", "-1")]
+    [InlineData("-mem", "NaN")]
+    [InlineData("-mem", "Infinity")]
+    [InlineData("-mem", "abc")]
+    public void RejectsInvalidNumericOptionValues(string option, string value)
+    {
+        var options = CommandLineOptions.Parse([option, value, "case.inp"]);
+
+        Assert.NotNull(options.Error);
+        Assert.Null(options.CoreCount);
+        Assert.Null(options.MemoryLimitGb);
+        Assert.Null(options.ControlDeckPath);
+    }
+
+    [Fact]
+    public void RejectsDuplicateOptions()
+    {
+        var core = CommandLineOptions.Parse(["-core", "2", "-core", "4", "case.inp"]);
+        var memory = CommandLineOptions.Parse(["-mem", "4", "-mem", "8", "case.inp"]);
+
+        Assert.NotNull(core.Error);
+        Assert.NotNull(memory.Error);
     }
 }
